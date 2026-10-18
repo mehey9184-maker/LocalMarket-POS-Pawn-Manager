@@ -32,8 +32,10 @@ import { useIdleLock } from './hooks/useIdleLock';
 
 const MainLayout: React.FC = () => {
   const { activeTab, setActiveTab } = useApp();
-  const { user, profile, isLoading: authLoading, isProfileLoading, isSwitchingAccount, isIdleLocked } = useAuth();
+  const { user, profile, isLoading: authLoading, isProfileLoading, isSwitchingAccount, isIdleLocked, hasPermission } = useAuth();
   const isAnalysisAuthorized = isPermanentManagerRole(profile?.role);
+  const hasPawnPermission = hasPermission('pawn');
+  const hasSalesPermission = hasPermission('sales');
 
   // Inactivity lock timer (returns till to PIN/account picker on idle while preserving all worker drafts and work)
   useIdleLock();
@@ -48,6 +50,12 @@ const MainLayout: React.FC = () => {
     if (activeTab === 'analysis' && !isAnalysisAuthorized) {
       const isStandardCashier = profile?.role === 'cashier';
       setActiveTab(isStandardCashier ? 'sell' : 'home');
+      return;
+    }
+
+    // Guard Vault screen against direct or stale navigation for unauthorized staff
+    if (activeTab === 'vault' && !hasPawnPermission) {
+      setActiveTab(hasSalesPermission ? 'sell' : 'home');
       return;
     }
 
@@ -66,7 +74,7 @@ const MainLayout: React.FC = () => {
     } else if (!user && activeTab !== 'auth') {
       setActiveTab('auth');
     }
-  }, [user, authLoading, isProfileLoading, activeTab, setActiveTab, profile, isSwitchingAccount, isAnalysisAuthorized]);
+  }, [user, authLoading, isProfileLoading, activeTab, setActiveTab, profile, isSwitchingAccount, isAnalysisAuthorized, hasPawnPermission, hasSalesPermission]);
 
   if (authLoading || (user && isProfileLoading)) {
     return (
@@ -98,7 +106,9 @@ const MainLayout: React.FC = () => {
           <div className={`flex-1 h-full w-full ${activeTab === 'sell' ? 'flex flex-col lg:flex-row overflow-hidden' : 'hidden'}`}><Sell /></div>
           <div className={`flex-1 h-full w-full ${activeTab === 'buy-pawn' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><BuyPawn /></div>
           <div className={`flex-1 h-full w-full ${activeTab === 'inventory' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><Inventory /></div>
-          <div className={`flex-1 h-full w-full ${activeTab === 'vault' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><VaultManager /></div>
+          <div className={`flex-1 h-full w-full ${activeTab === 'vault' ? 'flex flex-col overflow-hidden' : 'hidden'}`}>
+            {hasPawnPermission ? <VaultManager /> : null}
+          </div>
           <div className={`flex-1 h-full w-full ${activeTab === 'saps' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><SapsRegister /></div>
           <div className={`flex-1 h-full w-full ${activeTab === 'customers' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><Customers /></div>
           <div className={`flex-1 h-full w-full ${activeTab === 'profile' ? 'flex flex-col md:flex-row overflow-hidden' : 'hidden'}`}><CashierProfile /></div>

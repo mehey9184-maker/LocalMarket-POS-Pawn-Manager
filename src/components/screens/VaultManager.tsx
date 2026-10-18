@@ -38,7 +38,7 @@ import { OnboardingOverlay } from '../common/OnboardingOverlay';
 
 export const VaultManager: React.FC = () => {
   const { showToast, businessRules, selectedVaultLoan, setSelectedVaultLoan } = useApp();
-  const { verifyManagerPin, isManager, isAtLeastSeniorCashier, shopId } = useAuth();
+  const { verifyManagerPin, isManager, isAtLeastManager, isAtLeastSeniorCashier, hasPermission, shopId } = useAuth();
   const { inventory } = useInventory();
   const { 
     loans, 
@@ -202,6 +202,8 @@ export const VaultManager: React.FC = () => {
     const res = await approveForfeiture(loan.id, (loan as any).retailPrice || loan.principal * 2);
     if (res.success) {
       showToast('Forfeiture finalized. Item is now on the Retail Floor.', 'success');
+    } else {
+      showToast(res.error || 'Forfeiture approval failed', 'error');
     }
   };
 
@@ -209,6 +211,8 @@ export const VaultManager: React.FC = () => {
     const res = await rejectForfeiture(loan.id);
     if (res.success) {
       showToast('Forfeiture rejected. Item returned to Vault Holds.', 'success');
+    } else {
+      showToast(res.error || 'Forfeiture rejection failed', 'error');
     }
   };
 
@@ -393,26 +397,34 @@ export const VaultManager: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <button 
-              onClick={() => handleRejectForfeit(loan)}
-              className="p-2 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition cursor-pointer"
-              title="Reject & Return to Vault"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <button 
-              onClick={() => handleApproveForfeit(loan)}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition active:scale-95 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Finalize Forfeit</span>
-            </button>
-          </div>
+          {isAtLeastManager ? (
+            <div className="flex items-center gap-2 shrink-0">
+              <button 
+                onClick={() => handleRejectForfeit(loan)}
+                className="p-2 rounded-lg bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 transition cursor-pointer"
+                title="Reject & Return to Vault"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <button 
+                onClick={() => handleApproveForfeit(loan)}
+                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow transition active:scale-95 cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Finalize Forfeit</span>
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 shrink-0 text-xs text-stone-400 font-medium italic">
+              <span>Manager approval required</span>
+            </div>
+          )}
         </div>
       </div>
     );
   };
+
+  if (!hasPermission('pawn')) return null;
 
   return (
     <div className="flex-1 flex flex-col h-full bg-stone-50/60 p-3.5 sm:p-5 gap-4 relative overflow-hidden">
@@ -562,8 +574,19 @@ export const VaultManager: React.FC = () => {
             </button>
           )}
 
-          {activeTab === 'review' && reviewQueueLoans.length > 0 && (
-            <button type="button" onClick={() => batchApproveForfeitures(reviewQueueLoans.map(l => l.id))} className="px-3.5 py-2 rounded-lg text-xs font-black uppercase tracking-tighter flex items-center gap-2 transition flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/10 cursor-pointer">
+          {activeTab === 'review' && reviewQueueLoans.length > 0 && isAtLeastManager && (
+            <button 
+              type="button" 
+              onClick={async () => {
+                const res = await batchApproveForfeitures(reviewQueueLoans.map(l => l.id));
+                if (res.success) {
+                  showToast(`Batch approved ${res.count} items to retail floor.`, 'success');
+                } else {
+                  showToast(res.error || 'Batch approval failed', 'error');
+                }
+              }} 
+              className="px-3.5 py-2 rounded-lg text-xs font-black uppercase tracking-tighter flex items-center gap-2 transition flex-1 sm:flex-initial justify-center bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/10 cursor-pointer"
+            >
               <CheckCircle2 className="w-3.5 h-3.5" /><span>Approve All</span>
             </button>
           )}

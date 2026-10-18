@@ -20,6 +20,12 @@ import {
   ShieldCheck,
   CheckCircle2
 } from 'lucide-react';
+import {
+  getShopTodayDateString,
+  getShopRelativeDayThreshold,
+  normalizeDateToShopYmd,
+  DEFAULT_SHOP_TIMEZONE
+} from '../../utils/shopDate';
 
 export const Home: React.FC = () => {
   const { setActiveTab, shopProfile, setSelectedInventoryItem } = useApp();
@@ -28,19 +34,27 @@ export const Home: React.FC = () => {
   const { loans } = useLoans();
   const { salesHistory } = useSales();
 
-  // 1. Calculate Operational States (Preserved exactly)
-  const today = new Date().toISOString().split('T')[0];
-  const threeDaysFromNow = new Date();
-  threeDaysFromNow.setDate(threeDaysFromNow.getDate() + 3);
-  const expiryThreshold = threeDaysFromNow.toISOString().split('T')[0];
+  const timezone = (shopProfile as any)?.timezone || DEFAULT_SHOP_TIMEZONE;
 
-  const dailySales = useMemo(() => salesHistory.filter(s => s.timestamp.startsWith(today)), [salesHistory, today]);
-  const dailyBuys = useMemo(() => inventory.filter(i => (i.acquisitionType === 'Buy' || i.acquisitionType === 'Existing Stock') && i.addedAt.startsWith(today)), [inventory, today]);
-  const dailyPawns = useMemo(() => loans.filter(l => l.startDate.startsWith(today)), [loans, today]);
+  // 1. Calculate Operational States (South African Shop-Local Calendar Dates)
+  const today = useMemo(() => getShopTodayDateString(timezone), [timezone]);
+  const expiryThreshold = useMemo(() => getShopRelativeDayThreshold(3, timezone), [timezone]);
+
+  const hasPawnPermission = hasPermission('pawn');
+
+  const dailySales = useMemo(() => salesHistory.filter(s => normalizeDateToShopYmd(s.timestamp, timezone) === today), [salesHistory, today, timezone]);
+  const dailyBuys = useMemo(() => inventory.filter(i => (i.acquisitionType === 'Buy' || i.acquisitionType === 'Existing Stock') && normalizeDateToShopYmd(i.addedAt, timezone) === today), [inventory, today, timezone]);
+  const dailyPawns = useMemo(() => loans.filter(l => normalizeDateToShopYmd(l.startDate, timezone) === today), [loans, today, timezone]);
 
   const activeLoans = useMemo(() => loans.filter(l => l.status === 'Active'), [loans]);
-  const expiringSoon = useMemo(() => activeLoans.filter(l => l.expiryDate <= expiryThreshold && l.expiryDate >= today), [activeLoans, expiryThreshold, today]);
-  const overdueLoans = useMemo(() => activeLoans.filter(l => l.expiryDate < today), [activeLoans, today]);
+  const expiringSoon = useMemo(() => activeLoans.filter(l => {
+    const expYmd = normalizeDateToShopYmd(l.expiryDate, timezone);
+    return expYmd >= today && expYmd <= expiryThreshold;
+  }), [activeLoans, expiryThreshold, today, timezone]);
+  const overdueLoans = useMemo(() => activeLoans.filter(l => {
+    const expYmd = normalizeDateToShopYmd(l.expiryDate, timezone);
+    return expYmd < today;
+  }), [activeLoans, today, timezone]);
   const pendingApproval = useMemo(() => loans.filter(l => l.status === 'Pending Forfeit'), [loans]);
   
   const readyForRetail = useMemo(() => inventory.filter(i => i.status === 'Vault Hold' && i.acquisitionType === 'Forfeited'), [inventory]);
@@ -348,7 +362,7 @@ export const Home: React.FC = () => {
               {(() => {
                 const items: React.ReactNode[] = [];
 
-                if (overdueLoans.length > 0) {
+                if (hasPawnPermission && overdueLoans.length > 0) {
                   items.push(
                     <button
                       key="overdue"
@@ -371,7 +385,7 @@ export const Home: React.FC = () => {
                   );
                 }
 
-                if (expiringSoon.length > 0) {
+                if (hasPawnPermission && expiringSoon.length > 0) {
                   items.push(
                     <button
                       key="expiring"
@@ -394,7 +408,7 @@ export const Home: React.FC = () => {
                   );
                 }
 
-                if (isAtLeastSeniorCashier && pendingApproval.length > 0) {
+                if (hasPawnPermission && isAtLeastSeniorCashier && pendingApproval.length > 0) {
                   items.push(
                     <button
                       key="pending"

@@ -40,6 +40,7 @@ import { runAuthConfigurationAndErrorHandlingTests } from './authConfigurationAn
 import { runCloudInventoryAndLogoHydrationTests } from './cloudInventoryAndLogoHydration.test';
 import { runCustomerLoanSapsHydrationTests } from './customerLoanSapsHydration.test';
 import { runAnalysisAccessAndTabsTests } from './analysisAccessAndTabs.test';
+import { runPrePitchPermissionsAndDatesTests } from './prePitchPermissionsAndDates.test';
 
 export async function runAllTests() {
   console.log('====================================================');
@@ -86,6 +87,7 @@ export async function runAllTests() {
   await runCloudInventoryAndLogoHydrationTests();
   await runCustomerLoanSapsHydrationTests();
   await runAnalysisAccessAndTabsTests();
+  await runPrePitchPermissionsAndDatesTests();
   console.log('====================================================');
   console.log('   ALL UNIT TESTS EXECUTED WITH ZERO ERRORS       ');
   console.log('====================================================');
