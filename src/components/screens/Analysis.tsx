@@ -90,8 +90,8 @@ export function computeStockMetrics(inventoryItems: Array<{ status?: string; ret
   const byCategory: Record<string, { count: number; retailTotal: number }> = {};
 
   inventoryItems.forEach(i => {
-    const rawStatus = i.status != null ? String(i.status).trim() : '';
-    const statusKey = rawStatus !== '' && ALL_ITEM_STATUSES.includes(rawStatus) ? rawStatus : 'Unknown';
+    const statusVal = i.status;
+    const statusKey = statusVal != null && ALL_ITEM_STATUSES.includes(statusVal as any) ? statusVal : 'Unknown';
 
     if (!byStatus[statusKey]) {
       byStatus[statusKey] = { count: 0, retailTotal: 0, costTotal: 0, withCostCount: 0 };

@@ -414,7 +414,9 @@ export async function runAnalysisAccessAndTabsTests() {
     { id: '12', status: 'InStock', retailPrice: 220, costBasis: 110, category: 'General' },
     { id: '13', status: undefined, retailPrice: 90, costBasis: 45, category: 'General' }, // missing status
     { id: '14', status: '', retailPrice: 110, costBasis: 55, category: 'General' }, // empty status
-    { id: '15', status: 'SomeUnexpectedStatus', retailPrice: 130, costBasis: 65, category: 'General' } // unexpected status
+    { id: '15', status: 'SomeUnexpectedStatus', retailPrice: 130, costBasis: 65, category: 'General' }, // unexpected status
+    { id: '16', status: ' Retail Floor ', retailPrice: 500, costBasis: 250, category: 'Electronics' }, // whitespace padded Retail Floor
+    { id: '17', status: 'Retail Floor ', retailPrice: 400, costBasis: 200, category: 'Tools' } // whitespace padded Retail Floor
   ];
 
   const stockResults = computeStockMetrics(mockInventory);
@@ -424,9 +426,9 @@ export async function runAnalysisAccessAndTabsTests() {
   assert.strictEqual(stockResults.byStatus['Retail Floor'].retailTotal, 300, 'Retail Floor retail valuation must be 300');
   assert.strictEqual(stockResults.byStatus['Retail Floor'].costTotal, 120, 'Retail Floor cost total must be 120');
 
-  // Assert missing, empty, and unexpected statuses are placed in Unknown and never Retail Floor
-  assert.strictEqual(stockResults.byStatus['Unknown'].count, 3, 'Missing, empty, and unexpected statuses must all be classified as Unknown');
-  assert.strictEqual(stockResults.byStatus['Unknown'].retailTotal, 330);
+  // Assert missing, empty, unexpected, and whitespace-padded statuses are placed in Unknown and never Retail Floor
+  assert.strictEqual(stockResults.byStatus['Unknown'].count, 5, 'Missing, empty, unexpected, and whitespace-padded statuses must all be classified as Unknown');
+  assert.strictEqual(stockResults.byStatus['Unknown'].retailTotal, 330 + 500 + 400);
 
   // Assert non-floor statuses are tracked in their respective buckets and NOT silently counted as Retail Floor
   assert.strictEqual(stockResults.byStatus['Vault Hold'].count, 1);
