@@ -172,9 +172,124 @@ function addProduct(parent){
     query='';
   });
 }
-function orders(){return '<div class="ordercards">'+state.orders.map((o,i)=>{let p=state.products[o.item],next={'Paid · demo':'Preparing','Preparing':'Ready','Ready':o.method==='Collection'?'Collected':'Handed to LocalRide','Handed to LocalRide':'Delivered'}[o.status];return panel(o.id,'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div><h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>'+money(o.price*o.qty)+' · demo merchandise</p><p class="muted">'+(o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+(o.status==='Pending payment'?'<button data-act="payorder" data-id="'+i+'">Simulate verified payment</button>':next?'<button class="primary" data-act="advance" data-id="'+i+'">'+next+'</button>':'<strong>Closed demo order</strong>'))}).join('')+'</div>'}
-function bargain(){return '<div class="ordercards">'+state.bargains.map((b,i)=>{let p=state.products[b.item];return panel(b.id,'<span class="badge">'+esc(b.status)+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>Requested goods budget <strong>'+money(b.budget)+'</strong></p><p class="muted">One merchant · goods budget excludes delivery · '+available(p)+' available</p>'+(b.status==='Open'?'<div class="actions"><button class="primary" data-act="exact" data-id="'+i+'">Accept exact match</button><button data-act="counter" data-id="'+i+'">Counteroffer</button><button data-act="decline" data-id="'+i+'">Decline</button></div>':b.status==='Counter sent'?'<p>Counteroffer '+money(b.offer)+'</p><button data-act="buyeraccept" data-id="'+i+'">Simulate buyer accepting</button>':b.status==='Reserved'?'<p>60-minute demo hold · '+money(b.offer)+' · not paid</p><button data-act="bargainpay" data-id="'+i+'">Simulate verified payment → order</button> <button data-act="expire" data-id="'+i+'">Release hold</button>':'<p>No further action.</p>'))}).join('')+'</div>'}
-function fulfilment(){return panel('Collection and LocalRide','<p>Merchant prepares items for collection or LocalRide handover. Merchant-arranged delivery is not available.</p>'+state.orders.map(o=>'<div class="row"><div><strong>'+o.id+' · '+esc(state.products[o.item].name)+'</strong><p>'+o.method+' · '+o.status+'</p></div><button data-page="orders">Order details</button></div>').join(''))}
+const paidStatus='Paid · demo';
+function nextStatus(o){
+  if(!['Collection','LocalRide'].includes(o.method))return null;
+  switch(o.status){
+    case 'Pending payment':return paidStatus;
+    case paidStatus:return 'Preparing';
+    case 'Preparing':return 'Ready';
+    case 'Ready':return o.method==='Collection'?'Collected':'Handed to LocalRide';
+    case 'Handed to LocalRide':return o.method==='LocalRide'?'Delivered':null;
+    default:return null;
+  }
+}
+function connectionNotice(){
+  return navigator.onLine?'':'<div class="note" role="status">Offline · Review saved orders. Reconnect and check the current status before continuing. No payment or handover is queued.</div>';
+}
+function orderButton(o,i){
+  const next=nextStatus(o),payment=o.status==='Pending payment';
+  if(!next)return '<strong>Closed demo order</strong>';
+  return '<button '+(payment?'':'class="primary" ')+'data-act="'+(payment?'payorder':'advance')+
+    '" data-id="'+i+'" data-order="'+esc(o.id)+'" data-from="'+esc(o.status)+'" data-shop="'+type+'" '+
+    (navigator.onLine?'':'disabled')+'>'+(payment?'Simulate verified payment':next)+'</button>';
+}
+function orderHistory(o){
+  if(!o.events?.length)return '';
+  return '<details><summary>Order history</summary>'+o.events.map(e=>
+    '<p>'+esc(e.status)+' · '+esc(new Date(e.at).toLocaleString('en-ZA'))+'</p>').join('')+'</details>';
+}
+function orders(){
+  return connectionNotice()+'<div class="ordercards">'+state.orders.map((o,i)=>{
+    const p=state.products[o.item];
+    return panel(esc(o.id),'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div><h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>'+money(o.price*o.qty)+' · demo merchandise</p><p class="muted">'+
+      (o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+
+      orderButton(o,i)+orderHistory(o));
+  }).join('')+'</div>';
+}
+function refreshOrders(){
+  if(!state || !['orders','fulfilment','bargain'].includes(page) || $('.modal'))return;
+  try{
+    const raw=localStorage.getItem(storageKey(type));
+    if(raw!==snapshot){
+      state=decode(raw,shop);
+      snapshot=raw;
+    }
+  }catch{state=null}
+  expireDue();
+  render();
+}
+window.addEventListener('online',refreshOrders);
+window.addEventListener('offline',refreshOrders);
+
+// Count all outstanding claims on this SKU, including unpaid Bargain holds.
+function stockReady(item,qty){
+  const p=state.products[item];
+  if(!p || !Number.isSafeInteger(qty) || qty<1 || !Number.isSafeInteger(p.qty) ||
+     !Number.isSafeInteger(p.reserved) || p.qty<p.reserved || p.reserved<0)return false;
+  const claims=state.orders.filter(o=>o.item===item && [paidStatus,'Preparing','Ready'].includes(o.status))
+    .concat(state.bargains.filter(b=>b.item===item && b.status==='Reserved'));
+  return p.reserved>=claims.reduce((total,x)=>total+x.qty,0);
+}
+function commitOrder(button){
+  const d=button.dataset;
+  if(!navigator.onLine || !button.isConnected || d.shop!==type || location.hash!=='#'+type || !state)return;
+  try{
+    if(localStorage.getItem(storageKey(type))!==snapshot){
+      refreshOrders();toast('Shop updated. Review current orders before continuing.');return;
+    }
+  }catch{refreshOrders();return}
+  let o;
+  if(d.act==='bargainpay'){
+    const b=state.bargains[d.id];
+    if(!b || b.status!=='Reserved' || b.id!==d.order || b.reservedUntil!==Number(d.until) ||
+       !(b.reservedUntil>Date.now()) || state.orders.some(x=>x.bargain===b.id)){
+      refreshOrders();return;
+    }
+    if(!stockReady(b.item,b.qty))return toast('Check reserved stock before payment.');
+    o={id:'ORD-'+(103+state.orders.length),item:b.item,qty:b.qty,price:b.offer,method:'Collection',status:paidStatus,bargain:b.id};
+    b.status='Converted';
+    state.orders.push(o);
+  }else{
+    o=state.orders[d.id];
+    if(!o || o.id!==d.order || o.status!==d.from || (o.status==='Pending payment')!==(d.act==='payorder'))return;
+    const next=nextStatus(o),p=state.products[o.item];
+    if(!next)return;
+    if(next!=='Delivered' && !stockReady(o.item,o.qty))return toast('Check stock and reservations before continuing.');
+    if(next===paidStatus){
+      if(available(p)<o.qty)return toast('Stock unavailable');
+      p.reserved+=o.qty;
+    }
+    if(next==='Collected' || next==='Handed to LocalRide'){
+      p.qty-=o.qty;
+      p.reserved-=o.qty;
+    }
+    o.status=next;
+  }
+  o.events??=[];
+  o.events.push({status:o.status,at:Date.now()});
+  if(!save())return;
+  render();
+  toast(d.act==='bargainpay'?'Mock Bargain converted to paid order':
+    d.act==='payorder'?'Demo payment verified; stock reserved':'Demo order: '+o.status);
+  // A second tap in the same position must not trigger the newly rendered next step.
+  const nextButton=Array.from(app.querySelectorAll('[data-order]')).find(el=>el.dataset.order===o.id);
+  if(nextButton){
+    nextButton.disabled=true;
+    setTimeout(()=>{if(nextButton.isConnected && navigator.onLine)nextButton.disabled=false},500);
+  }
+}
+async function submitOrder(button){
+  if(button.disabled || !navigator.onLine)return;
+  button.disabled=true;
+  try{
+    const run=()=>commitOrder(button);
+    if(navigator.locks)await navigator.locks.request(storageKey(type)+':orders',run);
+    else run();
+  }finally{if(button.isConnected && navigator.onLine)button.disabled=false}
+}
+function bargain(){return connectionNotice()+'<div class="ordercards">'+state.bargains.map((b,i)=>{let p=state.products[b.item];return panel(b.id,'<span class="badge">'+esc(b.status)+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>Requested goods budget <strong>'+money(b.budget)+'</strong></p><p class="muted">One merchant · goods budget excludes delivery · '+available(p)+' available</p>'+(b.status==='Open'?'<div class="actions"><button class="primary" data-act="exact" data-id="'+i+'">Accept exact match</button><button data-act="counter" data-id="'+i+'">Counteroffer</button><button data-act="decline" data-id="'+i+'">Decline</button></div>':b.status==='Counter sent'?'<p>Counteroffer '+money(b.offer)+'</p><button data-act="buyeraccept" data-id="'+i+'">Simulate buyer accepting</button>':b.status==='Reserved'?'<p>60-minute demo hold · '+money(b.offer)+' · not paid</p><button data-act="bargainpay" data-shop="'+type+'" data-order="'+esc(b.id)+'" data-until="'+b.reservedUntil+'" data-id="'+i+'" '+(navigator.onLine?'':'disabled')+'>Simulate verified payment → order</button> <button data-act="expire" data-id="'+i+'">Release hold</button>':'<p>No further action.</p>'))}).join('')+'</div>'}
+function fulfilment(){return connectionNotice()+panel('Collection and LocalRide','<p>Merchant prepares items for collection or LocalRide handover. Merchant-arranged delivery is not available.</p>'+state.orders.map((o,i)=>'<div class="row"><div><strong>'+esc(o.id)+' · '+esc(state.products[o.item].name)+'</strong><small>'+esc(state.products[o.item].id)+' · '+esc(state.products[o.item].variant)+' × '+o.qty+'</small><p>'+esc(o.method)+' · '+esc(o.status)+'</p></div><button data-page="orders" data-focus="'+i+'">Order details</button></div>').join(''))}
 function special(){return panel(esc(shop.special),'<p>'+esc(shop.detail)+'</p>'+state.products.map(p=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><p class="muted">'+esc(p.variant)+' · '+esc(p.spec)+'</p></div><span class="badge">'+esc(p.location)+'</span></div>').join('')+'<div class="note">These are category-specific sample fields. Real product identifiers, safety documents, delivery quotes, supplier contracts and warranties still require verified records.</div>')}
 function support(){return panel('Returns and after-sales','<p class="muted">Record and review a request. No automatic refund or promise of legal coverage.</p>'+state.cases.map((c,i)=>'<div class="row"><div><strong>'+c.id+' · '+esc(c.title)+'</strong><p>'+esc(c.status)+'</p></div>'+(c.status==='Awaiting review'?'<button data-act="reviewcase" data-id="'+i+'">Mark reviewed</button>':'<span class="badge">Review recorded</span>')+'</div>').join(''))}
 function reports(){let total=state.orders.filter(o=>['Collected','Delivered'].includes(o.status)).reduce((sum,o)=>sum+o.qty*o.price,0);return '<div class="metrics">'+stats()+'</div>'+panel('Demo reporting','<p>Completed order merchandise: <strong>'+money(total)+'</strong></p><p>Illustrative 5% marketplace commission: '+money(total*.05)+' · GST/VAT, fee, refund and settlement not calculated here.</p><p class="muted">This is not profit, payment reconciliation or a financial statement.</p>')}
@@ -193,7 +308,14 @@ function update(msg){if(save()){render();toast(msg)}}
 function expireDue(){if(!state)return false;let changed=false;for(const b of state.bargains){if(b.status==='Reserved'&&b.reservedUntil&&Date.now()>=b.reservedUntil){state.products[b.item].reserved=Math.max(0,state.products[b.item].reserved-b.qty);b.status='Open';changed=true}}if(changed && !save())return false;return changed;}
 setInterval(()=>{if(type&&expireDue()){render();toast('Expired fictional holds released')}},1000);
 app.addEventListener('input',e=>{if(e.target.id==='filter'){query=e.target.value;let pos=e.target.selectionStart;render();let f=$('#filter');f.focus();f.setSelectionRange(pos,pos)}});
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let t=b.dataset.type,p=b.dataset.page,a=b.dataset.act,i=Number(b.dataset.id);if(t)return select(t);if(p)return go(p);if(a==='choose')return choose();
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let t=b.dataset.type,p=b.dataset.page,a=b.dataset.act,i=Number(b.dataset.id);if(t)return select(t);if(p){
+   go(p);
+   if(b.dataset.focus!==undefined){
+     const card=app.querySelectorAll('.ordercards .panel')[Number(b.dataset.focus)];
+     if(card){card.tabIndex=-1;card.focus();card.scrollIntoView({block:'center'})}
+   }
+   return;
+ }if(a==='choose')return choose();
  if(!shop || location.hash!=='#'+type)return;
  if(a==='reset'){
    if(snapshot!==undefined && confirm('Reset this fictional shop only?')){state=fresh(shop);update('Fictional shop reset')}
@@ -211,9 +333,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(a==='price')return editPrice(state.products[i]);
  if(a==='variant')return addProduct(state.products[i]);
  if(a==='newproduct')return addProduct();
- if(a==='payorder'){let o=state.orders[i],p=state.products[o.item];if(o.status!=='Pending payment'||available(p)<o.qty)return toast('Stock unavailable');p.reserved+=o.qty;o.status='Paid · demo';return update('Demo payment verified; stock reserved')}
- if(a==='advance'){let o=state.orders[i],p=state.products[o.item],n={'Paid · demo':'Preparing','Preparing':'Ready','Ready':o.method==='Collection'?'Collected':'Handed to LocalRide','Handed to LocalRide':'Delivered'}[o.status];if(!n)return;if(['Collected','Handed to LocalRide'].includes(n)){p.reserved=Math.max(0,p.reserved-o.qty);p.qty=Math.max(0,p.qty-o.qty)}o.status=n;return update('Demo order: '+n)}
- if(['exact','counter','decline','buyeraccept','bargainpay','expire'].includes(a)){let x=state.bargains[i],p=state.products[x.item];if(a==='counter'&&x.status==='Open')return modal('Send a counteroffer (demo)',[{name:'offer',label:'Goods total in rand',type:'number',min:1,value:p.price}],d=>{let n=Number(d.offer);if(!(n>0))return false;x.offer=n;x.status='Counter sent'});if(a==='decline'&&x.status==='Open'){x.status='Declined';return update('Demo request declined')}if((a==='exact'&&x.status==='Open')||(a==='buyeraccept'&&x.status==='Counter sent')){if(available(p)<x.qty)return toast('Not enough stock');if(a==='exact')x.offer=x.budget;p.reserved+=x.qty;x.status='Reserved';x.reservedUntil=Date.now()+60*60000;return update('60-minute fictional hold created; no payment')}if(a==='expire'&&x.status==='Reserved'){p.reserved-=x.qty;x.status='Open';return update('Demo reservation released')}if(a==='bargainpay'&&x.status==='Reserved'){x.status='Converted';state.orders.push({id:'ORD-'+(103+state.orders.length),item:x.item,qty:x.qty,price:x.offer,method:'Collection',status:'Paid · demo',bargain:x.id});return update('Mock Bargain converted to paid order')}return}
+ if(['payorder','advance','bargainpay'].includes(a))return submitOrder(b);
+ if(['exact','counter','decline','buyeraccept','expire'].includes(a)){let x=state.bargains[i],p=state.products[x.item];if(a==='counter'&&x.status==='Open')return modal('Send a counteroffer (demo)',[{name:'offer',label:'Goods total in rand',type:'number',min:1,value:p.price}],d=>{let n=Number(d.offer);if(!(n>0))return false;x.offer=n;x.status='Counter sent'});if(a==='decline'&&x.status==='Open'){x.status='Declined';return update('Demo request declined')}if((a==='exact'&&x.status==='Open')||(a==='buyeraccept'&&x.status==='Counter sent')){if(available(p)<x.qty)return toast('Not enough stock');if(a==='exact')x.offer=x.budget;p.reserved+=x.qty;x.status='Reserved';x.reservedUntil=Date.now()+60*60000;return update('60-minute fictional hold created; no payment')}if(a==='expire'&&x.status==='Reserved'){p.reserved-=x.qty;x.status='Open';return update('Demo reservation released')}return}
  if(a==='reviewcase'){state.cases[i].status='Reviewed · no refund';return update('Demo support review recorded')}
 
 });

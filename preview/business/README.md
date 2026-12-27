@@ -27,3 +27,14 @@ Under **Catalogue**, choose **Add variant** to create a separate unpublished SKU
 Under **Stock & suppliers**, select the SKU and enter a fictional supplier. A delivery note reference is optional. When provided, the same supplier and reference can cover several SKUs, with one entry per SKU per shop. Combine quantities for repeated lines before saving. Without a reference the preview cannot distinguish two separate deliveries from repeated entry. The supplier summary counts receipt entries and distinct identified SKUs. Older receipts without SKU information remain in history.
 
 Run `node preview/test-retail.cjs` with the same Playwright and Chromium setup as the workspace tests. The tests use disposable local browser state. No supplier orders, price tiers, customer catalogue sync or external inventory writes are implemented.
+
+## Reviewing merchant orders
+
+Open **Fulfilment** and select **Order details** to focus that order. The card shows its SKU, variant and quantity. Expand **Order history** to see transitions recorded since this update. Existing orders keep their saved stage.
+
+- A simulated verified payment reserves available units. A paid Bargain converts its existing hold once.
+- Collection goes from paid to preparing, ready and collected. LocalRide goes from paid to preparing, ready, handed to LocalRide and delivered. Stock leaves the shop at collection or handover. Marking delivery complete does not deduct it again.
+- While the browser reports offline, the preview displays saved orders and pauses order changes. Reconnect and review the current stage before choosing an action. No automatic retry or background dispatch runs.
+- A short tap guard protects newly rendered controls. Where supported, the Web Locks API serialises order actions for the same fictional shop across tabs. Other browser storage writes still use the existing snapshot check. Separate devices and live payment and dispatch services would need server-side coordination.
+
+Run `node preview/test-orders.cjs` with Playwright and Chromium. The suite uses local assets, two tabs, browser offline events, a delayed storage lock and a simulated interruption immediately after writing the order. It creates no real orders or payments.
