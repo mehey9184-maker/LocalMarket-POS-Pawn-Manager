@@ -8,3 +8,5 @@ coverage/
 !.env.example
 
 /review-static/
+
+/.market-local/
