@@ -11,14 +11,77 @@ const tabs=[['overview','Overview'],['catalogue','Catalogue'],['stock','Stock & 
 let type=null,shop=null,state=null,page='overview',query='',timer;
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.display='none',3500)}
 function fresh(conf){return {products:conf.products.map((p,i)=>({id:'LM-'+String(i+1).padStart(4,'0'),image:p[0],name:p[1],price:p[2],qty:p[3],variant:p[4],spec:p[5],published:i!==1,reserved:i===0?1:0,location:conf.location})),orders:[{id:'ORD-101',item:0,qty:1,price:conf.products[0][2],method:'LocalRide',status:'Paid · demo'},{id:'ORD-102',item:1,qty:1,price:conf.products[1][2],method:'Collection',status:'Pending payment'}],bargains:[{id:'BR-201',item:2,qty:1,budget:Math.round(conf.products[2][2]*.9),status:'Open'}],cases:[{id:'CASE-11',title:'Sample product support request',status:'Awaiting review'}],receipts:[],history:[]}}
-function save(){localStorage.setItem('lmBusinessReview:'+type,JSON.stringify(state))}
-function select(t){if(!shops[t])return choose();type=t;shop=shops[t];const stored=localStorage.getItem('lmBusinessReview:'+type);try{state=stored?JSON.parse(stored):fresh(shop)}catch{state=fresh(shop)}page='overview';query='';expireDue();location.hash=t;render()}
+const storageKey=t=>'lmBusinessReview:'+t;
+let snapshot;
+function decode(raw,conf){
+  if(raw===null)return fresh(conf);
+  const data=JSON.parse(raw);
+  if(!['products','orders','bargains','cases','receipts','history'].every(k=>Array.isArray(data?.[k])) ||
+     !data.products.length || data.products.some(p=>!p || !Number.isInteger(p.qty)) ||
+     [...data.orders,...data.bargains].some(x=>!data.products[x?.item]) ||
+     data.cases.some(c=>!c))throw Error('Incomplete shop data');
+  return data;
+}
+function displayName(data,conf){
+  return typeof data.displayName==='string' && data.displayName.trim() ? data.displayName : conf.name;
+}
+function tasks(data){
+  return [
+    ['orders','Orders to prepare',data.orders.filter(o=>['Paid · demo','Preparing'].includes(o.status)).length],
+    ['bargain','Open Bargains',data.bargains.filter(b=>b.status==='Open').length],
+    ['support','Cases awaiting review',data.cases.filter(c=>c.status==='Awaiting review').length]
+  ];
+}
+function shopSummary(t){
+  try{
+    const raw=localStorage.getItem(storageKey(t));
+    if(raw===null)return '';
+    const data=decode(raw,shops[t]);
+    return '<small class="business-summary">'+esc(displayName(data,shops[t]))+' · '+
+      tasks(data).reduce((n,row)=>n+row[2],0)+' tasks pending</small>';
+  }catch{return '<small>Saved workspace unavailable</small>'}
+}
+function closeEditor(){document.querySelector('.modal')?.remove()}
+function save(){
+  try{
+    if(localStorage.getItem(storageKey(type))!==snapshot){
+      select(type);toast('This shop changed in another tab. Review the latest details and try again.');return false;
+    }
+    const next=JSON.stringify(state);
+    localStorage.setItem(storageKey(type),next);
+    snapshot=next;
+    return true;
+  }catch{
+    closeEditor();
+    state=null;
+    render();
+    toast('Changes could not be saved. Check browser storage and reopen the shop.');
+    return false;
+  }
+}
+function select(t){
+  if(!Object.hasOwn(shops,t))return choose();
+  closeEditor();
+  type=t;shop=shops[t];page='overview';query='';
+  snapshot=undefined;
+  try{
+    snapshot=localStorage.getItem(storageKey(t));
+    state=decode(snapshot,shop);
+  }catch{state=null}
+  location.hash=t;
+  expireDue();
+  render();
+}
 function go(p){page=p;query='';render();window.scrollTo({top:0})}
 function available(p){return p.qty-p.reserved}
 function brand(){return '<div class="brand"><img src="/brand/localmarket-mark.svg" alt=""><div>LocalMarket <small>Business Dashboard</small></div></div>'}
-function choose(){type=null;shop=null;location.hash='choose';document.title='LocalMarket Dashboard · Choose business';app.innerHTML='<section class="picker">'+brand()+'<div class="hero"><span class="eyebrow">Business setup · step 1</span><h1>What kind of business are you running?</h1><p>Your answer determines the dashboard layout, catalogue fields, tools and operating workflows. Switch between these fictional businesses to see the difference.</p></div><div class="choices">'+Object.entries(shops).map(([k,s])=>'<button class="choice" data-type="'+k+'" style="--a:'+s.color+';--soft:'+s.soft+'"><span class="choiceicon">'+s.icon+'</span><h2>'+s.title+'</h2><p>'+s.intro+'</p><b>Preview this business →</b></button>').join('')+'<a class="choice" href="/" style="--a:#00634e;--soft:#e5f3ec"><span class="choiceicon">▣</span><h2>Pawn & second-hand specialist</h2><p>Open the existing POS and pawn workspace with collateral, identity, vault and register tools.</p><b>Open specialist dashboard ↗</b></a></div><div class="note"><strong>One business platform, different workspaces.</strong> Business type controls presentation and eligible modules, not the verification of a licence or authority. Pawn, restricted goods and finance require separate checks. No real registration occurs here.</div></section>'}
-function header(){let label=tabs.find(x=>x[0]===page)?.[1]||shop.special;return '<div class="mast"><div><span class="eyebrow">'+esc(shop.title)+'</span><h1>'+esc(label)+'</h1><p>'+esc(shop.name)+' · fictional review shop</p></div><div class="actions"><button data-act="choose">Change business</button><a class="btn" href="/">Specialist workspace ↗</a></div></div>'}
-function render(){if(!shop)return choose();document.title='LocalMarket Dashboard · '+shop.title;app.innerHTML='<div class="shell '+type+'" style="--accent:'+shop.color+';--soft:'+shop.soft+';--bg:'+shop.bg+'"><aside class="side">'+brand()+'<div class="shopbadge"><b>'+esc(shop.name)+'</b><small>'+esc(shop.title)+' · Owner demo</small></div><nav aria-label="Business navigation">'+[...tabs.slice(0,6),['special',shop.special],...tabs.slice(6)].map(([k,v])=>'<button data-page="'+k+'" '+(page===k?'aria-current="page"':'')+'>'+esc(v)+'</button>').join('')+'</nav><div class="sub">Review only · no live account</div></aside><section class="work">'+header()+views[page]()+'</section></div>'}
+function choose(){closeEditor();state=null;type=null;shop=null;location.hash='choose';document.title='LocalMarket Dashboard · Choose business';app.innerHTML='<section class="picker">'+brand()+'<div class="hero"><span class="eyebrow">Business setup · step 1</span><h1>What kind of business are you running?</h1><p>Your answer determines the dashboard layout, catalogue fields, tools and operating workflows. Switch between these fictional businesses to see the difference.</p></div><div class="choices">'+Object.entries(shops).map(([k,s])=>'<button class="choice" data-type="'+k+'" style="--a:'+s.color+';--soft:'+s.soft+'"><span class="choiceicon">'+s.icon+'</span><h2>'+s.title+'</h2><p>'+s.intro+'</p>'+shopSummary(k)+'<b>Preview this business →</b></button>').join('')+'<a class="choice" href="/" style="--a:#00634e;--soft:#e5f3ec"><span class="choiceicon">▣</span><h2>Pawn & second-hand specialist</h2><p>Open the existing POS and pawn workspace with collateral, identity, vault and register tools.</p><b>Open specialist dashboard ↗</b></a></div><div class="note"><strong>One business platform, different workspaces.</strong> Business type controls presentation and eligible modules, not the verification of a licence or authority. Pawn, restricted goods and finance require separate checks. No real registration occurs here.</div></section>'}
+function header(){let label=tabs.find(x=>x[0]===page)?.[1]||shop.special;return '<div class="mast"><div><span class="eyebrow">'+esc(shop.title)+'</span><h1>'+esc(label)+'</h1><p>'+esc(displayName(state,shop))+' · fictional review shop</p></div><div class="actions"><button data-act="choose">Change business</button><a class="btn" href="/">Specialist workspace ↗</a></div></div>'}
+function render(){if(!shop)return choose();document.title='LocalMarket Dashboard · '+shop.title;if(!state){
+  app.innerHTML=panel(esc(shop.title),'<p>Cannot open this fictional shop. Check your browser storage or choose another business. Resetting removes only this shop’s saved demo data.</p><div class="actions"><button data-type="'+type+'">Try again</button><button data-act="choose">Change business</button>'+(snapshot!==undefined?'<button data-act="reset">Reset fictional shop</button>':'')+'</div>');
+  return;
+}
+app.innerHTML='<div class="shell '+type+'" style="--accent:'+shop.color+';--soft:'+shop.soft+';--bg:'+shop.bg+'"><aside class="side">'+brand()+'<div class="shopbadge"><b>'+esc(displayName(state,shop))+'</b><small>'+esc(shop.title)+' · Owner demo</small></div><nav aria-label="Business navigation">'+[...tabs.slice(0,6),['special',shop.special],...tabs.slice(6)].map(([k,v])=>'<button data-page="'+k+'" '+(page===k?'aria-current="page"':'')+'>'+esc(v)+'</button>').join('')+'</nav><div class="sub">Review only · no live account</div></aside><section class="work">'+header()+views[page]()+'</section></div>'}
 function card(p,i){return '<article class="product"><img src="/business/images/p'+p.image+'.webp" alt="Illustrative demo product"><div class="pbody"><span class="badge">'+(p.published?'Listed (demo)':'Draft')+'</span><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.variant)+'</p><p><strong>'+money(p.price)+'</strong> · '+available(p)+' available</p><button data-act="toggle" data-id="'+i+'">'+(p.published?'Unlist demo':'List demo')+'</button></div></article>'}
 function panel(title,body){return '<section class="panel"><h2>'+title+'</h2>'+body+'</section>'}
 function stats(){return [['Listed demo products',state.products.filter(p=>p.published).length,'Review catalogue'],[shop.stockLabel,state.products.reduce((n,p)=>n+available(p),0),'Excludes reservations'],['Online orders',state.orders.filter(o=>!['Delivered','Collected','Cancelled'].includes(o.status)).length,'Synthetic only'],['Needs attention',state.products.filter(p=>available(p)<=2).length+state.cases.filter(c=>c.status==='Awaiting review').length,shop.attention]].map(x=>'<div class="metric"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b><span>'+esc(x[2])+'</span></div>').join('')}
@@ -31,21 +94,42 @@ function fulfilment(){return panel('Collection and LocalRide','<p>Merchant prepa
 function special(){return panel(esc(shop.special),'<p>'+esc(shop.detail)+'</p>'+state.products.map(p=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><p class="muted">'+esc(p.variant)+' · '+esc(p.spec)+'</p></div><span class="badge">'+esc(p.location)+'</span></div>').join('')+'<div class="note">These are category-specific sample fields. Real product identifiers, safety documents, delivery quotes, supplier contracts and warranties still require verified records.</div>')}
 function support(){return panel('Returns and after-sales','<p class="muted">Record and review a request. No automatic refund or promise of legal coverage.</p>'+state.cases.map((c,i)=>'<div class="row"><div><strong>'+c.id+' · '+esc(c.title)+'</strong><p>'+esc(c.status)+'</p></div>'+(c.status==='Awaiting review'?'<button data-act="reviewcase" data-id="'+i+'">Mark reviewed</button>':'<span class="badge">Review recorded</span>')+'</div>').join(''))}
 function reports(){let total=state.orders.filter(o=>['Collected','Delivered'].includes(o.status)).reduce((sum,o)=>sum+o.qty*o.price,0);return '<div class="metrics">'+stats()+'</div>'+panel('Demo reporting','<p>Completed order merchandise: <strong>'+money(total)+'</strong></p><p>Illustrative 5% marketplace commission: '+money(total*.05)+' · GST/VAT, fee, refund and settlement not calculated here.</p><p class="muted">This is not profit, payment reconciliation or a financial statement.</p>')}
-function settings(){return panel('Business profile','<p><strong>'+esc(shop.name)+'</strong></p><p>Business type: '+esc(shop.title)+'</p><p class="muted">Owner preview. No real staff permissions, merchant records, registration, licence or provider connection are changed.</p><div class="actions"><button data-act="choose">Compare business types</button><button data-act="reset">Reset fictional shop</button></div>')}
+function settings(){return panel('Business profile','<p><strong>'+esc(displayName(state,shop))+'</strong></p><p>Business type: '+esc(shop.title)+'</p><p class="muted">Owner preview. No real staff permissions, merchant records, registration, licence or provider connection are changed.</p><div class="actions"><button data-act="profile">Edit demo name</button><button data-act="choose">Compare business types</button><button data-act="reset">Reset fictional shop</button></div>')+
+  panel('Pending work',tasks(state).map(([route,label,count])=>
+    '<div class="row"><strong>'+label+'</strong><button data-page="'+route+'">'+count+' · Open</button></div>').join(''))
+}
 const views={overview,catalogue,stock,orders,bargain,fulfilment,special,support,reports,settings};
-function modal(title,fields,fn){const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="panel" role="dialog" aria-modal="true"><h2>'+title+'</h2><form id="demoform"><div class="formgrid">'+fields.map(f=>'<label>'+esc(f.label)+'<input name="'+f.name+'" type="'+(f.type||'text')+'" '+(f.min!==undefined?'min="'+f.min+'"':'')+' value="'+esc(f.value||'')+'" required></label>').join('')+'</div><div class="actions" style="margin-top:14px"><button type="submit" class="primary">Save demo</button><button type="button" id="cancel">Cancel</button></div></form></div>';document.body.append(m);m.querySelector('#cancel').onclick=()=>m.remove();m.querySelector('input')?.focus();m.querySelector('form').onsubmit=e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.target));if(fn(data)!==false){m.remove();save();render()}}}
-function update(msg){save();render();toast(msg)}
-function expireDue(){if(!state)return false;let changed=false;for(const b of state.bargains){if(b.status==='Reserved'&&b.reservedUntil&&Date.now()>=b.reservedUntil){state.products[b.item].reserved=Math.max(0,state.products[b.item].reserved-b.qty);b.status='Open';changed=true}}if(changed)save();return changed;}
+function modal(title,fields,fn){
+  closeEditor();
+  const owner=state;
+  const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="panel" role="dialog" aria-modal="true"><h2>'+title+'</h2><form id="demoform"><div class="formgrid">'+fields.map(f=>'<label>'+esc(f.label)+'<input name="'+f.name+'" type="'+(f.type||'text')+'" '+(f.min!==undefined?'min="'+f.min+'"':'')+' value="'+esc(f.value||'')+'" required></label>').join('')+'</div><div class="actions" style="margin-top:14px"><button type="submit" class="primary">Save demo</button><button type="button" id="cancel">Cancel</button></div></form></div>';document.body.append(m);m.querySelector('#cancel').onclick=()=>m.remove();m.querySelector('input')?.focus();m.querySelector('form').onsubmit=e=>{e.preventDefault();
+  if(!m.isConnected || owner!==state || location.hash!=='#'+type){m.remove();return}
+  const data=Object.fromEntries(new FormData(e.target));if(fn(data)!==false){m.remove();save();render()}}}
+function update(msg){if(save()){render();toast(msg)}}
+function expireDue(){if(!state)return false;let changed=false;for(const b of state.bargains){if(b.status==='Reserved'&&b.reservedUntil&&Date.now()>=b.reservedUntil){state.products[b.item].reserved=Math.max(0,state.products[b.item].reserved-b.qty);b.status='Open';changed=true}}if(changed && !save())return false;return changed;}
 setInterval(()=>{if(type&&expireDue()){render();toast('Expired fictional holds released')}},1000);
 app.addEventListener('input',e=>{if(e.target.id==='filter'){query=e.target.value;let pos=e.target.selectionStart;render();let f=$('#filter');f.focus();f.setSelectionRange(pos,pos)}});
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let t=b.dataset.type,p=b.dataset.page,a=b.dataset.act,i=Number(b.dataset.id);if(t)return select(t);if(p)return go(p);if(a==='choose')return choose();if(!state)return;expireDue();if(a==='toggle'){state.products[i].published=!state.products[i].published;return update('Demo listing updated')}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let t=b.dataset.type,p=b.dataset.page,a=b.dataset.act,i=Number(b.dataset.id);if(t)return select(t);if(p)return go(p);if(a==='choose')return choose();
+ if(!shop || location.hash!=='#'+type)return;
+ if(a==='reset'){
+   if(snapshot!==undefined && confirm('Reset this fictional shop only?')){state=fresh(shop);update('Fictional shop reset')}
+   return;
+ }
+ if(!state)return;
+ if(expireDue() || !state)return render();
+ if(a==='profile')return modal('Edit fictional shop name',[{name:'displayName',label:'Demo display name',value:displayName(state,shop)}],d=>{
+   const name=d.displayName.trim();
+   if(!name || name.length>48){toast('Use 1 to 48 characters.');return false}
+   state.displayName=name;
+ });
+ if(a==='toggle'){state.products[i].published=!state.products[i].published;return update('Demo listing updated')}
  if(a==='receive')return modal('Receive stock – '+esc(state.products[i].name),[{name:'qty',label:'Quantity received',type:'number',min:1,value:1},{name:'supplier',label:'Fictional supplier',value:'Sample supplier'}],d=>{let n=Number(d.qty);if(!Number.isSafeInteger(n)||n<1||n>10000)return false;state.products[i].qty+=n;state.receipts.unshift({name:state.products[i].name,qty:n,supplier:d.supplier})});
  if(a==='newproduct')return modal('Add fictional product',[{name:'name',label:'Product name',value:'Sample new item'},{name:'price',label:'Selling price',type:'number',min:1,value:100},{name:'qty',label:'Quantity',type:'number',min:0,value:5},{name:'variant',label:shop.attributes,value:'Demo variant'}],d=>{let price=Number(d.price),qty=Number(d.qty);if(!d.name.trim()||!Number.isSafeInteger(qty)||qty<0||!(price>0))return false;state.products.push({id:'LM-'+String(state.products.length+1).padStart(4,'0'),name:d.name,price,qty,reserved:0,variant:d.variant,spec:'Illustrative only',location:shop.location,published:false,image:shop.products[0][0]})});
  if(a==='payorder'){let o=state.orders[i],p=state.products[o.item];if(o.status!=='Pending payment'||available(p)<o.qty)return toast('Stock unavailable');p.reserved+=o.qty;o.status='Paid · demo';return update('Demo payment verified; stock reserved')}
  if(a==='advance'){let o=state.orders[i],p=state.products[o.item],n={'Paid · demo':'Preparing','Preparing':'Ready','Ready':o.method==='Collection'?'Collected':'Handed to LocalRide','Handed to LocalRide':'Delivered'}[o.status];if(!n)return;if(['Collected','Handed to LocalRide'].includes(n)){p.reserved=Math.max(0,p.reserved-o.qty);p.qty=Math.max(0,p.qty-o.qty)}o.status=n;return update('Demo order: '+n)}
  if(['exact','counter','decline','buyeraccept','bargainpay','expire'].includes(a)){let x=state.bargains[i],p=state.products[x.item];if(a==='counter'&&x.status==='Open')return modal('Send a counteroffer (demo)',[{name:'offer',label:'Goods total in rand',type:'number',min:1,value:p.price}],d=>{let n=Number(d.offer);if(!(n>0))return false;x.offer=n;x.status='Counter sent'});if(a==='decline'&&x.status==='Open'){x.status='Declined';return update('Demo request declined')}if((a==='exact'&&x.status==='Open')||(a==='buyeraccept'&&x.status==='Counter sent')){if(available(p)<x.qty)return toast('Not enough stock');if(a==='exact')x.offer=x.budget;p.reserved+=x.qty;x.status='Reserved';x.reservedUntil=Date.now()+60*60000;return update('60-minute fictional hold created; no payment')}if(a==='expire'&&x.status==='Reserved'){p.reserved-=x.qty;x.status='Open';return update('Demo reservation released')}if(a==='bargainpay'&&x.status==='Reserved'){x.status='Converted';state.orders.push({id:'ORD-'+(103+state.orders.length),item:x.item,qty:x.qty,price:x.offer,method:'Collection',status:'Paid · demo',bargain:x.id});return update('Mock Bargain converted to paid order')}return}
  if(a==='reviewcase'){state.cases[i].status='Reviewed · no refund';return update('Demo support review recorded')}
- if(a==='reset'&&confirm('Reset this fictional shop only?')){state=fresh(shop);return update('Fictional shop reset')}
+
 });
-const initial=location.hash.slice(1);shops[initial]?select(initial):choose();
-window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(shops[h]&&h!==type)select(h);else if(h==='choose'&&type)choose()});
+const initial=location.hash.slice(1);select(initial);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==type && (type || h!=='choose'))select(h)});

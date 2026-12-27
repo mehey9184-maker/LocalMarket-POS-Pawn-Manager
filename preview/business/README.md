@@ -11,3 +11,11 @@ References inspected: [House & Home](https://www.houseandhome.co.za/about-us) an
 - Pawn/second-hand: original verified source review with vault, identity and register features. No pawn modules shown in general retail views; business type alone must not grant regulated permissions.
 
 All retail views share the same brand and cross-merchant business rules. Sample stock receiving, listing toggle, product draft, order transitions, accepted/counter Bargain hold, local fulfilment and support review are interactive. Online checkout is synthetic; no real buyer payment, refund or messages. No merchant self-delivery. A 60-minute hold records a local expiry and releases unpaid stock; real first-winner concurrency requires the future server. Reports are illustrative and commission not profit. Product images reuse user's generated customer prototype sample images. Future production onboarding stores approved business type/capabilities at shop scope and enforces role, provider and regulatory requirements server-side. Retail UI role/scoped backend, categories/variants, supplier purchase orders, real inventory sync, payment and dispatch remain future implementation.
+
+## Reviewing business profiles
+
+Choose a fictional business and open **Shop settings**. Edit its display name or open a pending task. Counts include paid orders awaiting preparation or being prepared, open Bargains and support cases awaiting review. The picker shows a summary for shops with saved activity. Names change only the local display. The business type, permissions and specialist workspace remain separate.
+
+Changing business closes the current editor. If a different tab has already saved the same shop, the preview reloads the newer state and asks you to review it. This browser storage check cannot guarantee atomic updates across concurrent writers. If storage fails, retry before considering a reset. Reset discards the selected fictional shop's saved data.
+
+Run `node preview/test-workspace.cjs` from the repository root with Playwright and Chromium available. Set `CHROMIUM` to the browser executable if necessary. The test uses local assets and disposable browser contexts.
