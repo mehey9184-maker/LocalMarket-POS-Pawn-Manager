@@ -1,6 +1,6 @@
 # LocalMarket paired catalogue
 
-Use this branch with LocalMarket-for-clients branch feature/customer-local-checkout.
+Use this branch with LocalMarket-for-clients branch feature/customer-local-cancellation.
 This opt-in synthetic practice pair runs on one trusted computer. Do not expose it through a proxy or port forwarding.
 The merchant API has no account authentication and stores full synthetic preview snapshots. Use fictional data only.
 
@@ -35,7 +35,7 @@ Shop SKU numbers are scoped to each shop. PostgreSQL allocates distinct customer
 POST /api/checkout on 4781 accepts hold, pay, release and status for a random per-checkout token.
 Amounts and fees use integer cents. PostgreSQL stores the 15-minute holds, paid order IDs
 and shop snapshots. The connected payment is fictional. Bargain checkout, messages,
-support, refunds and courier operations remain separate simulations.
+other support cases, refunds and courier operations remain separate simulations.
 
 Open Online orders in each shop and use Accept order. POST /api/orders on 4782 checks
 the expected previous status. Repeating an old transition cannot advance a second time.
@@ -48,3 +48,21 @@ Run node local-catalogue/test-checkout.cjs ../LocalMarket separately from test.c
 Both use the same test ports and isolate synthetic changes in a fresh schema.
 The checkout suite exercises two Chromium buyers, simultaneous API calls, a simulated
 server clock for expiry, price changes and dropped responses after commit.
+
+## Cancellation review and rejection
+
+In Online orders, reject a connected paid order only before acceptance. A customer
+may submit a cancellation request before collection or LocalRide handover. Review
+pauses fulfilment without releasing stock. Approve to close the order or decline
+to resume the previous stage. Rejection and approval release each reserved line
+once in the same PostgreSQL transaction as the decision. Physical quantities,
+other orders in the same checkout and the simulated payment record stay intact.
+
+The merchant API checks the displayed order revision. When another decision wins,
+check the latest order before retrying. Status polling reconciles lost replies.
+The customer checkout token scopes requests to the matching merchant order.
+Only the original cancellation details and sample evidence flag are shared.
+Follow-ups remain browser-local. This rehearsal neither authorizes nor executes refunds.
+
+Run the checkout suite above for competing decisions, duplicate submissions,
+independent reservations, lost responses and browser recovery. Use fictional data only.

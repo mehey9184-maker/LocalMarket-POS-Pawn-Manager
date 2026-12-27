@@ -56,6 +56,7 @@ async function run() {
         await fit()
         await other.goto(origin+'/business/#'+type)
         await openOrders(other)
+        await page.bringToFront()
         assert.ok(await page.evaluate(()=>!!navigator.locks))
         // Slow save: keep the lock busy and drop the connection before it is granted.
         await page.evaluate(()=>new Promise(ready=>{
@@ -84,7 +85,11 @@ async function run() {
         assert.equal(saved.products[1].reserved,1)
         assert.equal(saved.orders[1].events.length,1)
         // Replay an old control and tap its replacement immediately.
-        const guarded = await page.evaluate(()=>new Promise(resolve=>{
+        // Wait for both competing payments to finish before testing a new action.
+        await page.evaluate(()=>navigator.locks.request(storageKey(type)+':orders',()=>{}))
+        await page.bringToFront()
+        const guarded = await page.evaluate(()=>new Promise((resolve,reject)=>{
+          const timeout=setTimeout(()=>reject(Error('No preparing transition for '+type)),8000)
           const selector='[data-order="ORD-101"]'
           const old=document.querySelector(selector).cloneNode(true)
           const observer=new MutationObserver(()=>{
@@ -93,6 +98,7 @@ async function run() {
             observer.disconnect()
             const disabled=next.disabled
             next.click();next.after(old);old.click();old.remove()
+            clearTimeout(timeout)
             resolve(disabled)
           })
           observer.observe(app,{childList:true,subtree:true})

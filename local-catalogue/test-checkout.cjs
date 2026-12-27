@@ -22,6 +22,7 @@ async function main(){
   const close=await run(true,()=>Date.now()+offset)
   let browser
   try{
+    await decisionTests()
     const a=await read('fashion')
     a.shop.products[2].qty=1
     assert.equal((await send(admin,'/api/shops/fashion',a,'PUT')).code,200)
@@ -160,8 +161,142 @@ async function main(){
     const saved=(await read('fashion')).shop
     assert.equal(saved.orders.filter(o=>o.id===order).length,1)
     assert.equal(saved.products[2].reserved,1)
+    await decisionBrowser(m,c,order)
     assert.deepEqual(errors,[])
     console.log('PASS original customer checkout, last unit, lost pay response, reload, receipt recovery, offline merchant, lost acceptance response, buyer status')
   }finally{await browser?.close();await close()}
 }
 main().catch(err=>{console.error(err);process.exit(1)})
+
+async function decisionTests(){
+  const paid='Paid · demo'
+  async function buy(...groups){
+    const h=hold(...groups)
+    assert.equal((await checkout(h)).state,'held')
+    const r=await checkout({op:'pay',token:h.token})
+    const id=r.orders[0].id
+    const order={kind:groups[0].kind,id,from:paid}
+    const cancel={op:'cancel',token:h.token,id,from:paid,details:'Sample request'}
+    return {order,cancel,reject:{...order,action:'reject'}}
+  }
+  for(const [kind,m] of Object.entries({fashion:1,furniture:0,hardware:4,general:6,electronics:3})){
+    const before=await read(kind)
+    const snapshot=s=>s.shop.products.map(p=>[p.qty,p.reserved])
+    const {order,cancel,reject}=await buy(group(before,m,0))
+    const result=await Promise.all([act(order),checkout(cancel),act(reject)])
+    assert.deepEqual(result.map(r=>r.code).sort(),[200,409,409])
+    const winner=result.findIndex(r=>r.code===200)
+    const current=(await read(kind)).shop.orders.find(o=>o.id===order.id)
+    assert.equal(current.events.length,2)
+    assert.equal(current.status,['Accepted',paid,'Rejected'][winner])
+    if(winner===0){
+      assert.equal((await checkout({...cancel,from:'Accepted'})).code,200)
+      order.from='Accepted'
+    }
+    if(winner!==2)assert.equal((await act({...order,action:'approve'})).code,200)
+    assert.deepEqual(snapshot(await read(kind)),snapshot(before))
+  }
+  console.log('PASS simultaneous accept, request cancellation and reject across five shops, one winner each')
+  const a=await read('fashion'), b=await read('furniture')
+  const {order,cancel,reject}=await buy(group(a,1,0,2),group(b,0,0))
+  const other=await buy(group(a,1,0))
+  assert.equal((await checkout({...cancel,token:other.cancel.token})).code,404)
+  assert.equal((await checkout({...cancel,details:' '})).code,422)
+  for(const r of await Promise.all([checkout(cancel),checkout(cancel)]))assert.equal(r.code,200)
+  assert.equal((await act(order)).code,409)
+  assert.equal((await act(reject)).code,409)
+  const approve={...order,action:'approve'}
+  const reserved=async kind=>(await read(kind)).shop.products.map(p=>p.reserved)
+  assert.deepEqual(await reserved('fashion'),[3,0,1])
+  for(const r of await Promise.all([act(approve),act(approve)]))assert.equal(r.status,'Cancelled')
+  assert.deepEqual(await reserved('fashion'),[2,0,0])
+  assert.equal((await reserved('furniture'))[0],2)
+  assert.equal((await checkout(cancel)).orders[0].status,'Cancelled')
+  assert.equal((await act(order)).code,409)
+  for(const r of await Promise.all([act(other.reject),act(other.reject)]))assert.equal(r.status,'Rejected')
+  assert.deepEqual(await reserved('fashion'),[1,0,0])
+  const second=(await checkout({op:'status',token:cancel.token})).orders[1]
+  assert.equal((await act({kind:'furniture',id:second.id,from:paid,action:'reject'})).status,'Rejected')
+  console.log('PASS duplicate approvals and rejections, token scope, pending blocks fulfilment, other buyer and sibling order protected')
+  const conflict=await buy(group(a,1,0))
+  await checkout(conflict.cancel)
+  const decisions=await Promise.all(['approve','decline'].map(action=>act({...conflict.order,action})))
+  assert.deepEqual(decisions.map(r=>r.code).sort(),[200,409])
+  const approved=decisions[0].code===200
+  assert.equal((await reserved('fashion'))[0],approved?1:2)
+  if(!approved)assert.equal((await act(conflict.reject)).status,'Rejected')
+  console.log('PASS competing approval and decline, one decision and consistent stock')
+  const ride=await buy({...group(a,1,0),ride:true,fee:6900,destination:1})
+  for(const from of [paid,'Accepted','Preparing'])assert.equal((await act({...ride.order,from})).code,200)
+  assert.equal((await act({...ride.reject,from:'Ready'})).code,409)
+  assert.equal((await checkout({...ride.cancel,from:'Ready'})).code,200)
+  const ready={...ride.order,from:'Ready'}
+  assert.equal((await act(ready)).code,409)
+  assert.equal((await act({...ready,action:'decline'})).status,'Ready')
+  assert.equal((await act({...ready,action:'approve'})).code,409)
+  assert.equal((await reserved('fashion'))[0],2)
+  assert.equal((await act(ready)).status,'Handed to LocalRide')
+  const late=await buy(group(a,1,0))
+  for(const from of [paid,'Accepted','Preparing','Ready'])assert.equal((await act({...late.order,from})).code,200)
+  assert.equal((await checkout({...late.cancel,from:'Collected'})).code,409)
+  assert.equal((await reserved('fashion'))[0],1)
+  console.log('PASS decline keeps claim, late rejection and post-collection cancellation denied')
+}
+async function decisionBrowser(m,c,id){
+  await c.goto(client+'/#order/'+id)
+  await c.getByText('Get order help',{exact:true}).click()
+  const form=c.locator('[data-form=case]')
+  await form.locator('[name=reason]').selectOption('Request cancellation')
+  await form.locator('textarea').fill('Synthetic change of plans')
+  await c.context().setOffline(true)
+  await form.locator('button').click()
+  assert.equal(await form.locator('textarea').inputValue(),'Synthetic change of plans')
+  await c.context().setOffline(false)
+  let lost=false
+  await c.route('**/api/checkout',async r=>{
+    if(r.request().postDataJSON().op!=='cancel')return r.continue()
+    await new Promise(resolve=>setTimeout(resolve,400))
+    await r.fetch()
+    lost=true
+    await r.abort()
+  })
+  await form.locator('button').dblclick()
+  await c.waitForFunction(()=>S.orders[0].cancellation==='Pending')
+  assert(lost)
+  await c.reload()
+  assert.equal(await c.evaluate(()=>S.tickets.filter(t=>t.reason==='Request cancellation').length),1)
+  const decision=(key,ref)=>m.locator('[data-decision="'+key+'"][data-ref="'+ref+'"]')
+  await m.setViewportSize({width:320,height:780})
+  await decision('approve',id).waitFor()
+  assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth),320)
+  assert.equal(await c.evaluate(()=>document.documentElement.scrollWidth),360)
+  await decision('approve',id).click()
+  assert.equal(await m.evaluate(()=>document.documentElement.scrollWidth),320)
+  await m.locator('#demoform [type=submit]').click()
+  await c.waitForFunction(()=>S.orders[0].closed==='Cancelled')
+  await c.goto(client+'/#order/'+id)
+  await c.getByText('Order cancelled',{exact:true}).first().waitFor()
+  assert.equal(await c.getByText('Demo handover recorded',{exact:true}).count(),0)
+  assert.equal((await read('fashion')).shop.products[2].reserved,0)
+  await c.waitForFunction(()=>prod(S.orders[0].lines[0].id)?.stock===1)
+  const product=await c.evaluate(()=>S.orders[0].lines[0].id)
+  await c.goto(client+'/#product/'+product)
+  await c.locator('#add button').click()
+  await c.locator('dialog a[href="#cart"]').click()
+  await c.locator('a[href="#fulfilment"]:visible').first().click()
+  await click(c,'begin')
+  await click(c,'pay:')
+  await c.waitForFunction(()=>page==='confirmation')
+  const second=await c.evaluate(()=>S.orders[0].id)
+  await decision('reject',second).click()
+  await m.locator('#cancel').click()
+  assert.equal((await read('fashion')).shop.products[2].reserved,1)
+  await decision('reject',second).click()
+  await m.locator('#demoform [type=submit]').click()
+  await c.waitForFunction(()=>S.orders[0].closed==='Rejected')
+  assert.equal((await read('fashion')).shop.products[2].reserved,0)
+  await m.waitForFunction(()=>state.orders[0].status==='Rejected')
+
+  assert.equal(await c.evaluate(()=>S.orders[0].payment),'Confirmed')
+  console.log('PASS customer help, offline draft, delayed double tap, dropped responses, reload, approval, stock reuse, rejection')
+}

@@ -90,6 +90,20 @@ async function setup(pool,clock=Date.now){
       await db.query("INSERT INTO market_checkouts VALUES($1,'held',$2,$3)",[token,until,JSON.stringify(saved)])
       return [200,{state:'held',until}]
     }
+    if(op==='cancel'){
+      const g=row.groups.find(g=>g.id===input.id)
+      if(row.state!=='paid'||!g)return [404,{}]
+      const o=shops.get(g.kind).orders.find(o=>o.connected&&o.id===g.id)
+      if(!o)return [404,{}]
+      if(typeof input.details!=='string'||!input.details.trim()||input.details.length>500)return [422,{}]
+      if(!o.cancellation){
+        if(![paid,'Accepted','Preparing','Ready'].includes(o.status)||input.from!==o.status)
+          return [409,{status:o.status}]
+        change(g.kind)
+        o.cancellation={state:'Pending',details:input.details.trim(),file:input.file===true,at:now}
+        o.events.push({status:'Cancellation requested',at:now})
+      }else if(o.cancellation.details!==input.details.trim())return [409,{}]
+    }
     if(op==='hold'&&!isDeepStrictEqual(row.groups.map(g=>g.request),groups))return [409,{}]
     if(row.state==='held' && (op==='pay'||op==='release')){
       const valid=row.groups.every(g=>g.lines.every(l=>{
@@ -113,13 +127,35 @@ async function setup(pool,clock=Date.now){
     }
     const orders=row.state==='paid'?row.groups.map(g=>{
       const o=shops.get(g.kind).orders.find(o=>o.id===g.id)
-      return {id:o.id,status:o.status,issue:o.issue}
+      return {id:o.id,status:o.status,issue:o.issue,cancellation:o.cancellation,
+        revision:o.events.length,at:o.events.at(-1).at}
     }):[]
     return [200,{state:row.state,until:Number(row.expires),orders}]
   }
-  function advance({shops,change,now},{kind,id,from}){
+  function advance({shops,change,now,release},{kind,id,from,action='advance',revision}){
     const o=shops.get(kind)?.orders.find(o=>o.connected&&o.id===id)
-    if(!o||o.issue)return [409,{}]
+    if(!o)return [409,{}]
+    const pending=o.cancellation?.state==='Pending'
+    if(action==='reject'&&o.status==='Rejected' ||
+       action==='approve'&&o.cancellation?.state==='Approved' ||
+       action==='decline'&&o.cancellation?.state==='Declined')return [200,{status:o.status}]
+    if(revision!==undefined && revision!==o.events.length)return [409,{status:o.status}]
+    if(action!=='advance'){
+      if(o.status!==from)return [409,{status:o.status}]
+      if(action==='reject'){
+        if(pending||o.status!==paid)return [409,{}]
+      }else if(!pending||!['approve','decline'].includes(action))return [409,{}]
+      change(kind)
+      if(pending)o.cancellation.state=action==='approve'?'Approved':'Declined'
+      if(action!=='decline'){
+        release([{kind,lines:o.lines}])
+        o.status=action==='approve'?'Cancelled':'Rejected'
+        o.issue=false
+      }
+      o.events.push({status:action==='decline'?'Cancellation declined':o.status,at:now})
+      return [200,{status:o.status}]
+    }
+    if(pending||o.issue)return [409,{}]
     const path=paths[o.method],index=path.indexOf(from)
     if(index<0||!path[index+1])return [409,{}]
     if(o.status!==from)return [path.indexOf(o.status)>index?200:409,{status:o.status}]
@@ -143,7 +179,7 @@ async function setup(pool,clock=Date.now){
     for await(const chunk of req){raw+=chunk;if(raw.length>64000)return send(413,{})}
     try{input=JSON.parse(raw)}catch{return send(400,{})}
     if(!input||(!merchant&&(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(input.token)||
-      !['hold','pay','release','status'].includes(input.op))))return send(422,{})
+      !['hold','pay','release','status','cancel'].includes(input.op))))return send(422,{})
     const result=await transaction(ctx=>merchant?advance(ctx,input):checkout(ctx,input))
     send(...result)
   }

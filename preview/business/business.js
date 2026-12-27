@@ -19,7 +19,9 @@ function displayName(data,conf){
 }
 function tasks(data){
   return [
-    ['orders','Orders to prepare',data.orders.filter(o=>['Paid · demo','Preparing'].includes(o.status)).length],
+    ['orders','Orders to prepare',data.orders.filter(o=>o.cancellation?.state!=='Pending' && ['Paid · demo','Accepted','Preparing'].includes(o.status)).length],
+    ...(data.orders.some(o=>o.cancellation?.state==='Pending')?
+      [['orders','Cancellation requests',data.orders.filter(o=>o.cancellation?.state==='Pending').length]]:[]),
     ['bargain','Open Bargains',data.bargains.filter(b=>b.status==='Open').length],
     ['support','Cases awaiting review',data.cases.filter(c=>c.status==='Awaiting review').length]
   ];
@@ -78,7 +80,7 @@ app.innerHTML='<div class="shell '+type+'" style="--accent:'+shop.color+';--soft
 function card(p,i){return '<article class="product"><img src="/business/images/p'+p.image+'.webp" alt="Illustrative demo product"><div class="pbody"><span class="badge">'+(p.published?'Listed (demo)':'Draft')+'</span><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.variant)+' · '+esc(p.id)+'</p><p><strong>'+money(p.price)+'</strong> · '+available(p)+' available</p><button data-act="toggle" data-id="'+i+'">'+(p.published?'Unlist demo':'List demo')+'</button>'+
   (page==='catalogue'?'<div class="actions sku-actions"><button data-act="price" data-id="'+i+'">Edit price</button><button data-act="variant" data-id="'+i+'">Add variant</button></div>':'')+'</div></article>'}
 function panel(title,body){return '<section class="panel"><h2>'+title+'</h2>'+body+'</section>'}
-function stats(){return [['Listed demo products',state.products.filter(p=>p.published).length,'Review catalogue'],[shop.stockLabel,state.products.reduce((n,p)=>n+available(p),0),'Excludes reservations'],['Online orders',state.orders.filter(o=>!['Delivered','Collected','Cancelled'].includes(o.status)).length,'Synthetic only'],['Needs attention',state.products.filter(p=>available(p)<=2).length+state.cases.filter(c=>c.status==='Awaiting review').length,shop.attention]].map(x=>'<div class="metric"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b><span>'+esc(x[2])+'</span></div>').join('')}
+function stats(){return [['Listed demo products',state.products.filter(p=>p.published).length,'Review catalogue'],[shop.stockLabel,state.products.reduce((n,p)=>n+available(p),0),'Excludes reservations'],['Online orders',state.orders.filter(o=>!['Delivered','Collected','Cancelled','Rejected'].includes(o.status)).length,'Synthetic only'],['Needs attention',state.products.filter(p=>available(p)<=2).length+state.orders.filter(o=>o.cancellation?.state==='Pending').length+state.cases.filter(c=>c.status==='Awaiting review').length,shop.attention]].map(x=>'<div class="metric"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b><span>'+esc(x[2])+'</span></div>').join('')}
 function overview(){return '<section class="banner"><div><span class="eyebrow" style="color:inherit">Your workspace</span><h2>'+esc(shop.hero)+'</h2><p>'+esc(shop.detail)+'</p><button class="btn" data-page="catalogue">Manage catalogue →</button></div><img src="/business/images/p'+state.products[0].image+'.webp" alt="Illustrative product"></section><div class="metrics">'+stats()+'</div><div class="panels">'+panel('Today’s tasks','<div class="row"><div><strong>'+esc(shop.special)+'</strong><p class="muted">'+esc(shop.attention)+'</p></div><button data-page="special">Open workspace</button></div><div class="row"><div><strong>Prepare paid orders</strong><p class="muted">Collection or LocalRide only.</p></div><button data-page="orders">Orders</button></div><div class="row"><div><strong>Review a Bargain</strong><p class="muted">No automatic payment.</p></div><button data-page="bargain">Bargains</button></div>')+panel('Inventory watch',state.products.map((p,i)=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><small>'+available(p)+' available · '+p.reserved+' reserved</small></div><button data-page="stock">Stock</button></div>').join(''))+'</div>'+panel(type==='fashion'?'Featured collection':'Catalogue preview','<div class="gridcards">'+state.products.slice(0,3).map(card).join('')+'</div>')}
 function catalogue(){let matching=state.products.map((p,i)=>[p,i]).filter(([p])=>(p.name+' '+p.variant+' '+p.id).toLowerCase().includes(query.toLowerCase()));return panel('Products and variants','<p class="muted">Manage sample product listings, prices and business-specific details. Never use demo imagery as verified stock.</p><div class="controls"><input id="filter" aria-label="Search products" placeholder="Search SKU, model, variant…" value="'+esc(query)+'"><button class="primary" data-act="newproduct">Add sample product</button></div><div class="gridcards">'+matching.map(([p,i])=>card(p,i)).join('')+'</div>')}
 function stock(){return panel('Stock and receiving','<p class="muted">Receive stock from a supplier into '+esc(shop.location.toLowerCase())+'. Reserved stock is never counted as available.</p><div class="table-wrap"><table><thead><tr><th>Product / SKU</th><th>'+esc(shop.attributes)+'</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Action</th></tr></thead><tbody>'+state.products.map((p,i)=>'<tr><td><strong>'+esc(p.name)+'</strong><br><small>'+p.id+'</small></td><td>'+esc(p.variant)+'</td><td>'+p.qty+'</td><td>'+p.reserved+'</td><td>'+available(p)+'</td><td><button data-act="receive" data-id="'+i+'">Receive stock</button></td></tr>').join('')+'</tbody></table></div>')+receivingHistory()}
@@ -185,11 +187,20 @@ function connectionNotice(){
 }
 function orderButton(o,i){
   const next=nextStatus(o),payment=o.status==='Pending payment';
-  if(o.connected && o.issue)return '<strong>Merchant issue · review pending</strong>';
+  const decision=(action,label)=>'<button data-act="decision" data-decision="'+action+'" data-id="'+i+
+    '" data-ref="'+esc(o.id)+'" '+(navigator.onLine?'':'disabled')+'>'+label+'</button>';
+  if(o.connected && ['Cancelled','Rejected'].includes(o.status))
+    return '<strong>Stock released</strong><p>No refund confirmed. Review payment separately.</p>';
+  if(o.connected && o.cancellation?.state==='Pending')
+    return '<div class="note"><strong>Cancellation requested</strong><p>'+esc(o.cancellation.details)+
+      '</p><small>Stock stays reserved during review. No automatic refund.</small></div><div class="actions">'+
+      decision('approve','Approve cancellation')+decision('decline','Decline cancellation')+'</div>';
+  const reject=o.connected && o.status===paidStatus?decision('reject','Reject order'):'';
+  if(o.connected && o.issue)return '<strong>Merchant issue · review pending</strong>'+reject;
   if(!next)return '<strong>Closed demo order</strong>';
   return '<button '+(payment?'':'class="primary" ')+'data-act="'+(payment?'payorder':'advance')+
     '" data-id="'+i+'" data-order="'+esc(o.id)+'" data-from="'+esc(o.status)+'" data-shop="'+type+'" '+
-    (navigator.onLine?'':'disabled')+'>'+(payment?'Simulate verified payment':next==='Accepted'?'Accept order':next)+'</button>';
+    (navigator.onLine?'':'disabled')+'>'+(payment?'Simulate verified payment':next==='Accepted'?'Accept order':next)+'</button>'+reject;
 }
 function orderHistory(o){
   if(!o.events?.length)return '';
@@ -611,6 +622,21 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(a==='price')return editPrice(state.products[i]);
  if(a==='variant')return addProduct(state.products[i]);
  if(a==='newproduct')return addProduct();
+ if(a==='decision'){
+   const o=state.orders[i],action=b.dataset.decision;
+   if(!o?.connected||o.id!==b.dataset.ref||!navigator.onLine||!window.sharedShop)return;
+   const label=b.textContent;
+   modal(esc(label)+' · '+esc(o.id),[],()=>{
+     closeEditor();
+     window.sharedShop.advance(type,o,action);
+     return false;
+   });
+   const form=$('#demoform');
+   form.querySelector('[type=submit]').textContent=label;
+   form.querySelector('.formgrid').textContent=action==='decline'?'The order will remain active and stock stays reserved.':
+     'This closes the order and releases its stock. Payment review is separate.';
+   return;
+ }
  if(['payorder','advance','bargainpay'].includes(a))return submitOrder(b);
  if(['exact','counter','decline','buyeraccept','expire','rival','sampleRequest'].includes(a))return bargainAction(b);
  if(a==='reviewcase')return submitSupport(b,'review');

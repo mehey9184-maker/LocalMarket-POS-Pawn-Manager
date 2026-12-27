@@ -72,13 +72,13 @@ window.sharedShop=(()=>{
     })
     return true
   }
-  async function advance(kind,o){
+  async function advance(kind,o,action='advance'){
     if(busy||!ready||!navigator.onLine)return
     lock(true)
     let ok=false
     try{
       const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({kind,id:o.id,from:o.status}),signal:AbortSignal.timeout(5000)})
+        body:JSON.stringify({kind,id:o.id,from:o.status,action,revision:o.events.length}),signal:AbortSignal.timeout(5000)})
       ok=r.ok
     }catch{}finally{lock(false)}
     await refresh()
