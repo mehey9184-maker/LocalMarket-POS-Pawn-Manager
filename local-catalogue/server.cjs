@@ -37,7 +37,7 @@ function valid(data){
     typeof p.price==='number' && p.price>=1 && Number.isSafeInteger(Math.round(p.price*100)) &&
     Math.round(p.price*100)/100===p.price)
 }
-async function run(test=false){
+async function run(test=false,clock){
   const schema=test?'market_test_'+require('node:crypto').randomBytes(8).toString('hex'):'public'
   const pool=start(schema)
   if(test)await pool.query('CREATE SCHEMA '+schema)
@@ -59,9 +59,12 @@ async function run(test=false){
     const found=await pool.query('SELECT 1 FROM market_shops WHERE kind=$1',[kind])
     if(!found.rowCount)await pool.query('INSERT INTO market_shops(kind,shop) VALUES($1,$2) ON CONFLICT DO NOTHING',[kind,await assignIds(fresh(shops[kind]))])
   }
+  const checkout=await require('./checkout.cjs')(pool,test?clock:undefined)
   const rows=async()=> (await pool.query('SELECT kind,version,shop FROM market_shops ORDER BY kind')).rows
   async function merchant(req,send,res){
     const url=req.url
+    if(req.method==='POST'&&url==='/api/orders')return checkout.post(req,send,true)
+    if(url.startsWith('/api/shops'))await checkout.expire()
     if(req.method==='GET' && url==='/api/shops')return send(200,await rows())
     const kind=url.split('/').pop()
     if(req.method==='PUT' && types.includes(kind) && url==='/api/shops/'+kind){
@@ -74,6 +77,7 @@ async function run(test=false){
       if(!Number.isSafeInteger(input?.version)||!valid(input.shop))return send(422,{})
       const current=await pool.query('SELECT shop FROM market_shops WHERE kind=$1 AND version=$2',[kind,input.version])
       if(!current.rowCount)return send(409,{error:'Shop changed'})
+      if(!checkout.compatible(current.rows[0].shop,input.shop))return send(409,{error:'Reserved stock or order changed'})
       await assignIds(input.shop,current.rows[0].shop.products)
       const result=await pool.query('UPDATE market_shops SET shop=$1, version=version+1 WHERE kind=$2 AND version=$3 RETURNING version',[input.shop,kind,input.version])
       return result.rowCount?send(200,result.rows[0]):send(409,{error:'Shop changed'})
@@ -91,6 +95,7 @@ async function run(test=false){
   }
   // Only allow-listed public product fields cross the customer API boundary.
   async function publicCatalogue(){
+    await checkout.expire()
     const result=await pool.query("SELECT kind,shop->'products' AS products FROM market_shops ORDER BY kind")
     return result.rows.map(({kind,products})=>({
       kind,name:shops[kind].name,
@@ -101,7 +106,7 @@ async function run(test=false){
     }))
   }
   const admin=await serve(test?4792:4782,merchant)
-  const client=await serve(test?4791:4781,customer(publicCatalogue))
+  const client=await serve(test?4791:4781,customer(publicCatalogue,checkout.post))
   if(!test)console.log('Ready: http://127.0.0.1:4781/ and http://127.0.0.1:4782/business/#choose')
   return async()=>{
     admin.close()

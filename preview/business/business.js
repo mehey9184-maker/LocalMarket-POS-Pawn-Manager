@@ -167,6 +167,9 @@ function addProduct(parent){
 }
 const paidStatus='Paid · demo';
 function nextStatus(o){
+  if(o.connected && o.issue)return null;
+  if(o.connected && o.status===paidStatus)return 'Accepted';
+  if(o.connected && o.status==='Accepted')return 'Preparing';
   if(!['Collection','LocalRide'].includes(o.method))return null;
   switch(o.status){
     case 'Pending payment':return paidStatus;
@@ -182,10 +185,11 @@ function connectionNotice(){
 }
 function orderButton(o,i){
   const next=nextStatus(o),payment=o.status==='Pending payment';
+  if(o.connected && o.issue)return '<strong>Merchant issue · review pending</strong>';
   if(!next)return '<strong>Closed demo order</strong>';
   return '<button '+(payment?'':'class="primary" ')+'data-act="'+(payment?'payorder':'advance')+
     '" data-id="'+i+'" data-order="'+esc(o.id)+'" data-from="'+esc(o.status)+'" data-shop="'+type+'" '+
-    (navigator.onLine?'':'disabled')+'>'+(payment?'Simulate verified payment':next)+'</button>';
+    (navigator.onLine?'':'disabled')+'>'+(payment?'Simulate verified payment':next==='Accepted'?'Accept order':next)+'</button>';
 }
 function orderHistory(o){
   if(!o.events?.length)return '';
@@ -193,11 +197,13 @@ function orderHistory(o){
     '<p>'+esc(e.status)+' · '+esc(new Date(e.at).toLocaleString('en-ZA'))+'</p>').join('')+'</details>';
 }
 // Bargain prices are the accepted goods total. Standard orders store a unit price.
-const orderGoods=o=>o.bargain?o.price:o.price*o.qty;
+const orderGoods=o=>o.connected?o.goods/100:o.bargain?o.price:o.price*o.qty;
 function orders(){
   return connectionNotice()+'<div class="ordercards">'+state.orders.map((o,i)=>{
     const p=state.products[o.item];
-    return panel(esc(o.id),'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div><h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>'+money(orderGoods(o))+' · demo merchandise</p><p class="muted">'+
+    const summary=o.connected?o.lines.map(l=>'<h3>'+esc(l.name)+' × '+l.qty+'</h3><small>'+esc(l.sku)+' · '+esc(l.variant)+' · '+money(l.amount/100)+' each</small>').join(''):
+      '<h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small>';
+    return panel(esc(o.id),'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div>'+summary+'<p>'+money(orderGoods(o))+' · demo merchandise</p><p class="muted">'+
       (o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+
       orderButton(o,i)+orderHistory(o)+
       '<p><button data-page="support" data-context="'+esc(o.id)+'">Order support</button></p>');
@@ -223,7 +229,8 @@ function stockReady(item,qty){
   const p=state.products[item];
   if(!p || !Number.isSafeInteger(qty) || qty<1 || !Number.isSafeInteger(p.qty) ||
      !Number.isSafeInteger(p.reserved) || p.qty<p.reserved || p.reserved<0)return false;
-  const claims=state.orders.filter(o=>o.item===item && [paidStatus,'Preparing','Ready'].includes(o.status))
+  const claims=state.orders.filter(o=>[paidStatus,'Accepted','Preparing','Ready'].includes(o.status))
+    .flatMap(o=>o.connected?o.lines:[o]).filter(l=>l.item===item)
     .concat(state.bargains.filter(b=>b.item===item && b.status==='Reserved'));
   return p.reserved>=claims.reduce((total,x)=>total+x.qty,0);
 }
@@ -253,6 +260,7 @@ function commitOrder(button){
   }else{
     o=state.orders[d.id];
     if(!o || o.id!==d.order || o.status!==d.from || (o.status==='Pending payment')!==(d.act==='payorder'))return;
+    if(o.connected && window.sharedShop)return window.sharedShop.advance(type,o);
     const next=nextStatus(o),p=state.products[o.item];
     if(!next)return;
     if(next!=='Delivered' && !stockReady(o.item,o.qty))return toast('Check stock and reservations before continuing.');
@@ -488,7 +496,7 @@ function support(){
   const key='new:'+o.id;
   return panel('Returns and after-sales',intro+notice+legacy+
     '<label>Order<select id="support-order">'+list+'</select></label>'+
-    '<p>'+esc(p.id)+' · '+esc(p.variant)+' × '+o.qty+' · '+esc(o.status)+' · '+money(orderGoods(o))+'</p>'+
+    '<p>'+(o.connected?o.lines.map(l=>esc(l.sku)+' · '+esc(l.variant)+' × '+l.qty).join('<br>'):esc(p.id)+' · '+esc(p.variant)+' × '+o.qty)+' · '+esc(o.status)+' · '+money(orderGoods(o))+'</p>'+
     '<p class="muted">'+supportTips[type]+' Use fictional details only. No messages leave this device.</p>'+
     '<details '+(drafts()[key]?'open':'')+'><summary>New demo request</summary>'+supportForm(key,false)+'</details>'+
     state.cases.filter(c=>c.order===o.id).map(caseRow).join(''));

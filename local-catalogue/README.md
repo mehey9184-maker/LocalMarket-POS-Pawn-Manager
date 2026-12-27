@@ -1,6 +1,6 @@
 # LocalMarket paired catalogue
 
-Use this branch with LocalMarket-for-clients branch feature/customer-local-catalogue.
+Use this branch with LocalMarket-for-clients branch feature/customer-local-checkout.
 This opt-in synthetic practice pair runs on one trusted computer. Do not expose it through a proxy or port forwarding.
 The merchant API has no account authentication and stores full synthetic preview snapshots. Use fictional data only.
 
@@ -29,5 +29,22 @@ without production authorization or full server-side enforcement of every previe
 Only published product fields and fixture shop identities are projected to GET /api/catalogue on 4781.
 Stock equals quantity less reservations. Prices are integer cents in the public response.
 Shop SKU numbers are scoped to each shop. PostgreSQL allocates distinct customer IDs.
-Customer checkout, orders, account data, messaging, payments and Bargains are still simulations
-and do not write back to the merchant. No pawn workflow is connected.
+
+## Standard cart checkout
+
+POST /api/checkout on 4781 accepts hold, pay, release and status for a random per-checkout token.
+Amounts and fees use integer cents. PostgreSQL stores the 15-minute holds, paid order IDs
+and shop snapshots. The connected payment is fictional. Bargain checkout, messages,
+support, refunds and courier operations remain separate simulations.
+
+Open Online orders in each shop and use Accept order. POST /api/orders on 4782 checks
+the expected previous status. Repeating an old transition cannot advance a second time.
+Reservations convert to a stock deduction at collection or handover. Unpaid holds
+are reclaimed lazily when either API checks expiry. The transaction locks all five
+shops in a stable order, a tradeoff for this small local rehearsal. It is not intended
+for a production workload. Browser polling can skip intermediate status displays.
+
+Run node local-catalogue/test-checkout.cjs ../LocalMarket separately from test.cjs.
+Both use the same test ports and isolate synthetic changes in a fresh schema.
+The checkout suite exercises two Chromium buyers, simultaneous API calls, a simulated
+server clock for expiry, price changes and dropped responses after commit.

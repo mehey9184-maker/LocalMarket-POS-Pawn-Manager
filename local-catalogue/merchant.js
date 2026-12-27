@@ -6,21 +6,27 @@ window.sharedShop=(()=>{
     app.inert=value
     app.setAttribute('aria-busy',String(value))
   }
-  async function refresh(){
+  let polling=false,revision=0
+  async function refresh(background=false){
+    background=background===true && ready
+    if(background && polling)return
     if(busy || document.querySelector('.modal'))return
-    lock(true)
+    const start=revision
+    if(background)polling=true
+    else {revision++;lock(true)}
     try{
       const response=await fetch('/api/shops',{signal:AbortSignal.timeout(4000)})
       if(!response.ok)throw Error()
       const rows=await response.json()
       if(!rows.length)throw Error()
+      if(background && (busy || revision!==start || document.querySelector('.modal')))return
       for(const row of rows){
         if(ready && JSON.parse(localStorage.getItem(storageKey(row.kind)))?.dbVersion===row.version)continue
         localStorage.setItem(storageKey(row.kind),JSON.stringify({...row.shop,dbVersion:row.version}))
       }
       const first=!ready
       ready=true
-      lock(false)
+      if(!background)lock(false)
       if(first)select(location.hash.slice(1))
       else if(type && localStorage.getItem(storageKey(type))!==snapshot){
         const view=page
@@ -28,9 +34,10 @@ window.sharedShop=(()=>{
         if(state && view!==page)go(view)
       }
     }catch{
+      if(background)return
       ready=false
       app.innerHTML=panel('Local catalogue unavailable','Reconnecting to the local database…')
-    }finally{lock(false)}
+    }finally{if(background)polling=false;else lock(false)}
   }
   function write(kind,data,previous){
     if(!ready || busy || !navigator.onLine){
@@ -42,6 +49,7 @@ window.sharedShop=(()=>{
     const {dbVersion,...payload}=data
     const version=JSON.parse(previous).dbVersion
     const body=JSON.stringify({version,shop:payload})
+    revision++
     lock(true)
     fetch('/api/shops/'+kind,{method:'PUT',headers:{'Content-Type':'application/json'},body,
       signal:AbortSignal.timeout(6000)}).then(async response=>{
@@ -64,10 +72,27 @@ window.sharedShop=(()=>{
     })
     return true
   }
-  return {write,start(){
+  async function advance(kind,o){
+    if(busy||!ready||!navigator.onLine)return
+    lock(true)
+    let ok=false
+    try{
+      const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({kind,id:o.id,from:o.status}),signal:AbortSignal.timeout(5000)})
+      ok=r.ok
+    }catch{}finally{lock(false)}
+    await refresh()
+    if(!ok)toast('Check the latest order status before retrying.')
+    const button=Array.from(app.querySelectorAll('[data-order]')).find(b=>b.dataset.order===o.id)
+    if(button){
+      button.disabled=true
+      setTimeout(()=>{if(button.isConnected && navigator.onLine)button.disabled=false},600)
+    }
+  }
+  return {write,advance,start(){
     refresh()
     window.addEventListener('online',refresh)
     window.addEventListener('focus',refresh)
-    setInterval(()=>{if(!ready)refresh()},3000)
+    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment'].includes(page)))refresh(true)},2500)
   }}
 })()
