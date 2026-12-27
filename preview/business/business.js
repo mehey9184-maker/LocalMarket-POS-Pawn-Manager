@@ -62,7 +62,7 @@ function save(){
 function select(t){
   if(!Object.hasOwn(shops,t))return choose();
   closeEditor();
-  type=t;shop=shops[t];page='overview';query='';
+  type=t;shop=shops[t];page='overview';query='';supportOrder='';
   snapshot=undefined;
   try{
     snapshot=localStorage.getItem(storageKey(t));
@@ -206,11 +206,12 @@ function orders(){
     const p=state.products[o.item];
     return panel(esc(o.id),'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div><h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>'+money(orderGoods(o))+' · demo merchandise</p><p class="muted">'+
       (o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+
-      orderButton(o,i)+orderHistory(o));
+      orderButton(o,i)+orderHistory(o)+
+      '<p><button data-page="support" data-context="'+esc(o.id)+'">Order support</button></p>');
   }).join('')+'</div>';
 }
 function refreshOrders(){
-  if(!state || !['orders','fulfilment','bargain'].includes(page) || $('.modal'))return;
+  if(!state || !['orders','fulfilment','bargain','support'].includes(page) || $('.modal'))return;
   try{
     const raw=localStorage.getItem(storageKey(type));
     if(raw!==snapshot){
@@ -436,7 +437,138 @@ function bargainAction(button){
 }
 function fulfilment(){return connectionNotice()+panel('Collection and LocalRide','<p>Merchant prepares items for collection or LocalRide handover. Merchant-arranged delivery is not available.</p>'+state.orders.map((o,i)=>'<div class="row"><div><strong>'+esc(o.id)+' · '+esc(state.products[o.item].name)+'</strong><small>'+esc(state.products[o.item].id)+' · '+esc(state.products[o.item].variant)+' × '+o.qty+'</small><p>'+esc(o.method)+' · '+esc(o.status)+'</p></div><button data-page="orders" data-focus="'+i+'">Order details</button></div>').join(''))}
 function special(){return panel(esc(shop.special),'<p>'+esc(shop.detail)+'</p>'+state.products.map(p=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><p class="muted">'+esc(p.variant)+' · '+esc(p.spec)+'</p></div><span class="badge">'+esc(p.location)+'</span></div>').join('')+'<div class="note">These are category-specific sample fields. Real product identifiers, safety documents, delivery quotes, supplier contracts and warranties still require verified records.</div>')}
-function support(){return panel('Returns and after-sales','<p class="muted">Record and review a request. No automatic refund or promise of legal coverage.</p>'+state.cases.map((c,i)=>'<div class="row"><div><strong>'+c.id+' · '+esc(c.title)+'</strong><p>'+esc(c.status)+'</p></div>'+(c.status==='Awaiting review'?'<button data-act="reviewcase" data-id="'+i+'">Mark reviewed</button>':'<span class="badge">Review recorded</span>')+'</div>').join(''))}
+let supportOrder='';
+const caseTypes=['Order question','Request a return','Request a refund','Dispute','Damage or defect','Missing or wrong item','Delivery problem'];
+const supportTips={
+  furniture:'Check dimensions, finish and condition at handover.',
+  electronics:'Check the model, warranty notes and reported fault.',
+  fashion:'Check the size, colour and condition of the item.',
+  general:'Check the SKU, pack size and quantity received.',
+  hardware:'Check the unit, specification and any transport damage.'
+};
+const restrictedDetails=/https?:|www\.|@|\d(?:[\s-]*\d){6}|whats\s*app|pay me/i;
+const supportKey=()=>storageKey(type)+':caseDrafts';
+function drafts(){
+  try{return JSON.parse(sessionStorage.getItem(supportKey()))||{}}catch{return {}}
+}
+function storeDraft(key,value){
+  try{
+    const all=drafts();
+    if(value)all[key]=value;else delete all[key];
+    sessionStorage.setItem(supportKey(),JSON.stringify(all));
+  }catch{toast('Draft storage unavailable in this tab.')}
+}
+function supportForm(key,reply){
+  const draft=drafts()[key]||{};
+  const options=caseTypes.map(t=>'<option '+(draft.reason===t?'selected':'')+'>'+t+'</option>').join('');
+  return '<form class="support-form" data-draft="'+esc(key)+'" data-shop="'+type+'">'+
+    (reply?'<label>Message from<select name="sender"><option>Merchant</option><option '+
+      (draft.sender==='Sample buyer'?'selected':'')+'>Sample buyer</option></select></label>':
+      '<label>Request type<select name="reason">'+options+'</select></label>')+
+    '<label>'+(reply?'Message':'Sample buyer request')+
+    '<input name="message" required maxlength="300" autocomplete="off" value="'+esc(draft.message||'')+'"></label>'+
+    '<label><input type="checkbox" name="evidence" '+(draft.evidence?'checked':'')+'> Sample evidence · no upload</label>'+
+    '<div class="actions">'+(reply?'<button type="button" data-act="quick">Quick reply</button>':'')+
+    '<button type="submit" class="primary" '+(navigator.onLine?'':'disabled')+'>'+
+    (reply?'Add demo message':'Record demo request')+'</button></div></form>';
+}
+function caseRow(c){
+  const o=state.orders.find(x=>x.id===c.order);
+  const log=(c.entries||[]).map(e=>'<li><strong>'+esc(e.sender)+'</strong> · '+stamp(e.at)+
+    '<p>'+esc(e.message)+'</p>'+(e.evidence?'<small>Sample evidence recorded</small>':'')+'</li>').join('');
+  return '<div class="row" data-case="'+esc(c.id)+'"><div><strong>'+esc(c.id)+' · '+esc(c.title)+'</strong>'+
+    (o?'<small>'+esc(o.id)+' · '+esc(c.stage)+' at submission</small>':'')+'<p>'+esc(c.status)+'</p></div>'+
+    (c.status==='Awaiting review'?'<button data-act="reviewcase" data-case-id="'+esc(c.id)+'" data-shop="'+type+'" '+
+      (navigator.onLine?'':'disabled')+'>Mark reviewed</button>':'<span class="badge">Review recorded</span>')+
+    (o?'<details class="case-thread" '+(drafts()['reply:'+c.id]?'open':'')+'><summary>Messages and history ('+
+      (c.entries||[]).length+')</summary><ol>'+log+'</ol>'+supportForm('reply:'+c.id,true)+'</details>':'')+'</div>';
+}
+function support(){
+  const o=state.orders.find(x=>x.id===supportOrder)||state.orders[0];
+  const intro='<p class="muted">Record and review a request. No automatic refund or promise of legal coverage.</p>';
+  const legacy=state.cases.filter(c=>!c.order).map(caseRow).join('');
+  const notice=navigator.onLine?'':'<p class="note">Offline · Drafts stay in this tab. Reconnect to submit or review.</p>';
+  if(!o)return panel('Returns and after-sales',intro+legacy);
+  const p=state.products[o.item];
+  const list=state.orders.map(x=>'<option value="'+esc(x.id)+'" '+(x===o?'selected':'')+'>'+
+    esc(x.id)+' · '+esc(state.products[x.item].name)+' ('+state.cases.filter(c=>c.order===x.id&&c.status==='Awaiting review').length+' pending)</option>').join('');
+  const key='new:'+o.id;
+  return panel('Returns and after-sales',intro+notice+legacy+
+    '<label>Order<select id="support-order">'+list+'</select></label>'+
+    '<p>'+esc(p.id)+' · '+esc(p.variant)+' × '+o.qty+' · '+esc(o.status)+' · '+money(orderGoods(o))+'</p>'+
+    '<p class="muted">'+supportTips[type]+' Use fictional details only. No messages leave this device.</p>'+
+    '<details '+(drafts()[key]?'open':'')+'><summary>New demo request</summary>'+supportForm(key,false)+'</details>'+
+    state.cases.filter(c=>c.order===o.id).map(caseRow).join(''));
+}
+app.addEventListener('change',e=>{
+  if(e.target.id==='support-order'){
+    supportOrder=e.target.value;render();$('#support-order').focus({preventScroll:true});
+  }
+});
+app.addEventListener('input',e=>{
+  const form=e.target.closest('form[data-draft]');
+  if(!form || form.dataset.shop!==type)return;
+  const data=Object.fromEntries(new FormData(form));
+  storeDraft(form.dataset.draft,restrictedDetails.test(data.message)?null:data);
+});
+app.addEventListener('submit',e=>{
+  if(!e.target.matches('form[data-draft]'))return;
+  e.preventDefault();
+  submitSupport(e.target,'message');
+});
+async function submitSupport(el,action){
+  const shopId=type,key=el.dataset.draft;
+  const data=key?Object.fromEntries(new FormData(el)):{};
+  const text=data.message?.trim();
+  if(key && (!text || text.length>300 || restrictedDetails.test(text)))
+    return toast('Use sample details only. Omit contact and payment information.');
+  const run=()=>{
+    if(!navigator.onLine || !el.isConnected || type!==shopId || el.dataset.shop!==type ||
+       location.hash!=='#'+type || page!=='support' || !state)return;
+    try{
+      if(localStorage.getItem(storageKey(type))!==snapshot){
+        refreshOrders();toast('Case changed. Review the latest details before continuing.');return;
+      }
+    }catch{refreshOrders();return}
+    const review=action==='review';
+    const o=state.orders.find(x=>x.id===$('#support-order')?.value);
+    const at=Date.now();
+    const id=review?el.dataset.caseId:key.slice('reply:'.length);
+    let c=state.cases.find(x=>x.id===id);
+    if(review){
+      if(!c || c.status!=='Awaiting review' || (c.order && c.order!==o?.id))return;
+      c.status='Reviewed · no refund';
+      (c.entries??=[]).push({at,sender:'Review',message:'Reviewed · no refund'});
+    }else{
+      if(!o)return;
+      let sender='Sample buyer';
+      if(key==='new:'+o.id){
+        if(!caseTypes.includes(data.reason))return;
+        if(state.cases.some(x=>x.order===o.id && x.title===data.reason))
+          return toast('This issue already has a case. Add a message to that case.');
+        c={id:'CASE-'+(11+state.cases.length),order:o.id,stage:o.status,title:data.reason,entries:[]};
+        state.cases.push(c);
+      }else{
+        if(!c || c.order!==o.id || key!=='reply:'+c.id || !['Merchant','Sample buyer'].includes(data.sender))return;
+        sender=data.sender;
+        const last=c.entries.at(-1);
+        if(last?.sender===sender && last.message===text && !!last.evidence===!!data.evidence)
+          return toast('That message is already recorded.');
+      }
+      c.entries.push({at,sender,message:text,evidence:!!data.evidence});
+      if(sender==='Sample buyer')c.status='Awaiting review';
+    }
+    if(!save())return;
+    // Keep any newer edits typed while this submission waited for another tab.
+    if(key && JSON.stringify(data)===JSON.stringify(Object.fromEntries(new FormData(el))))storeDraft(key,null);
+    render();
+    const thread=Array.from(app.querySelectorAll('[data-case]')).find(row=>row.dataset.case===c.id)?.querySelector('details');
+    if(thread)thread.open=true;
+    toast(review?'Demo support review recorded':'Saved to demo case '+c.id);
+  };
+  if(navigator.locks)await navigator.locks.request(storageKey(type)+':orders',run);
+  else run();
+}
 function reports(){let total=state.orders.filter(o=>['Collected','Delivered'].includes(o.status)).reduce((sum,o)=>sum+orderGoods(o),0);return '<div class="metrics">'+stats()+'</div>'+panel('Demo reporting','<p>Completed order merchandise: <strong>'+money(total)+'</strong></p><p>Illustrative 5% marketplace commission: '+money(total*.05)+' · GST/VAT, fee, refund and settlement not calculated here.</p><p class="muted">This is not profit, payment reconciliation or a financial statement.</p>')}
 function settings(){return panel('Business profile','<p><strong>'+esc(displayName(state,shop))+'</strong></p><p>Business type: '+esc(shop.title)+'</p><p class="muted">Owner preview. No real staff permissions, merchant records, registration, licence or provider connection are changed.</p><div class="actions"><button data-act="profile">Edit demo name</button><button data-act="choose">Compare business types</button><button data-act="reset">Reset fictional shop</button></div>')+
   panel('Pending work',tasks(state).map(([route,label,count])=>
@@ -453,6 +585,7 @@ function update(msg){if(save()){render();toast(msg)}}
 setInterval(()=>{if(type&&expireDue()){if(page==='bargain')closeEditor();render();toast('Bargain availability updated')}},1000);
 app.addEventListener('input',e=>{if(e.target.id==='filter'){query=e.target.value;let pos=e.target.selectionStart;render();let f=$('#filter');f.focus();f.setSelectionRange(pos,pos)}});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let t=b.dataset.type,p=b.dataset.page,a=b.dataset.act,i=Number(b.dataset.id);if(t)return select(t);if(p){
+   if(p==='support')supportOrder=b.dataset.context||'';
    go(p);
    if(b.dataset.focus!==undefined){
      const card=app.querySelectorAll('.ordercards .panel')[Number(b.dataset.focus)];
@@ -462,7 +595,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  }if(a==='choose')return choose();
  if(!shop || location.hash!=='#'+type)return;
  if(a==='reset'){
-   if(snapshot!==undefined && confirm('Reset this fictional shop only?')){state=fresh(shop);update('Fictional shop reset')}
+   if(snapshot!==undefined && confirm('Reset this fictional shop only?')){state=fresh(shop);if(save()){try{sessionStorage.removeItem(supportKey())}catch{} supportOrder='';render();toast('Fictional shop reset')}}
    return;
  }
  if(!state)return;
@@ -479,7 +612,15 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(a==='newproduct')return addProduct();
  if(['payorder','advance','bargainpay'].includes(a))return submitOrder(b);
  if(['exact','counter','decline','buyeraccept','expire','rival','sampleRequest'].includes(a))return bargainAction(b);
- if(a==='reviewcase'){state.cases[i].status='Reviewed · no refund';return update('Demo support review recorded')}
+ if(a==='reviewcase')return submitSupport(b,'review');
+ if(a==='quick'){
+   const field=b.form.elements.message;
+   if(!field.value.trim()){
+     field.value='Thanks for contacting us. Please confirm the item and describe the issue here.';
+     field.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   field.focus();
+ }
 
 });
 const initial=location.hash.slice(1);select(initial);

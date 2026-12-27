@@ -58,6 +58,7 @@ async function run() {
         assert.equal(await page.locator('.work .row button').count(),3)
         await page.locator('.work .row [data-page=support]').click()
         await action('reviewcase')
+        await page.getByText('Review recorded',{exact:true}).waitFor()
         await tab('settings')
         assert.match(await page.locator('.work .row [data-page=support]').innerText(),/^0/)
         await action('choose')

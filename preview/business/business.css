@@ -3,3 +3,8 @@
 .business-summary,.mast p,.shopbadge b,.panel strong{overflow-wrap:anywhere}
 .sku-actions{margin-top:8px;gap:6px}
 .pbody,.row,.modal h2{overflow-wrap:anywhere}
+.support-form{display:grid;gap:10px;margin:12px 0}
+.support-form label,.case-thread,#support-order{display:block;width:100%;min-width:0;overflow-wrap:anywhere}
+.support-form input[type=checkbox]{vertical-align:middle;min-height:0}
+.support-form input[name=message],.support-form select{display:block;width:100%}
+.case-thread summary,.panel details summary{cursor:pointer}

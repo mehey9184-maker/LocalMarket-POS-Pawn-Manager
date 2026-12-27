@@ -48,3 +48,13 @@ New sample requests use the customer preview's 24-hour request window and two-ho
 An exact match or simulated buyer acceptance reserves the full quantity for 60 minutes. Use **Competing shop preview** to simulate another shop matching first. This closes the local opportunity for the duration of that hold without changing local inventory. Releasing a hold or letting it expire reopens a still-valid request. Simulated verified payment transfers the existing reservation to one collection order. The accepted amount covers the full quantity.
 
 Run `node preview/test-bargain.cjs` with Playwright and Chromium. The test queues conflicting actions from two tabs under a controlled lock, reverses which side wins, advances the demo clock, and checks inventory and completed order totals. This is a single-SKU fictional request in a single shop's browser storage. A separate merchant, the customer app and a shared marketplace server are not connected. Reliable arbitration across devices requires a backend. Without Web Locks the local preview relies on snapshot checks alone.
+
+## Reviewing after-sales support
+
+From **Online orders**, use **Order support** to open the selected order in **Returns & warranty**. Use **New demo request** to record a fictional question, return, refund, dispute or other listed issue. The existing sample case stays separate. Each order shows its SKU, variant, quantity, current stage and merchandise total. The initial stage is saved with the case.
+
+Use **Messages and history** to add a merchant response or simulate a buyer follow-up. **Quick reply** fills an empty message for editing. A buyer follow-up returns a reviewed case to the review queue. Add information to an existing case for the same order and issue. **Mark reviewed** records review only. It does not approve a return, move inventory, cancel an order or issue a refund.
+
+Use fictional details only. The evidence checkbox records a marker without uploading a file. Drafts use session storage in the current tab. Submitted cases use this shop's browser storage. A disconnected browser can keep drafting. Reconnect and submit manually. If another tab updated the shop, review the latest case before retrying. There is no live customer integration, external messaging, automatic moderation or payment processing.
+
+Run `node preview/test-support.cjs` using the Playwright and Chromium setup above. The suite tests all five shops at four widths with synthetic orders and local browser storage.
