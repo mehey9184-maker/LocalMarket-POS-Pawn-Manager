@@ -10,7 +10,7 @@ const shops={
 const tabs=[['overview','Overview'],['catalogue','Catalogue'],['stock','Stock & suppliers'],['orders','Online orders'],['bargain','Bargain inbox'],['fulfilment','Fulfilment'],['support','Returns & warranty'],['reports','Reports'],['settings','Shop settings']];
 let type=null,shop=null,state=null,page='overview',query='',timer;
 function toast(s){$('#toast').textContent=s;$('#toast').style.display='block';clearTimeout(timer);timer=setTimeout(()=>$('#toast').style.display='none',3500)}
-function fresh(conf){return {products:conf.products.map((p,i)=>({id:'LM-'+String(i+1).padStart(4,'0'),image:p[0],name:p[1],price:p[2],qty:p[3],variant:p[4],spec:p[5],published:i!==1,reserved:i===0?1:0,location:conf.location})),orders:[{id:'ORD-101',item:0,qty:1,price:conf.products[0][2],method:'LocalRide',status:'Paid · demo'},{id:'ORD-102',item:1,qty:1,price:conf.products[1][2],method:'Collection',status:'Pending payment'}],bargains:[{id:'BR-201',item:2,qty:1,budget:Math.round(conf.products[2][2]*.9),status:'Open'}],cases:[{id:'CASE-11',title:'Sample product support request',status:'Awaiting review'}],receipts:[],history:[]}}
+function fresh(conf){return {products:conf.products.map((p,i)=>({id:'LM-'+String(i+1).padStart(4,'0'),image:p[0],name:p[1],price:p[2],qty:p[3],variant:p[4],spec:p[5],published:i!==1,reserved:i===0?1:0,location:conf.location})),orders:[{id:'ORD-101',item:0,qty:1,price:conf.products[0][2],method:'LocalRide',status:'Paid · demo'},{id:'ORD-102',item:1,qty:1,price:conf.products[1][2],method:'Collection',status:'Pending payment'}],bargains:[{id:'BR-201',requestUntil:Date.now()+1440*60000,item:2,qty:1,budget:Math.round(conf.products[2][2]*.9),status:'Open'}],cases:[{id:'CASE-11',title:'Sample product support request',status:'Awaiting review'}],receipts:[],history:[]}}
 const storageKey=t=>'lmBusinessReview:'+t;
 let snapshot;
 function decode(raw,conf){
@@ -199,10 +199,12 @@ function orderHistory(o){
   return '<details><summary>Order history</summary>'+o.events.map(e=>
     '<p>'+esc(e.status)+' · '+esc(new Date(e.at).toLocaleString('en-ZA'))+'</p>').join('')+'</details>';
 }
+// Bargain prices are the accepted goods total. Standard orders store a unit price.
+const orderGoods=o=>o.bargain?o.price:o.price*o.qty;
 function orders(){
   return connectionNotice()+'<div class="ordercards">'+state.orders.map((o,i)=>{
     const p=state.products[o.item];
-    return panel(esc(o.id),'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div><h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>'+money(o.price*o.qty)+' · demo merchandise</p><p class="muted">'+
+    return panel(esc(o.id),'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div><h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>'+money(orderGoods(o))+' · demo merchandise</p><p class="muted">'+
       (o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+
       orderButton(o,i)+orderHistory(o));
   }).join('')+'</div>';
@@ -239,16 +241,20 @@ function commitOrder(button){
       refreshOrders();toast('Shop updated. Review current orders before continuing.');return;
     }
   }catch{refreshOrders();return}
+  if(d.act==='bargainpay' && expireDue()){render();return}
+  if(!state)return;
   let o;
   if(d.act==='bargainpay'){
     const b=state.bargains[d.id];
-    if(!b || b.status!=='Reserved' || b.id!==d.order || b.reservedUntil!==Number(d.until) ||
+    if(!b || !termsMatch(b) || b.status!=='Reserved' || b.id!==d.order || b.reservedUntil!==Number(d.until) ||
        !(b.reservedUntil>Date.now()) || state.orders.some(x=>x.bargain===b.id)){
       refreshOrders();return;
     }
     if(!stockReady(b.item,b.qty))return toast('Check reserved stock before payment.');
     o={id:'ORD-'+(103+state.orders.length),item:b.item,qty:b.qty,price:b.offer,method:'Collection',status:paidStatus,bargain:b.id};
     b.status='Converted';
+    recordQuote(b,'Payment verified',b.offer);
+    delete b.reservedUntil;
     state.orders.push(o);
   }else{
     o=state.orders[d.id];
@@ -279,20 +285,159 @@ function commitOrder(button){
     setTimeout(()=>{if(nextButton.isConnected && navigator.onLine)nextButton.disabled=false},500);
   }
 }
+// Do not queue competing decisions for a single request. The losing tab only
+// refreshes after the shop writer finishes, even if both tabs read the same snapshot.
+async function withBargainLock(request,run){
+  if(!navigator.locks)return run();
+  const key=storageKey(type),owner=state;
+  return navigator.locks.request(key+':decision:'+request,{ifAvailable:true},lock=>
+    navigator.locks.request(key+':orders',()=>{
+      if(owner!==state)return;
+      if(lock)return run();
+      closeEditor();
+      refreshOrders();
+      toast('Another decision was in progress. Review the updated Bargain.');
+    }));
+}
 async function submitOrder(button){
   if(button.disabled || !navigator.onLine)return;
   button.disabled=true;
   try{
     const run=()=>commitOrder(button);
-    if(navigator.locks)await navigator.locks.request(storageKey(type)+':orders',run);
+    if(button.dataset.act==='bargainpay')await withBargainLock(button.dataset.order,run);
+    else if(navigator.locks)await navigator.locks.request(storageKey(type)+':orders',run);
     else run();
   }finally{if(button.isConnected && navigator.onLine)button.disabled=false}
 }
-function bargain(){return connectionNotice()+'<div class="ordercards">'+state.bargains.map((b,i)=>{let p=state.products[b.item];return panel(b.id,'<span class="badge">'+esc(b.status)+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>Requested goods budget <strong>'+money(b.budget)+'</strong></p><p class="muted">One merchant · goods budget excludes delivery · '+available(p)+' available</p>'+(b.status==='Open'?'<div class="actions"><button class="primary" data-act="exact" data-id="'+i+'">Accept exact match</button><button data-act="counter" data-id="'+i+'">Counteroffer</button><button data-act="decline" data-id="'+i+'">Decline</button></div>':b.status==='Counter sent'?'<p>Counteroffer '+money(b.offer)+'</p><button data-act="buyeraccept" data-id="'+i+'">Simulate buyer accepting</button>':b.status==='Reserved'?'<p>60-minute demo hold · '+money(b.offer)+' · not paid</p><button data-act="bargainpay" data-shop="'+type+'" data-order="'+esc(b.id)+'" data-until="'+b.reservedUntil+'" data-id="'+i+'" '+(navigator.onLine?'':'disabled')+'>Simulate verified payment → order</button> <button data-act="expire" data-id="'+i+'">Release hold</button>':'<p>No further action.</p>'))}).join('')+'</div>'}
+const stamp=ms=>new Date(ms).toLocaleString('en-ZA');
+function recordQuote(b,label,total){
+  b.revision=(b.revision||0)+1;
+  b.log??=[];
+  b.log.push({at:Date.now(),label,total,quote:b.terms?.id});
+}
+function termsMatch(b){
+  const t=b.terms;
+  // Earlier preview versions stored only the goods total.
+  return Number.isFinite(b.offer) && b.offer>0 && (!t ||
+    (t.sku===state.products[b.item].id && t.qty===b.qty && t.total===b.offer && t.request===b.id));
+}
+function setTerms(b,total){
+  b.offer=total;
+  b.terms={id:b.id+'-Q'+((b.revision||0)+1),request:b.id,sku:state.products[b.item].id,qty:b.qty,total};
+}
+function reopen(b,label){
+  if(b.status==='Reserved'){
+    if(!stockReady(b.item,b.qty))return false;
+    state.products[b.item].reserved-=b.qty;
+  }
+  recordQuote(b,label,b.offer);
+  for(const key of ['offer','terms','reservedUntil','quoteUntil'])delete b[key];
+  b.status=b.requestUntil<=Date.now()?'Expired':'Open';
+  return true;
+}
+function expireDue(){
+  if(!state)return false;
+  let changed=false;
+  const now=Date.now();
+  for(const b of state.bargains){
+    if(['Reserved','Reserved elsewhere'].includes(b.status) && b.reservedUntil<=now){
+      if(reopen(b,'Unpaid hold expired'))changed=true;
+    }else if(b.status==='Counter sent' && (b.quoteUntil<=now || b.requestUntil<=now)){
+      reopen(b,'Counteroffer expired');changed=true;
+    }else if(b.status==='Open' && b.requestUntil<=now){
+      b.status='Expired';recordQuote(b,'Request expired');changed=true;
+    }
+  }
+  if(changed && !save())return false;
+  return changed;
+}
+function bargain(){
+  return connectionNotice()+'<div class="ordercards">'+state.bargains.map((b,i)=>{
+    const p=state.products[b.item],open=b.status==='Open',sent=b.status==='Counter sent';
+    const button=(act,text,primary=false)=>'<button '+(primary?'class="primary" ':'')+
+      'data-act="'+act+'" data-id="'+i+'" data-shop="'+type+'" data-request="'+esc(b.id)+
+      '" data-rev="'+(b.revision||0)+'" '+(navigator.onLine?'':'disabled')+'>'+text+'</button>';
+    let actions='';
+    if(open)actions='<div class="actions">'+button('exact','Accept exact match',true)+
+      button('counter','Counteroffer')+button('decline','Decline')+'</div>';
+    if(sent){
+      const delta=Math.round(b.offer*100)-Math.round(b.budget*100);
+      actions='<p>Counteroffer '+money(b.offer)+' · '+(delta?money(Math.abs(delta)/100)+(delta>0?' above budget':' below budget'):'On budget')+
+        '</p><small>'+(b.quoteUntil?'Valid until '+stamp(b.quoteUntil)+' · ':'')+'No stock held</small><div class="actions">'+
+        button('buyeraccept','Simulate buyer accepting')+button('counter','Revise quote')+'</div>';
+    }
+    if(open || sent)actions+='<details><summary>Competing shop preview</summary>'+
+      button('rival','Simulate another shop matching first')+'</details>';
+    if(b.status==='Reserved')actions='<p>60-minute demo hold · '+money(b.offer)+' · not paid</p><p>Pay by '+stamp(b.reservedUntil)+'</p>'+
+      '<button data-act="bargainpay" data-shop="'+type+'" data-order="'+esc(b.id)+'" data-until="'+b.reservedUntil+'" data-id="'+i+'" '+(navigator.onLine?'':'disabled')+'>Simulate verified payment → order</button> '+button('expire','Release hold');
+    if(b.status==='Reserved elsewhere')actions='<p>Another shop matched first. No stock held here. Review after '+stamp(b.reservedUntil)+'.</p>';
+    if(b.status==='Expired' && i===state.bargains.length-1)actions=button('sampleRequest','New sample request');
+    const log=b.log?.length?'<details><summary>Quote history</summary>'+b.log.map(e=>
+      '<p>'+esc(e.label)+(e.total!=null?' · '+money(e.total):'')+'<br><small>'+esc(e.quote||b.id)+' · '+stamp(e.at)+'</small></p>').join('')+'</details>':'';
+    return panel(esc(b.id),'<span class="badge">'+esc(b.status)+'</span><h3>'+esc(p.name)+' × '+b.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>Requested goods budget <strong>'+money(b.budget)+'</strong></p><p class="muted">One merchant · goods budget excludes delivery · '+available(p)+' available</p>'+
+      ((open||sent)&&b.requestUntil?'<p>Request closes '+stamp(b.requestUntil)+'</p>':'')+(actions||'<p>No further action.</p>')+log);
+  }).join('')+'</div>';
+}
+function commitBargain(d,total){
+  if(!state || page!=='bargain' || type!==d.shop || location.hash!=='#'+type || !navigator.onLine)return;
+  try{
+    if(localStorage.getItem(storageKey(type))!==snapshot){
+      closeEditor();refreshOrders();toast('Bargain changed. Review the latest terms.');return;
+    }
+  }catch{closeEditor();refreshOrders();return}
+  if(expireDue() || !state){closeEditor();render();return}
+  const b=state.bargains[d.id],a=d.act;
+  if(!b || b.id!==d.request || (b.revision||0)!==Number(d.rev))return;
+  const p=state.products[b.item],open=b.status==='Open',sent=b.status==='Counter sent';
+  if(a==='sampleRequest' && b.status==='Expired' && b===state.bargains.at(-1)){
+    state.bargains.push({id:'BR-'+(201+state.bargains.length),item:b.item,qty:b.qty,
+      budget:Math.round(p.price*b.qty*.9),status:'Open',requestUntil:Date.now()+1440*60000});
+  }else if(a==='expire' && b.status==='Reserved'){
+    if(!reopen(b,'Hold released'))return toast('Check reserved stock.');
+  }else if(a==='decline' && open){
+    b.status='Declined';recordQuote(b,'Declined');
+  }else if(a==='rival' && (open||sent)){
+    recordQuote(b,sent?'Counteroffer withdrawn · another shop matched':'Another shop matched',b.offer);
+    delete b.offer;delete b.terms;delete b.quoteUntil;
+    b.status='Reserved elsewhere';b.reservedUntil=Date.now()+60*60000;
+  }else if(a==='counter' && (open||sent)){
+    if(sent && b.offer===total)return toast('This quote is already current.');
+    if(!Number.isSafeInteger(b.qty)||b.qty<1 || available(p)<b.qty)return toast('Not enough stock');
+    setTerms(b,total);b.status='Counter sent';
+    b.quoteUntil=Math.min(Date.now()+120*60000,b.requestUntil??Infinity);
+    recordQuote(b,sent?'Revised quote':'Counteroffer sent',total);
+  }else if((a==='exact' && open) || (a==='buyeraccept' && sent)){
+    if(!stockReady(b.item,b.qty) || available(p)<b.qty)return toast('Not enough stock');
+    if(open)setTerms(b,b.budget);
+    if(!termsMatch(b))return toast('Review the current quote.');
+    p.reserved+=b.qty;
+    b.status='Reserved';b.reservedUntil=Date.now()+60*60000;
+    delete b.quoteUntil;
+    recordQuote(b,open?'Exact match reserved':'Counteroffer accepted',b.offer);
+  }else return;
+  closeEditor();
+  update(b.status==='Reserved'?'60-minute fictional hold created; no payment':'Demo Bargain updated');
+}
+function bargainAction(button){
+  const d={...button.dataset};
+  const submit=async total=>{
+    if(!navigator.onLine)return toast('Reconnect to review the current quote.');
+    const editor=d.act==='counter'?$('.modal'):null;
+    const run=()=>{if(button.isConnected && (!editor || editor.isConnected))commitBargain(d,total)};
+    await withBargainLock(d.request,run);
+  };
+  if(d.act!=='counter')return submit();
+  const b=state.bargains[d.id],p=state.products[b.item];
+  modal('Send a counteroffer (demo)',[{...priceField(b.offer??p.price*b.qty),name:'offer',label:'Goods total in rand'}],data=>{
+    const total=sellingPrice(data.offer);
+    if(total!==null)submit(total);
+    return false;
+  });
+}
 function fulfilment(){return connectionNotice()+panel('Collection and LocalRide','<p>Merchant prepares items for collection or LocalRide handover. Merchant-arranged delivery is not available.</p>'+state.orders.map((o,i)=>'<div class="row"><div><strong>'+esc(o.id)+' · '+esc(state.products[o.item].name)+'</strong><small>'+esc(state.products[o.item].id)+' · '+esc(state.products[o.item].variant)+' × '+o.qty+'</small><p>'+esc(o.method)+' · '+esc(o.status)+'</p></div><button data-page="orders" data-focus="'+i+'">Order details</button></div>').join(''))}
 function special(){return panel(esc(shop.special),'<p>'+esc(shop.detail)+'</p>'+state.products.map(p=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><p class="muted">'+esc(p.variant)+' · '+esc(p.spec)+'</p></div><span class="badge">'+esc(p.location)+'</span></div>').join('')+'<div class="note">These are category-specific sample fields. Real product identifiers, safety documents, delivery quotes, supplier contracts and warranties still require verified records.</div>')}
 function support(){return panel('Returns and after-sales','<p class="muted">Record and review a request. No automatic refund or promise of legal coverage.</p>'+state.cases.map((c,i)=>'<div class="row"><div><strong>'+c.id+' · '+esc(c.title)+'</strong><p>'+esc(c.status)+'</p></div>'+(c.status==='Awaiting review'?'<button data-act="reviewcase" data-id="'+i+'">Mark reviewed</button>':'<span class="badge">Review recorded</span>')+'</div>').join(''))}
-function reports(){let total=state.orders.filter(o=>['Collected','Delivered'].includes(o.status)).reduce((sum,o)=>sum+o.qty*o.price,0);return '<div class="metrics">'+stats()+'</div>'+panel('Demo reporting','<p>Completed order merchandise: <strong>'+money(total)+'</strong></p><p>Illustrative 5% marketplace commission: '+money(total*.05)+' · GST/VAT, fee, refund and settlement not calculated here.</p><p class="muted">This is not profit, payment reconciliation or a financial statement.</p>')}
+function reports(){let total=state.orders.filter(o=>['Collected','Delivered'].includes(o.status)).reduce((sum,o)=>sum+orderGoods(o),0);return '<div class="metrics">'+stats()+'</div>'+panel('Demo reporting','<p>Completed order merchandise: <strong>'+money(total)+'</strong></p><p>Illustrative 5% marketplace commission: '+money(total*.05)+' · GST/VAT, fee, refund and settlement not calculated here.</p><p class="muted">This is not profit, payment reconciliation or a financial statement.</p>')}
 function settings(){return panel('Business profile','<p><strong>'+esc(displayName(state,shop))+'</strong></p><p>Business type: '+esc(shop.title)+'</p><p class="muted">Owner preview. No real staff permissions, merchant records, registration, licence or provider connection are changed.</p><div class="actions"><button data-act="profile">Edit demo name</button><button data-act="choose">Compare business types</button><button data-act="reset">Reset fictional shop</button></div>')+
   panel('Pending work',tasks(state).map(([route,label,count])=>
     '<div class="row"><strong>'+label+'</strong><button data-page="'+route+'">'+count+' · Open</button></div>').join(''))
@@ -301,12 +446,11 @@ const views={overview,catalogue,stock,orders,bargain,fulfilment,special,support,
 function modal(title,fields,fn){
   closeEditor();
   const owner=state;
-  const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="panel" role="dialog" aria-modal="true"><h2>'+title+'</h2><form id="demoform"><div class="formgrid">'+fields.map(f=>'<label>'+esc(f.label)+'<input name="'+f.name+'" type="'+(f.type||'text')+'" '+(f.min!==undefined?'min="'+f.min+'"':'')+' value="'+esc(f.value??'')+'" '+(f.optional?'':'required ')+(f.step?'step="'+f.step+'"':'')+'></label>').join('')+'</div><div class="actions" style="margin-top:14px"><button type="submit" class="primary">Save demo</button><button type="button" id="cancel">Cancel</button></div></form></div>';document.body.append(m);m.querySelector('#cancel').onclick=()=>m.remove();m.querySelector('input')?.focus();m.querySelector('form').onsubmit=e=>{e.preventDefault();
+  const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="panel" role="dialog" aria-modal="true"><h2>'+title+'</h2><form id="demoform"><div class="formgrid">'+fields.map(f=>'<label>'+esc(f.label)+'<input name="'+f.name+'" type="'+(f.type||'text')+'" '+(f.min!==undefined?'min="'+f.min+'"':'')+' value="'+esc(f.value??'')+'" '+(f.optional?'':'required ')+(f.step?'step="'+f.step+'"':'')+'></label>').join('')+'</div><div class="actions" style="margin-top:14px"><button type="submit" class="primary">Save demo</button><button type="button" id="cancel">Cancel</button></div></form></div>';document.body.append(m);m.querySelector('#cancel').onclick=()=>{m.remove();if(page==='bargain')refreshOrders()};m.querySelector('input')?.focus();m.querySelector('form').onsubmit=e=>{e.preventDefault();
   if(!m.isConnected || owner!==state || location.hash!=='#'+type){m.remove();return}
   const data=Object.fromEntries(new FormData(e.target));if(fn(data)!==false){m.remove();save();render()}}}
 function update(msg){if(save()){render();toast(msg)}}
-function expireDue(){if(!state)return false;let changed=false;for(const b of state.bargains){if(b.status==='Reserved'&&b.reservedUntil&&Date.now()>=b.reservedUntil){state.products[b.item].reserved=Math.max(0,state.products[b.item].reserved-b.qty);b.status='Open';changed=true}}if(changed && !save())return false;return changed;}
-setInterval(()=>{if(type&&expireDue()){render();toast('Expired fictional holds released')}},1000);
+setInterval(()=>{if(type&&expireDue()){if(page==='bargain')closeEditor();render();toast('Bargain availability updated')}},1000);
 app.addEventListener('input',e=>{if(e.target.id==='filter'){query=e.target.value;let pos=e.target.selectionStart;render();let f=$('#filter');f.focus();f.setSelectionRange(pos,pos)}});
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let t=b.dataset.type,p=b.dataset.page,a=b.dataset.act,i=Number(b.dataset.id);if(t)return select(t);if(p){
    go(p);
@@ -334,7 +478,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(a==='variant')return addProduct(state.products[i]);
  if(a==='newproduct')return addProduct();
  if(['payorder','advance','bargainpay'].includes(a))return submitOrder(b);
- if(['exact','counter','decline','buyeraccept','expire'].includes(a)){let x=state.bargains[i],p=state.products[x.item];if(a==='counter'&&x.status==='Open')return modal('Send a counteroffer (demo)',[{name:'offer',label:'Goods total in rand',type:'number',min:1,value:p.price}],d=>{let n=Number(d.offer);if(!(n>0))return false;x.offer=n;x.status='Counter sent'});if(a==='decline'&&x.status==='Open'){x.status='Declined';return update('Demo request declined')}if((a==='exact'&&x.status==='Open')||(a==='buyeraccept'&&x.status==='Counter sent')){if(available(p)<x.qty)return toast('Not enough stock');if(a==='exact')x.offer=x.budget;p.reserved+=x.qty;x.status='Reserved';x.reservedUntil=Date.now()+60*60000;return update('60-minute fictional hold created; no payment')}if(a==='expire'&&x.status==='Reserved'){p.reserved-=x.qty;x.status='Open';return update('Demo reservation released')}return}
+ if(['exact','counter','decline','buyeraccept','expire','rival','sampleRequest'].includes(a))return bargainAction(b);
  if(a==='reviewcase'){state.cases[i].status='Reviewed · no refund';return update('Demo support review recorded')}
 
 });

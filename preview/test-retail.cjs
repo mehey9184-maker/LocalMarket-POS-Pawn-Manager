@@ -104,6 +104,7 @@ async function run() {
         await fit()
         await tab('bargain')
         await action('exact')
+        await page.getByText('Reserved',{exact:true}).waitFor()
         const hold = await read(type)
         await tab('catalogue')
         await click('price',2)

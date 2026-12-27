@@ -38,3 +38,13 @@ Open **Fulfilment** and select **Order details** to focus that order. The card s
 - A short tap guard protects newly rendered controls. Where supported, the Web Locks API serialises order actions for the same fictional shop across tabs. Other browser storage writes still use the existing snapshot check. Separate devices and live payment and dispatch services would need server-side coordination.
 
 Run `node preview/test-orders.cjs` with Playwright and Chromium. The suite uses local assets, two tabs, browser offline events, a delayed storage lock and a simulated interruption immediately after writing the order. It creates no real orders or payments.
+
+## Reviewing negotiations
+
+In **Bargain inbox**, compare the requested quantity, variant and goods budget with available stock. Enter a **Counteroffer** as the total for the whole quantity in rand, excluding delivery. A revision replaces the pending quote. Expand **Quote history** to see the previous amounts and decisions. No stock is held for an unaccepted quote.
+
+New sample requests use the customer preview's 24-hour request window and two-hour quote window. Quotes cannot outlive their request. Previously saved requests and quotes without timestamps keep their original availability until they change. A new sample request is available after expiry. As elsewhere in the preview, fresh fixtures become persistent on the first save.
+
+An exact match or simulated buyer acceptance reserves the full quantity for 60 minutes. Use **Competing shop preview** to simulate another shop matching first. This closes the local opportunity for the duration of that hold without changing local inventory. Releasing a hold or letting it expire reopens a still-valid request. Simulated verified payment transfers the existing reservation to one collection order. The accepted amount covers the full quantity.
+
+Run `node preview/test-bargain.cjs` with Playwright and Chromium. The test queues conflicting actions from two tabs under a controlled lock, reverses which side wins, advances the demo clock, and checks inventory and completed order totals. This is a single-SKU fictional request in a single shop's browser storage. A separate merchant, the customer app and a shared marketplace server are not connected. Reliable arbitration across devices requires a backend. Without Web Locks the local preview relies on snapshot checks alone.
