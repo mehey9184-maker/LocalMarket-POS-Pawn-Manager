@@ -82,14 +82,98 @@ function render(){if(!shop)return choose();document.title='LocalMarket Dashboard
   return;
 }
 app.innerHTML='<div class="shell '+type+'" style="--accent:'+shop.color+';--soft:'+shop.soft+';--bg:'+shop.bg+'"><aside class="side">'+brand()+'<div class="shopbadge"><b>'+esc(displayName(state,shop))+'</b><small>'+esc(shop.title)+' · Owner demo</small></div><nav aria-label="Business navigation">'+[...tabs.slice(0,6),['special',shop.special],...tabs.slice(6)].map(([k,v])=>'<button data-page="'+k+'" '+(page===k?'aria-current="page"':'')+'>'+esc(v)+'</button>').join('')+'</nav><div class="sub">Review only · no live account</div></aside><section class="work">'+header()+views[page]()+'</section></div>'}
-function card(p,i){return '<article class="product"><img src="/business/images/p'+p.image+'.webp" alt="Illustrative demo product"><div class="pbody"><span class="badge">'+(p.published?'Listed (demo)':'Draft')+'</span><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.variant)+'</p><p><strong>'+money(p.price)+'</strong> · '+available(p)+' available</p><button data-act="toggle" data-id="'+i+'">'+(p.published?'Unlist demo':'List demo')+'</button></div></article>'}
+function card(p,i){return '<article class="product"><img src="/business/images/p'+p.image+'.webp" alt="Illustrative demo product"><div class="pbody"><span class="badge">'+(p.published?'Listed (demo)':'Draft')+'</span><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.variant)+' · '+esc(p.id)+'</p><p><strong>'+money(p.price)+'</strong> · '+available(p)+' available</p><button data-act="toggle" data-id="'+i+'">'+(p.published?'Unlist demo':'List demo')+'</button>'+
+  (page==='catalogue'?'<div class="actions sku-actions"><button data-act="price" data-id="'+i+'">Edit price</button><button data-act="variant" data-id="'+i+'">Add variant</button></div>':'')+'</div></article>'}
 function panel(title,body){return '<section class="panel"><h2>'+title+'</h2>'+body+'</section>'}
 function stats(){return [['Listed demo products',state.products.filter(p=>p.published).length,'Review catalogue'],[shop.stockLabel,state.products.reduce((n,p)=>n+available(p),0),'Excludes reservations'],['Online orders',state.orders.filter(o=>!['Delivered','Collected','Cancelled'].includes(o.status)).length,'Synthetic only'],['Needs attention',state.products.filter(p=>available(p)<=2).length+state.cases.filter(c=>c.status==='Awaiting review').length,shop.attention]].map(x=>'<div class="metric"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b><span>'+esc(x[2])+'</span></div>').join('')}
 function overview(){return '<section class="banner"><div><span class="eyebrow" style="color:inherit">Your workspace</span><h2>'+esc(shop.hero)+'</h2><p>'+esc(shop.detail)+'</p><button class="btn" data-page="catalogue">Manage catalogue →</button></div><img src="/business/images/p'+state.products[0].image+'.webp" alt="Illustrative product"></section><div class="metrics">'+stats()+'</div><div class="panels">'+panel('Today’s tasks','<div class="row"><div><strong>'+esc(shop.special)+'</strong><p class="muted">'+esc(shop.attention)+'</p></div><button data-page="special">Open workspace</button></div><div class="row"><div><strong>Prepare paid orders</strong><p class="muted">Collection or LocalRide only.</p></div><button data-page="orders">Orders</button></div><div class="row"><div><strong>Review a Bargain</strong><p class="muted">No automatic payment.</p></div><button data-page="bargain">Bargains</button></div>')+panel('Inventory watch',state.products.map((p,i)=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><small>'+available(p)+' available · '+p.reserved+' reserved</small></div><button data-page="stock">Stock</button></div>').join(''))+'</div>'+panel(type==='fashion'?'Featured collection':'Catalogue preview','<div class="gridcards">'+state.products.slice(0,3).map(card).join('')+'</div>')}
 function catalogue(){let matching=state.products.map((p,i)=>[p,i]).filter(([p])=>(p.name+' '+p.variant+' '+p.id).toLowerCase().includes(query.toLowerCase()));return panel('Products and variants','<p class="muted">Manage sample product listings, prices and business-specific details. Never use demo imagery as verified stock.</p><div class="controls"><input id="filter" aria-label="Search products" placeholder="Search SKU, model, variant…" value="'+esc(query)+'"><button class="primary" data-act="newproduct">Add sample product</button></div><div class="gridcards">'+matching.map(([p,i])=>card(p,i)).join('')+'</div>')}
-function stock(){return panel('Stock and receiving','<p class="muted">Receive stock from a supplier into '+esc(shop.location.toLowerCase())+'. Reserved stock is never counted as available.</p><div class="table-wrap"><table><thead><tr><th>Product / SKU</th><th>'+esc(shop.attributes)+'</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Action</th></tr></thead><tbody>'+state.products.map((p,i)=>'<tr><td><strong>'+esc(p.name)+'</strong><br><small>'+p.id+'</small></td><td>'+esc(p.variant)+'</td><td>'+p.qty+'</td><td>'+p.reserved+'</td><td>'+available(p)+'</td><td><button data-act="receive" data-id="'+i+'">Receive stock</button></td></tr>').join('')+'</tbody></table></div>')+panel('Sample receiving history',state.receipts.length?state.receipts.map(r=>'<div class="row"><strong>'+esc(r.name)+'</strong><span>+'+r.qty+' units · '+esc(r.supplier)+'</span></div>').join(''):'<p class="empty">No receiving entries yet.</p>')}
-function orders(){return '<div class="ordercards">'+state.orders.map((o,i)=>{let p=state.products[o.item],next={'Paid · demo':'Preparing','Preparing':'Ready','Ready':o.method==='Collection'?'Collected':'Handed to LocalRide','Handed to LocalRide':'Delivered'}[o.status];return panel(o.id,'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div><h3>'+esc(p.name)+' × '+o.qty+'</h3><p>'+money(o.price*o.qty)+' · demo merchandise</p><p class="muted">'+(o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+(o.status==='Pending payment'?'<button data-act="payorder" data-id="'+i+'">Simulate verified payment</button>':next?'<button class="primary" data-act="advance" data-id="'+i+'">'+next+'</button>':'<strong>Closed demo order</strong>'))}).join('')+'</div>'}
-function bargain(){return '<div class="ordercards">'+state.bargains.map((b,i)=>{let p=state.products[b.item];return panel(b.id,'<span class="badge">'+esc(b.status)+'</span><h3>'+esc(p.name)+'</h3><p>Requested goods budget <strong>'+money(b.budget)+'</strong></p><p class="muted">One merchant · goods budget excludes delivery · '+available(p)+' available</p>'+(b.status==='Open'?'<div class="actions"><button class="primary" data-act="exact" data-id="'+i+'">Accept exact match</button><button data-act="counter" data-id="'+i+'">Counteroffer</button><button data-act="decline" data-id="'+i+'">Decline</button></div>':b.status==='Counter sent'?'<p>Counteroffer '+money(b.offer)+'</p><button data-act="buyeraccept" data-id="'+i+'">Simulate buyer accepting</button>':b.status==='Reserved'?'<p>60-minute demo hold · '+money(b.offer)+' · not paid</p><button data-act="bargainpay" data-id="'+i+'">Simulate verified payment → order</button> <button data-act="expire" data-id="'+i+'">Release hold</button>':'<p>No further action.</p>'))}).join('')+'</div>'}
+function stock(){return panel('Stock and receiving','<p class="muted">Receive stock from a supplier into '+esc(shop.location.toLowerCase())+'. Reserved stock is never counted as available.</p><div class="table-wrap"><table><thead><tr><th>Product / SKU</th><th>'+esc(shop.attributes)+'</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Action</th></tr></thead><tbody>'+state.products.map((p,i)=>'<tr><td><strong>'+esc(p.name)+'</strong><br><small>'+p.id+'</small></td><td>'+esc(p.variant)+'</td><td>'+p.qty+'</td><td>'+p.reserved+'</td><td>'+available(p)+'</td><td><button data-act="receive" data-id="'+i+'">Receive stock</button></td></tr>').join('')+'</tbody></table></div>')+receivingHistory()}
+const normalized=value=>value.trim().replace(/\s+/g,' ').toLowerCase();
+function receivingHistory(){
+  const suppliers=new Map();
+  const rows=state.receipts.map(r=>{
+    const key=normalized(r.supplier);
+    if(!suppliers.has(key))suppliers.set(key,{name:r.supplier,count:0,skus:new Set()});
+    const summary=suppliers.get(key);
+    summary.count++;
+    if(r.sku)summary.skus.add(r.sku);
+    const identity=r.sku?'<small>'+esc(r.sku)+' · '+esc(r.variant)+'</small>':'';
+    const reference=r.reference?' · '+esc(r.reference):'';
+    const stamp=r.at?'<br><small>'+esc(new Date(r.at).toLocaleString('en-ZA'))+'</small>':'';
+    return '<div class="row"><div><strong>'+esc(r.name)+'</strong>'+identity+'</div><span>+'+
+      esc(r.qty)+' units · '+esc(r.supplier)+reference+stamp+'</span></div>';
+  }).join('');
+  const directory=[...suppliers.values()].map(s=>'<div class="row"><strong>'+esc(s.name)+
+    '</strong><span>Receipts · '+s.count+' · Identified SKUs · '+s.skus.size+'</span></div>').join('');
+  return (directory?panel('Suppliers',directory):'')+
+    panel('Sample receiving history',rows||'<p class="empty">No receiving entries yet.</p>');
+}
+function receiveStock(p){
+  const previous=state.receipts.find(r=>r.sku===p.id);
+  modal('Receive stock – '+esc(p.name)+' · '+esc(p.variant)+' · '+esc(p.id),[
+    {name:'qty',label:'Quantity received',type:'number',min:1,value:1},
+    {name:'supplier',label:'Fictional supplier',value:previous?.supplier||'Sample supplier'},
+    {name:'reference',label:'Delivery note reference (optional)',optional:true}
+  ],d=>{
+    const qty=Number(d.qty),supplier=d.supplier.trim(),reference=d.reference.trim();
+    if(!supplier || !Number.isSafeInteger(qty) || qty<1 || qty>10000 || !Number.isSafeInteger(p.qty+qty)){
+      toast('Enter a supplier and 1 to 10,000 whole units.');return false;
+    }
+    if(reference && state.receipts.some(r=>r.sku===p.id && normalized(r.supplier)===normalized(supplier) &&
+        normalized(r.reference||'')===normalized(reference))){
+      toast('Already received this SKU on this supplier delivery note.');return false;
+    }
+    p.qty+=qty;
+    state.receipts.unshift({sku:p.id,name:p.name,variant:p.variant,qty,supplier,reference,at:Date.now()});
+  });
+}
+const priceField=value=>({name:'price',label:'Selling price (R)',type:'number',min:1,step:'0.01',value});
+function sellingPrice(value){
+  const amount=Number(value);
+  if(!/^\d+(?:\.\d{1,2})?$/.test(value) || amount<1 || !Number.isSafeInteger(Math.round(amount*100))){
+    toast('Enter at least R 1 with up to two decimal places.');return null;
+  }
+  return amount;
+}
+function editPrice(p){
+  modal('Edit price – '+esc(p.id)+' · '+esc(p.variant),[priceField(p.price)],d=>{
+    const price=sellingPrice(d.price);
+    if(price===null)return false;
+    // Orders and Bargains retain their own quoted amounts.
+    p.price=price;
+  });
+}
+const specLabels={
+  furniture:'Dimensions / weight / handling',
+  electronics:'Serial recording / warranty notes',
+  fashion:'Size range / collection',
+  general:'Pack size / shelf details',
+  hardware:'Pack weight / handling'
+};
+function addProduct(parent){
+  const name=parent?[]:[{name:'name',label:'Product name',value:'Sample new item'}];
+  modal(parent?'Add variant – '+esc(parent.name):'Add fictional product',[
+    ...name,{name:'variant',label:shop.attributes,value:parent?'':'Demo variant'},
+    priceField(parent?.price??100),{name:'qty',label:'Quantity',type:'number',min:0,value:parent?0:5},
+    {name:'spec',label:specLabels[type],optional:true}
+  ],d=>{
+    const name=parent?.name??d.name.trim(),variant=d.variant.trim(),price=sellingPrice(d.price),qty=Number(d.qty);
+    if(price===null)return false;
+    if(!name || !variant || !Number.isSafeInteger(qty) || qty<0){
+      toast('Enter a product, variant and whole stock quantity.');return false;
+    }
+    if(state.products.some(p=>normalized(p.name)===normalized(name) && normalized(p.variant)===normalized(variant))){
+      toast('That variant already exists. Receive stock against its SKU.');return false;
+    }
+    const id='LM-'+String(state.products.length+1).padStart(4,'0');
+    state.products.push({id,name,price,qty,reserved:0,variant,spec:d.spec.trim()||'Illustrative only',
+      location:shop.location,published:false,image:parent?.image??shop.products[0][0]});
+    query='';
+  });
+}
+function orders(){return '<div class="ordercards">'+state.orders.map((o,i)=>{let p=state.products[o.item],next={'Paid · demo':'Preparing','Preparing':'Ready','Ready':o.method==='Collection'?'Collected':'Handed to LocalRide','Handed to LocalRide':'Delivered'}[o.status];return panel(o.id,'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div><h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>'+money(o.price*o.qty)+' · demo merchandise</p><p class="muted">'+(o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+(o.status==='Pending payment'?'<button data-act="payorder" data-id="'+i+'">Simulate verified payment</button>':next?'<button class="primary" data-act="advance" data-id="'+i+'">'+next+'</button>':'<strong>Closed demo order</strong>'))}).join('')+'</div>'}
+function bargain(){return '<div class="ordercards">'+state.bargains.map((b,i)=>{let p=state.products[b.item];return panel(b.id,'<span class="badge">'+esc(b.status)+'</span><h3>'+esc(p.name)+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>Requested goods budget <strong>'+money(b.budget)+'</strong></p><p class="muted">One merchant · goods budget excludes delivery · '+available(p)+' available</p>'+(b.status==='Open'?'<div class="actions"><button class="primary" data-act="exact" data-id="'+i+'">Accept exact match</button><button data-act="counter" data-id="'+i+'">Counteroffer</button><button data-act="decline" data-id="'+i+'">Decline</button></div>':b.status==='Counter sent'?'<p>Counteroffer '+money(b.offer)+'</p><button data-act="buyeraccept" data-id="'+i+'">Simulate buyer accepting</button>':b.status==='Reserved'?'<p>60-minute demo hold · '+money(b.offer)+' · not paid</p><button data-act="bargainpay" data-id="'+i+'">Simulate verified payment → order</button> <button data-act="expire" data-id="'+i+'">Release hold</button>':'<p>No further action.</p>'))}).join('')+'</div>'}
 function fulfilment(){return panel('Collection and LocalRide','<p>Merchant prepares items for collection or LocalRide handover. Merchant-arranged delivery is not available.</p>'+state.orders.map(o=>'<div class="row"><div><strong>'+o.id+' · '+esc(state.products[o.item].name)+'</strong><p>'+o.method+' · '+o.status+'</p></div><button data-page="orders">Order details</button></div>').join(''))}
 function special(){return panel(esc(shop.special),'<p>'+esc(shop.detail)+'</p>'+state.products.map(p=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><p class="muted">'+esc(p.variant)+' · '+esc(p.spec)+'</p></div><span class="badge">'+esc(p.location)+'</span></div>').join('')+'<div class="note">These are category-specific sample fields. Real product identifiers, safety documents, delivery quotes, supplier contracts and warranties still require verified records.</div>')}
 function support(){return panel('Returns and after-sales','<p class="muted">Record and review a request. No automatic refund or promise of legal coverage.</p>'+state.cases.map((c,i)=>'<div class="row"><div><strong>'+c.id+' · '+esc(c.title)+'</strong><p>'+esc(c.status)+'</p></div>'+(c.status==='Awaiting review'?'<button data-act="reviewcase" data-id="'+i+'">Mark reviewed</button>':'<span class="badge">Review recorded</span>')+'</div>').join(''))}
@@ -102,7 +186,7 @@ const views={overview,catalogue,stock,orders,bargain,fulfilment,special,support,
 function modal(title,fields,fn){
   closeEditor();
   const owner=state;
-  const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="panel" role="dialog" aria-modal="true"><h2>'+title+'</h2><form id="demoform"><div class="formgrid">'+fields.map(f=>'<label>'+esc(f.label)+'<input name="'+f.name+'" type="'+(f.type||'text')+'" '+(f.min!==undefined?'min="'+f.min+'"':'')+' value="'+esc(f.value||'')+'" required></label>').join('')+'</div><div class="actions" style="margin-top:14px"><button type="submit" class="primary">Save demo</button><button type="button" id="cancel">Cancel</button></div></form></div>';document.body.append(m);m.querySelector('#cancel').onclick=()=>m.remove();m.querySelector('input')?.focus();m.querySelector('form').onsubmit=e=>{e.preventDefault();
+  const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="panel" role="dialog" aria-modal="true"><h2>'+title+'</h2><form id="demoform"><div class="formgrid">'+fields.map(f=>'<label>'+esc(f.label)+'<input name="'+f.name+'" type="'+(f.type||'text')+'" '+(f.min!==undefined?'min="'+f.min+'"':'')+' value="'+esc(f.value??'')+'" '+(f.optional?'':'required ')+(f.step?'step="'+f.step+'"':'')+'></label>').join('')+'</div><div class="actions" style="margin-top:14px"><button type="submit" class="primary">Save demo</button><button type="button" id="cancel">Cancel</button></div></form></div>';document.body.append(m);m.querySelector('#cancel').onclick=()=>m.remove();m.querySelector('input')?.focus();m.querySelector('form').onsubmit=e=>{e.preventDefault();
   if(!m.isConnected || owner!==state || location.hash!=='#'+type){m.remove();return}
   const data=Object.fromEntries(new FormData(e.target));if(fn(data)!==false){m.remove();save();render()}}}
 function update(msg){if(save()){render();toast(msg)}}
@@ -123,8 +207,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
    state.displayName=name;
  });
  if(a==='toggle'){state.products[i].published=!state.products[i].published;return update('Demo listing updated')}
- if(a==='receive')return modal('Receive stock – '+esc(state.products[i].name),[{name:'qty',label:'Quantity received',type:'number',min:1,value:1},{name:'supplier',label:'Fictional supplier',value:'Sample supplier'}],d=>{let n=Number(d.qty);if(!Number.isSafeInteger(n)||n<1||n>10000)return false;state.products[i].qty+=n;state.receipts.unshift({name:state.products[i].name,qty:n,supplier:d.supplier})});
- if(a==='newproduct')return modal('Add fictional product',[{name:'name',label:'Product name',value:'Sample new item'},{name:'price',label:'Selling price',type:'number',min:1,value:100},{name:'qty',label:'Quantity',type:'number',min:0,value:5},{name:'variant',label:shop.attributes,value:'Demo variant'}],d=>{let price=Number(d.price),qty=Number(d.qty);if(!d.name.trim()||!Number.isSafeInteger(qty)||qty<0||!(price>0))return false;state.products.push({id:'LM-'+String(state.products.length+1).padStart(4,'0'),name:d.name,price,qty,reserved:0,variant:d.variant,spec:'Illustrative only',location:shop.location,published:false,image:shop.products[0][0]})});
+ if(a==='receive')return receiveStock(state.products[i]);
+ if(a==='price')return editPrice(state.products[i]);
+ if(a==='variant')return addProduct(state.products[i]);
+ if(a==='newproduct')return addProduct();
  if(a==='payorder'){let o=state.orders[i],p=state.products[o.item];if(o.status!=='Pending payment'||available(p)<o.qty)return toast('Stock unavailable');p.reserved+=o.qty;o.status='Paid · demo';return update('Demo payment verified; stock reserved')}
  if(a==='advance'){let o=state.orders[i],p=state.products[o.item],n={'Paid · demo':'Preparing','Preparing':'Ready','Ready':o.method==='Collection'?'Collected':'Handed to LocalRide','Handed to LocalRide':'Delivered'}[o.status];if(!n)return;if(['Collected','Handed to LocalRide'].includes(n)){p.reserved=Math.max(0,p.reserved-o.qty);p.qty=Math.max(0,p.qty-o.qty)}o.status=n;return update('Demo order: '+n)}
  if(['exact','counter','decline','buyeraccept','bargainpay','expire'].includes(a)){let x=state.bargains[i],p=state.products[x.item];if(a==='counter'&&x.status==='Open')return modal('Send a counteroffer (demo)',[{name:'offer',label:'Goods total in rand',type:'number',min:1,value:p.price}],d=>{let n=Number(d.offer);if(!(n>0))return false;x.offer=n;x.status='Counter sent'});if(a==='decline'&&x.status==='Open'){x.status='Declined';return update('Demo request declined')}if((a==='exact'&&x.status==='Open')||(a==='buyeraccept'&&x.status==='Counter sent')){if(available(p)<x.qty)return toast('Not enough stock');if(a==='exact')x.offer=x.budget;p.reserved+=x.qty;x.status='Reserved';x.reservedUntil=Date.now()+60*60000;return update('60-minute fictional hold created; no payment')}if(a==='expire'&&x.status==='Reserved'){p.reserved-=x.qty;x.status='Open';return update('Demo reservation released')}if(a==='bargainpay'&&x.status==='Reserved'){x.status='Converted';state.orders.push({id:'ORD-'+(103+state.orders.length),item:x.item,qty:x.qty,price:x.offer,method:'Collection',status:'Paid · demo',bargain:x.id});return update('Mock Bargain converted to paid order')}return}

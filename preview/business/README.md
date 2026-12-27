@@ -19,3 +19,11 @@ Choose a fictional business and open **Shop settings**. Edit its display name or
 Changing business closes the current editor. If a different tab has already saved the same shop, the preview reloads the newer state and asks you to review it. This browser storage check cannot guarantee atomic updates across concurrent writers. If storage fails, retry before considering a reset. Reset discards the selected fictional shop's saved data.
 
 Run `node preview/test-workspace.cjs` from the repository root with Playwright and Chromium available. Set `CHROMIUM` to the browser executable if necessary. The test uses local assets and disposable browser contexts.
+
+## Reviewing products and receiving
+
+Under **Catalogue**, choose **Add variant** to create a separate unpublished SKU with its own price and stock. Use **Edit price** for that SKU. Existing orders, offered Bargain amounts and reservations retain their original terms. The preview keeps the R1 minimum and allows cents. Each business has its own specification prompt. Serial, warranty, handling and barcode notes are descriptive demo fields.
+
+Under **Stock & suppliers**, select the SKU and enter a fictional supplier. A delivery note reference is optional. When provided, the same supplier and reference can cover several SKUs, with one entry per SKU per shop. Combine quantities for repeated lines before saving. Without a reference the preview cannot distinguish two separate deliveries from repeated entry. The supplier summary counts receipt entries and distinct identified SKUs. Older receipts without SKU information remain in history.
+
+Run `node preview/test-retail.cjs` with the same Playwright and Chromium setup as the workspace tests. The tests use disposable local browser state. No supplier orders, price tiers, customer catalogue sync or external inventory writes are implemented.
