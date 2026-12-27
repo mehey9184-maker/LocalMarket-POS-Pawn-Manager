@@ -425,7 +425,7 @@ export const HelpAndInfoFAB: React.FC = () => {
 
                 {/* Unboxed Metadata Footer with typographic separators */}
                 <div className="text-[10px] text-gray-400 text-center pt-3 border-t border-gray-50 flex items-center justify-center gap-2">
-                  <span>LocalMarket POS v{packageJson.version}</span>
+                  <span>LocalMarket Dashboard v{packageJson.version}</span>
                   <span>·</span>
                   <span>Branch Secure</span>
                   <span>·</span>

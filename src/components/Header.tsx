@@ -411,7 +411,7 @@ export const Header: React.FC<HeaderProps> = () => {
               {shopProfile.shop_name || "LocalMarket"}
             </span>
             <span className="text-[11px] text-gray-500 font-medium mt-0.5">
-              POS & Pawn Manager
+              Dashboard
             </span>
           </div>
         </button>

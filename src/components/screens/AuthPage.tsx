@@ -105,7 +105,7 @@ export const AuthPage: React.FC = () => {
         if (error) throw error;
         
         if (data?.session) {
-          showToast('Account Created', 'Welcome to LocalMarket POS.', 'success');
+          showToast('Account Created', 'Welcome to LocalMarket Dashboard.', 'success');
           // Session will be picked up by AuthContext
         } else {
           showToast('Verification Required', 'Please check your email to confirm your account.', 'info');
@@ -116,7 +116,7 @@ export const AuthPage: React.FC = () => {
         const { error } = await authApi.signIn(normalizedEmail, password);
         if (error) throw error;
 
-        showToast('Welcome back', 'Welcome to LocalMarket POS Terminal', 'success');
+        showToast('Welcome back', 'Welcome to LocalMarket Dashboard', 'success');
         if (typeof window !== 'undefined') {
           sessionStorage.removeItem('lm_login_hint');
         }
@@ -246,7 +246,7 @@ export const AuthPage: React.FC = () => {
           <img src="/brand/localmarket-mark.svg" alt="" className="w-11 h-11" />
           <div>
             <span className="font-headline font-bold text-lg text-stone-900 tracking-tight block leading-tight">
-              LocalMarket <span className="font-semibold text-[#00634E] text-sm">POS</span>
+              LocalMarket <span className="font-semibold text-[#00634E] text-sm">Dashboard</span>
             </span>
           </div>
         </div>
@@ -261,7 +261,7 @@ export const AuthPage: React.FC = () => {
         {/* Confident, Calm Hero Area */}
         <div className="text-center mb-6 sm:mb-8 animate-auth-fade">
           <h1 className="font-headline font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
-            LocalMarket POS
+            LocalMarket Dashboard
           </h1>
           <p className="text-stone-600 text-sm sm:text-base mt-2 font-normal">
             Your shop, ready when you are.
@@ -539,7 +539,7 @@ export const AuthPage: React.FC = () => {
       {/* Footer */}
       <footer className="relative z-10 w-full py-5 px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left text-xs text-stone-500">
-          <p>© {new Date().getFullYear()} LocalMarket POS · South African Retail Edition</p>
+          <p>© {new Date().getFullYear()} LocalMarket Dashboard · South African Retail Edition</p>
           <p className="text-stone-400 text-[11px]">Simple, reliable point of sale</p>
         </div>
       </footer>

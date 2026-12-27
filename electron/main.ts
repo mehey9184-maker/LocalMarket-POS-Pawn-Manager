@@ -85,7 +85,7 @@ async function createWindow() {
     } catch (startupErr: any) {
       console.error('[Electron Main] Critical startup failure:', startupErr);
       dialog.showErrorBox(
-        'LocalMarket POS - Startup Failure',
+        'LocalMarket Dashboard - Startup Failure',
         `The application could not start the local background service.\n\nError: ${startupErr.message || startupErr}\n\nPlease verify that another POS instance or service is not occupying port 3000.`
       );
       if (embeddedServer) {
@@ -101,7 +101,7 @@ async function createWindow() {
     height: 768,
     minWidth: 1024,
     minHeight: 600,
-    title: 'LocalMarket POS & Pawn Manager',
+    title: 'LocalMarket Dashboard',
     backgroundColor: '#121212',
     icon: resolveAppIcon(),
     webPreferences: {
