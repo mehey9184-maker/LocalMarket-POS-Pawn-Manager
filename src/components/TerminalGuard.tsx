@@ -9,7 +9,7 @@ export const TerminalGuard: React.FC<{ children: React.ReactNode }> = ({ childre
   const { user, profile, isProfileLoading, isSwitchingAccount } = useAuth();
   const { session, conflict, isLoading, isOfflineRevalidation, switchTerminal, reconnectTerminal } = useTerminalSession();
 
-  if (!user || isSwitchingAccount) return <>{children}</>;
+  if (!user || isSwitchingAccount || (!isProfileLoading && !profile?.shop_id)) return <>{children}</>;
 
   // Check if we have an active matching local terminal session
   const hasMatchingActiveSession =
@@ -28,7 +28,7 @@ export const TerminalGuard: React.FC<{ children: React.ReactNode }> = ({ childre
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-stone-50/90 backdrop-blur-md z-[100]">
         <div className="bg-white border border-stone-200 rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl space-y-4">
-          <Loader2 className="w-10 h-10 text-[#C85A32] animate-spin mx-auto" />
+          <Loader2 className="w-10 h-10 text-[#00634E] animate-spin mx-auto" />
           <p className="text-stone-700 font-semibold text-sm">Connecting to your Shop...</p>
         </div>
       </div>
@@ -59,7 +59,7 @@ export const TerminalGuard: React.FC<{ children: React.ReactNode }> = ({ childre
           <div className="space-y-3">
             <button
               onClick={reconnectTerminal}
-              className="w-full bg-[#C85A32] hover:bg-[#B84E27] text-white py-3 px-4 rounded-xl font-bold text-sm tracking-wide shadow-md shadow-[#C85A32]/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-[#00634E] hover:bg-[#005440] text-white py-3 px-4 rounded-xl font-bold text-sm tracking-wide shadow-md shadow-[#00634E]/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               Reconnect Terminal

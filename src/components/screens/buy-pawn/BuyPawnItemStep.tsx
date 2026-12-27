@@ -53,7 +53,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3.5">
-          <div className="w-10 h-10 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center font-bold">
+          <div className="w-10 h-10 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center font-bold">
             <Barcode className="w-5 h-5" />
           </div>
           <div>
@@ -86,7 +86,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                 placeholder="e.g. Samsung Galaxy S23 256GB - Phantom Black"
                 value={itemData.title}
                 onChange={(e) => setItemData({ ...itemData, title: e.target.value })}
-                className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#C85A32] focus:bg-white"
+                className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-[#00634E] focus:bg-white"
                 autoFocus
               />
               {(() => {
@@ -98,7 +98,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                     <button
                       type="button"
                       onClick={() => setItemData({ ...itemData, title: suggestion.suggestedText! })}
-                      className="font-semibold text-[#C85A32] hover:underline cursor-pointer"
+                      className="font-semibold text-[#00634E] hover:underline cursor-pointer"
                     >
                       Accept Suggestion
                     </button>
@@ -114,7 +114,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                 <select
                   value={itemData.category}
                   onChange={(e) => setItemData({ ...itemData, category: e.target.value as any })}
-                  className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#C85A32]"
+                  className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#00634E]"
                 >
                   <option>Phones & Tech</option>
                   <option>Computing & Laptops</option>
@@ -138,7 +138,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                   placeholder="Optional or N/A"
                   value={itemData.serialOrImei}
                   onChange={(e) => setItemData({ ...itemData, serialOrImei: e.target.value })}
-                  className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 font-mono focus:outline-none focus:border-[#C85A32]"
+                  className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 font-mono focus:outline-none focus:border-[#00634E]"
                 />
                 {duplicateSerialMatch && (
                   <div
@@ -192,7 +192,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                   placeholder="e.g. Samsung, Bosch, Apple"
                   value={itemData.brand}
                   onChange={(e) => setItemData({ ...itemData, brand: e.target.value })}
-                  className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#C85A32]"
+                  className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#00634E]"
                 />
               </div>
 
@@ -203,7 +203,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                   placeholder="e.g. S23 5G, GSB 18V-50"
                   value={itemData.model}
                   onChange={(e) => setItemData({ ...itemData, model: e.target.value })}
-                  className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#C85A32]"
+                  className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#00634E]"
                 />
               </div>
             </div>
@@ -219,7 +219,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                     onClick={() => setItemData({ ...itemData, condition: c })}
                     className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
                       itemData.condition === c
-                        ? 'border-[#C85A32] bg-[#FDF0EA] text-[#C85A32] font-semibold'
+                        ? 'border-[#00634E] bg-[#E5F3EC] text-[#00634E] font-semibold'
                         : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                     }`}
                   >
@@ -237,7 +237,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                   type="text"
                   value={itemData.sourceNote}
                   onChange={(e) => setItemData({ ...itemData, sourceNote: e.target.value })}
-                  className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:border-[#C85A32]"
+                  className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 focus:outline-none focus:border-[#00634E]"
                 />
                 <p className="text-[11px] text-gray-400">
                   Clear note explaining that this item was already shop-owned prior to system setup.
@@ -274,11 +274,11 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
             <div
               onClick={() => photoUploadStatus !== 'optimizing' && (itemData.imageUrl ? onOpenCamera() : onOpenCamera())}
               className={`flex-1 rounded-2xl bg-gray-50 border-2 border-dashed ${
-                itemData.imageUrl ? 'border-emerald-300' : 'border-gray-200 hover:border-[#C85A32]'
+                itemData.imageUrl ? 'border-emerald-300' : 'border-gray-200 hover:border-[#00634E]'
               } flex flex-col items-center justify-center p-3 overflow-hidden relative min-h-[180px] cursor-pointer transition group`}
             >
               {photoUploadStatus === 'optimizing' ? (
-                <div className="flex flex-col items-center gap-2 text-[#C85A32]">
+                <div className="flex flex-col items-center gap-2 text-[#00634E]">
                   <Loader2 className="w-7 h-7 animate-spin" />
                   <span className="text-xs font-semibold">Processing photograph...</span>
                 </div>
@@ -304,7 +304,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                 </div>
               ) : (
                 <div className="text-center text-gray-400 space-y-2 p-2">
-                  <div className="w-10 h-10 rounded-full bg-stone-100 text-stone-500 flex items-center justify-center mx-auto group-hover:scale-105 group-hover:text-[#C85A32] group-hover:bg-[#FDF0EA] transition">
+                  <div className="w-10 h-10 rounded-full bg-stone-100 text-stone-500 flex items-center justify-center mx-auto group-hover:scale-105 group-hover:text-[#00634E] group-hover:bg-[#E5F3EC] transition">
                     <Camera className="w-5 h-5" />
                   </div>
                   <div>
@@ -323,7 +323,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
                 disabled={photoUploadStatus === 'optimizing'}
                 className="flex-1 py-2 px-2.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-stone-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer shadow-2xs"
               >
-                <Camera className="w-3.5 h-3.5 text-[#C85A32]" />
+                <Camera className="w-3.5 h-3.5 text-[#00634E]" />
                 <span>Take Photo</span>
               </button>
               <button
@@ -350,7 +350,7 @@ export const BuyPawnItemStep: React.FC<BuyPawnItemStepProps> = ({
         </button>
         <button
           onClick={onNext}
-          className="flex-1 py-3 px-6 bg-[#C85A32] text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs hover:bg-[#A94725] transition"
+          className="flex-1 py-3 px-6 bg-[#00634E] text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs hover:bg-[#004B3B] transition"
         >
           <span>
             {txType === 'existing'

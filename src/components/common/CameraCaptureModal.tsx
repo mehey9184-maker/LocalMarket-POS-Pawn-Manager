@@ -251,7 +251,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-stone-800 bg-stone-900/90 z-10">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#C85A32]/20 text-[#C85A32] flex items-center justify-center border border-[#C85A32]/30">
+            <div className="w-8 h-8 rounded-xl bg-[#00634E]/20 text-[#00634E] flex items-center justify-center border border-[#00634E]/30">
               <Camera className="w-4 h-4" />
             </div>
             <div>
@@ -295,12 +295,12 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
           {!isLoading && !error && (
             <div className="absolute inset-6 pointer-events-none flex flex-col justify-between z-10">
               <div className="flex justify-between">
-                <div className="w-8 h-8 border-t-2 border-l-2 border-[#C85A32] rounded-tl-lg" />
-                <div className="w-8 h-8 border-t-2 border-r-2 border-[#C85A32] rounded-tr-lg" />
+                <div className="w-8 h-8 border-t-2 border-l-2 border-[#00634E] rounded-tl-lg" />
+                <div className="w-8 h-8 border-t-2 border-r-2 border-[#00634E] rounded-tr-lg" />
               </div>
               <div className="flex justify-between">
-                <div className="w-8 h-8 border-b-2 border-l-2 border-[#C85A32] rounded-bl-lg" />
-                <div className="w-8 h-8 border-b-2 border-r-2 border-[#C85A32] rounded-br-lg" />
+                <div className="w-8 h-8 border-b-2 border-l-2 border-[#00634E] rounded-bl-lg" />
+                <div className="w-8 h-8 border-b-2 border-r-2 border-[#00634E] rounded-br-lg" />
               </div>
             </div>
           )}
@@ -316,7 +316,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
           {/* Loading State */}
           {isLoading && !error && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-stone-300 z-20">
-              <Loader2 className="w-8 h-8 animate-spin text-[#C85A32]" />
+              <Loader2 className="w-8 h-8 animate-spin text-[#00634E]" />
               <p className="text-xs font-medium">Starting camera...</p>
             </div>
           )}
@@ -361,7 +361,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
                 value={selectedDeviceId}
                 onChange={handleDeviceChange}
                 disabled={isLoading}
-                className="bg-stone-800 border border-stone-700 rounded-xl px-2.5 py-1.5 text-[11px] text-stone-200 focus:outline-none focus:border-[#C85A32] max-w-[140px] truncate"
+                className="bg-stone-800 border border-stone-700 rounded-xl px-2.5 py-1.5 text-[11px] text-stone-200 focus:outline-none focus:border-[#00634E] max-w-[140px] truncate"
               >
                 {devices.map((d, idx) => (
                   <option key={d.deviceId || idx} value={d.deviceId}>
@@ -407,7 +407,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
               aria-label="Take Photo"
             >
               <div className="w-12 h-12 rounded-full border-2 border-stone-900 flex items-center justify-center">
-                <div className="w-10 h-10 rounded-full bg-[#C85A32] group-hover:bg-[#B84E27] transition" />
+                <div className="w-10 h-10 rounded-full bg-[#00634E] group-hover:bg-[#005440] transition" />
               </div>
             </button>
           </div>

@@ -154,7 +154,7 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
     <div className="space-y-8 animate-in fade-in duration-500 text-stone-900">
       <div className="flex items-center gap-4 mb-2">
         <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200">
-          <ShieldAlert className="w-6 h-6 text-[#C85A32]" />
+          <ShieldAlert className="w-6 h-6 text-[#00634E]" />
         </div>
         <div>
           <h2 className="text-xl font-black text-stone-900 font-headline">Authoritative Shop Rules</h2>
@@ -182,7 +182,7 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                     disabled={isSaving || !isOwner}
                     value={Math.round(localRules.pawnMonthlyInterestRate * 100 * 10) / 10}
                     onChange={e => handleChange('pawnMonthlyInterestRate', (parseFloat(e.target.value) || 0) / 100)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#C85A32] focus:outline-none disabled:opacity-50"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#00634E] focus:outline-none disabled:opacity-50"
                   />
                   <span className="absolute right-4 top-3 text-stone-400 text-xs font-bold">%</span>
                 </div>
@@ -204,7 +204,7 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                     disabled={isSaving || !isOwner}
                     value={Math.round(localRules.pawnStorageAdminFeeRate * 100 * 10) / 10}
                     onChange={e => handleChange('pawnStorageAdminFeeRate', (parseFloat(e.target.value) || 0) / 100)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#C85A32] focus:outline-none disabled:opacity-50"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#00634E] focus:outline-none disabled:opacity-50"
                   />
                   <span className="absolute right-4 top-3 text-stone-400 text-xs font-bold">%</span>
                 </div>
@@ -225,7 +225,7 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                     disabled={isSaving || !isOwner}
                     value={localRules.defaultLoanTermDays}
                     onChange={e => handleChange('defaultLoanTermDays', parseInt(e.target.value) || 30)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#C85A32] focus:outline-none disabled:opacity-50"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#00634E] focus:outline-none disabled:opacity-50"
                   />
                   <span className="absolute right-4 top-3 text-stone-400 text-xs font-bold">Days</span>
                 </div>
@@ -245,7 +245,7 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                     disabled={isSaving || !isOwner}
                     value={localRules.gracePeriodDays}
                     onChange={e => handleChange('gracePeriodDays', parseInt(e.target.value) || 0)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#C85A32] focus:outline-none disabled:opacity-50"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#00634E] focus:outline-none disabled:opacity-50"
                   />
                   <span className="absolute right-4 top-3 text-stone-400 text-xs font-bold">Days</span>
                 </div>
@@ -265,7 +265,7 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                     disabled={isSaving || !isOwner}
                     value={localRules.defaultRetailMarkupMultiplier}
                     onChange={e => handleChange('defaultRetailMarkupMultiplier', parseFloat(e.target.value) || 1.8)}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#C85A32] focus:outline-none disabled:opacity-50"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 text-stone-900 font-bold font-mono focus:border-[#00634E] focus:outline-none disabled:opacity-50"
                   />
                   <span className="absolute right-4 top-3 text-stone-400 text-xs font-bold">x</span>
                 </div>
@@ -277,7 +277,7 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-sm font-bold text-stone-900 flex items-center gap-2">
-                    <Wallet className="w-4 h-4 text-[#C85A32]" />
+                    <Wallet className="w-4 h-4 text-[#00634E]" />
                     Pawn Lending Limits
                   </h4>
                   <p className="text-xs text-stone-500 mt-0.5">
@@ -299,14 +299,14 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                     <span className="text-stone-400 font-normal">Per transaction</span>
                   </label>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-[#C85A32] font-bold font-mono">R</span>
+                    <span className="absolute left-4 top-3 text-[#00634E] font-bold font-mono">R</span>
                     <input
                       type="number"
                       min="1"
                       disabled={isSaving || !isOwner}
                       value={localRules.minLoanPrincipal}
                       onChange={e => handleChange('minLoanPrincipal', Math.max(1, parseFloat(e.target.value) || 0))}
-                      className="w-full bg-white border border-stone-200 rounded-xl pl-8 pr-4 py-3 text-stone-900 font-bold font-mono focus:border-[#C85A32] focus:outline-none disabled:opacity-50"
+                      className="w-full bg-white border border-stone-200 rounded-xl pl-8 pr-4 py-3 text-stone-900 font-bold font-mono focus:border-[#00634E] focus:outline-none disabled:opacity-50"
                       placeholder="100"
                     />
                   </div>
@@ -330,13 +330,13 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                             handleChange('maxLoanPrincipal', null);
                           }
                         }}
-                        className="rounded border-stone-300 text-[#C85A32] focus:ring-[#C85A32]"
+                        className="rounded border-stone-300 text-[#00634E] focus:ring-[#00634E]"
                       />
                       <span className="text-[11px] font-medium text-stone-600">No maximum limit</span>
                     </label>
                   </div>
                   <div className="relative">
-                    <span className="absolute left-4 top-3 text-[#C85A32] font-bold font-mono">R</span>
+                    <span className="absolute left-4 top-3 text-[#00634E] font-bold font-mono">R</span>
                     <input
                       type="number"
                       min={localRules.minLoanPrincipal || 1}
@@ -347,7 +347,7 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                         handleChange('maxLoanPrincipal', val !== null && !isNaN(val) ? val : null);
                       }}
                       placeholder="No maximum limit"
-                      className="w-full bg-white border border-stone-200 rounded-xl pl-8 pr-4 py-3 text-stone-900 font-bold font-mono focus:border-[#C85A32] focus:outline-none disabled:opacity-50 disabled:bg-stone-100 placeholder:text-stone-400 placeholder:font-sans placeholder:text-xs"
+                      className="w-full bg-white border border-stone-200 rounded-xl pl-8 pr-4 py-3 text-stone-900 font-bold font-mono focus:border-[#00634E] focus:outline-none disabled:opacity-50 disabled:bg-stone-100 placeholder:text-stone-400 placeholder:font-sans placeholder:text-xs"
                     />
                   </div>
                 </div>
@@ -364,13 +364,13 @@ export const BusinessRulesManager: React.FC<BusinessRulesManagerProps> = ({ onSu
                     disabled={isSaving}
                     placeholder="e.g. Updating vault fees to reflect new insurance premiums..."
                     rows={2}
-                    className="w-full bg-white border border-stone-200 rounded-2xl px-4 py-3 text-xs text-stone-900 placeholder:text-stone-300 focus:border-[#C85A32] focus:outline-none disabled:opacity-50"
+                    className="w-full bg-white border border-stone-200 rounded-2xl px-4 py-3 text-xs text-stone-900 placeholder:text-stone-300 focus:border-[#00634E] focus:outline-none disabled:opacity-50"
                   />
                 </div>
                 <button
                   onClick={handleSave}
                   disabled={isSaving || !changeReason.trim()}
-                  className="w-full py-4 bg-[#C85A32] hover:bg-[#B84E27] text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:grayscale cursor-pointer"
+                  className="w-full py-4 bg-[#00634E] hover:bg-[#005440] text-white rounded-2xl text-sm font-black uppercase tracking-widest shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:grayscale cursor-pointer"
                 >
                   {isSaving ? (
                     <Loader2 className="w-4 h-4 animate-spin" />

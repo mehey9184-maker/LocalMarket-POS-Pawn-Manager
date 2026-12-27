@@ -44,7 +44,7 @@ export const ChangeIntakeTypeModal: React.FC<ChangeIntakeTypeModalProps> = ({
           {/* Header */}
           <div className="px-6 py-5 bg-gradient-to-r from-stone-900 to-stone-800 text-white flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#C85A32] text-white flex items-center justify-center font-bold">
+              <div className="w-9 h-9 rounded-xl bg-[#00634E] text-white flex items-center justify-center font-bold">
                 <Repeat className="w-5 h-5" />
               </div>
               <div>
@@ -94,16 +94,16 @@ export const ChangeIntakeTypeModal: React.FC<ChangeIntakeTypeModalProps> = ({
                   onClick={() => handleSelect('buy')}
                   className={`w-full p-4 rounded-xl border text-left flex items-center justify-between transition cursor-pointer ${
                     currentTxType === 'buy'
-                      ? 'border-[#C85A32] bg-[#FDF0EA]/60 ring-2 ring-[#C85A32]/20'
-                      : 'border-stone-200 hover:border-[#C85A32] hover:bg-stone-50'
+                      ? 'border-[#00634E] bg-[#E5F3EC]/60 ring-2 ring-[#00634E]/20'
+                      : 'border-stone-200 hover:border-[#00634E] hover:bg-stone-50'
                   }`}
                 >
                   <div className="flex items-center gap-3.5">
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold ${
                         currentTxType === 'buy'
-                          ? 'bg-[#C85A32] text-white'
-                          : 'bg-orange-50 text-[#C85A32]'
+                          ? 'bg-[#00634E] text-white'
+                          : 'bg-orange-50 text-[#00634E]'
                       }`}
                     >
                       <ShoppingBag className="w-5 h-5" />
@@ -112,7 +112,7 @@ export const ChangeIntakeTypeModal: React.FC<ChangeIntakeTypeModalProps> = ({
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-stone-900">Buy From Person</span>
                         {currentTxType === 'buy' && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#C85A32] text-white">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#00634E] text-white">
                             Active
                           </span>
                         )}

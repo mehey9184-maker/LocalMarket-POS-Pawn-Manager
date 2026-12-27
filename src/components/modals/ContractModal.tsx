@@ -34,7 +34,7 @@ export const ContractModal: React.FC = () => {
         {/* Header */}
         <div className="p-4 border-b border-[#2A2A2A] flex items-center justify-between bg-[#161616]">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#E87A5D]" />
+            <ShieldCheck className="w-5 h-5 text-[#19A17D]" />
             <h3 className="font-bold text-sm text-white font-headline">
               Statutory 30-Day Collateral Pledge Contract
             </h3>
@@ -150,7 +150,7 @@ export const ContractModal: React.FC = () => {
             <div className="border border-gray-200 rounded-lg p-2.5 bg-gray-50/70 text-[10px] font-sans">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-gray-800 font-bold">
-                  <FileText className="w-3.5 h-3.5 text-[#E87A5D]" />
+                  <FileText className="w-3.5 h-3.5 text-[#19A17D]" />
                   <span>National Credit Act &amp; Statutory Terms</span>
                 </div>
                 <button
@@ -215,7 +215,7 @@ export const ContractModal: React.FC = () => {
             onClick={handlePrint}
             className="flex-1 py-2.5 rounded-xl bg-[#2A2A2A] hover:bg-[#383838] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
           >
-            <Printer className="w-4 h-4 text-[#E87A5D]" />
+            <Printer className="w-4 h-4 text-[#19A17D]" />
             <span>Print Legal Agreement</span>
           </button>
 

@@ -32,10 +32,12 @@ import { useIdleLock } from './hooks/useIdleLock';
 
 const MainLayout: React.FC = () => {
   const { activeTab, setActiveTab } = useApp();
-  const { user, profile, isLoading: authLoading, isProfileLoading, isSwitchingAccount, isIdleLocked, hasPermission } = useAuth();
+  const { user, profile, isLoading: authLoading, isProfileLoading, isSwitchingAccount, isIdleLocked, hasPermission, isAtLeastSeniorCashier } = useAuth();
   const isAnalysisAuthorized = isPermanentManagerRole(profile?.role);
   const hasPawnPermission = hasPermission('pawn');
   const hasSalesPermission = hasPermission('sales');
+  const hasInventoryPermission = hasPermission('inventory');
+  const hasIntakePermission = hasInventoryPermission || hasPawnPermission || hasPermission('sellerAcquisitions');
 
   // Inactivity lock timer (returns till to PIN/account picker on idle while preserving all worker drafts and work)
   useIdleLock();
@@ -59,6 +61,13 @@ const MainLayout: React.FC = () => {
       return;
     }
 
+    if ((activeTab === 'sell' && !hasSalesPermission) ||
+        (activeTab === 'inventory' && !hasInventoryPermission) ||
+        (activeTab === 'buy-pawn' && !hasIntakePermission) ||
+        ((activeTab === 'customers' || activeTab === 'saps') && !isAtLeastSeniorCashier)) {
+      setActiveTab('home');
+      return;
+    }
     const isEmailConfirmed = user?.email_confirmed_at || user?.confirmed_at;
     const hasShop = profile?.shop_id;
 
@@ -74,13 +83,13 @@ const MainLayout: React.FC = () => {
     } else if (!user && activeTab !== 'auth') {
       setActiveTab('auth');
     }
-  }, [user, authLoading, isProfileLoading, activeTab, setActiveTab, profile, isSwitchingAccount, isAnalysisAuthorized, hasPawnPermission, hasSalesPermission]);
+  }, [user, authLoading, isProfileLoading, activeTab, setActiveTab, profile, isSwitchingAccount, isAnalysisAuthorized, hasPawnPermission, hasSalesPermission, hasInventoryPermission, hasIntakePermission, isAtLeastSeniorCashier]);
 
   if (authLoading || (user && isProfileLoading)) {
     return (
-      <div className="h-screen w-screen bg-[#F5F6F8] flex items-center justify-center">
+      <div className="h-dvh w-full bg-[#F3F6F4] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-10 h-10 border-3 border-[#C85A32] border-t-transparent rounded-full animate-spin"></div>
+          <img src="/brand/localmarket-mark.svg" alt="LocalMarket" className="w-20 h-20" />
           <p className="text-gray-500 font-mono text-xs uppercase tracking-wider animate-pulse">Starting LocalMarket...</p>
         </div>
       </div>
@@ -93,7 +102,7 @@ const MainLayout: React.FC = () => {
   if (activeTab === 'shop-setup') return <ShopSetup />;
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#F5F6F8] text-[#1F2937] font-sans selection:bg-[#FDF0EA] selection:text-[#C85A32]">
+    <div className="flex flex-col h-dvh w-full overflow-hidden bg-[#F3F6F4] text-[#1F2937] font-sans selection:bg-[#E5F3EC] selection:text-[#00634E]">
       <div 
         className="flex flex-col flex-1 h-full w-full overflow-hidden"
         aria-hidden={isIdleLocked || undefined}
@@ -101,16 +110,16 @@ const MainLayout: React.FC = () => {
       >
         <Header />
 
-        <main id="app-viewport" className="flex-1 flex overflow-hidden bg-[#F5F6F8]">
+        <main id="app-viewport" className="pos-main flex-1 flex overflow-hidden bg-[#F3F6F4]">
           <div className={`flex-1 h-full w-full ${activeTab === 'home' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><Home /></div>
-          <div className={`flex-1 h-full w-full ${activeTab === 'sell' ? 'flex flex-col lg:flex-row overflow-hidden' : 'hidden'}`}><Sell /></div>
-          <div className={`flex-1 h-full w-full ${activeTab === 'buy-pawn' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><BuyPawn /></div>
-          <div className={`flex-1 h-full w-full ${activeTab === 'inventory' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><Inventory /></div>
+          <div className={`flex-1 h-full w-full ${activeTab === 'sell' ? 'flex flex-col lg:flex-row overflow-hidden' : 'hidden'}`}>{hasSalesPermission ? <Sell /> : null}</div>
+          <div className={`flex-1 h-full w-full ${activeTab === 'buy-pawn' ? 'flex flex-col overflow-hidden' : 'hidden'}`}>{hasIntakePermission ? <BuyPawn /> : null}</div>
+          <div className={`flex-1 h-full w-full ${activeTab === 'inventory' ? 'flex flex-col overflow-hidden' : 'hidden'}`}>{hasInventoryPermission ? <Inventory /> : null}</div>
           <div className={`flex-1 h-full w-full ${activeTab === 'vault' ? 'flex flex-col overflow-hidden' : 'hidden'}`}>
             {hasPawnPermission ? <VaultManager /> : null}
           </div>
-          <div className={`flex-1 h-full w-full ${activeTab === 'saps' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><SapsRegister /></div>
-          <div className={`flex-1 h-full w-full ${activeTab === 'customers' ? 'flex flex-col overflow-hidden' : 'hidden'}`}><Customers /></div>
+          <div className={`flex-1 h-full w-full ${activeTab === 'saps' ? 'flex flex-col overflow-hidden' : 'hidden'}`}>{isAtLeastSeniorCashier ? <SapsRegister /> : null}</div>
+          <div className={`flex-1 h-full w-full ${activeTab === 'customers' ? 'flex flex-col overflow-hidden' : 'hidden'}`}>{isAtLeastSeniorCashier ? <Customers /> : null}</div>
           <div className={`flex-1 h-full w-full ${activeTab === 'profile' ? 'flex flex-col md:flex-row overflow-hidden' : 'hidden'}`}><CashierProfile /></div>
           <div className={`flex-1 h-full w-full ${activeTab === 'analysis' ? 'flex flex-col overflow-hidden' : 'hidden'}`}>
             {isAnalysisAuthorized ? <Analysis /> : null}

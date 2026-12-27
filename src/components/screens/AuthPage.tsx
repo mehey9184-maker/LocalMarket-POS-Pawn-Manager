@@ -200,12 +200,12 @@ export const AuthPage: React.FC = () => {
     } border ${
       error
         ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-        : 'border-stone-200 focus:border-[#C85A32] focus:ring-[#C85A32]/20'
+        : 'border-stone-200 focus:border-[#00634E] focus:ring-[#00634E]/20'
     } focus:ring-2 focus:outline-none shadow-xs transition-all duration-150`;
   };
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between font-sans text-stone-900 antialiased overflow-x-hidden selection:bg-[#FDF0EA] selection:text-[#C85A32]">
+    <div className="relative min-h-screen flex flex-col justify-between font-sans text-stone-900 antialiased overflow-x-hidden selection:bg-[#E5F3EC] selection:text-[#00634E]">
       {/* Subtle Animated Sky & Cloud Atmosphere */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 select-none" aria-hidden="true">
         {/* Soft, serene sky gradient: subtle morning horizon atmosphere */}
@@ -243,26 +243,10 @@ export const AuthPage: React.FC = () => {
       {/* Top Header */}
       <header className="relative z-10 w-full px-6 py-5 max-w-6xl mx-auto flex items-center justify-between animate-auth-fade">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#C85A32] text-white flex items-center justify-center shadow-sm shadow-[#C85A32]/25">
-            <svg
-              className="w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 9l2-5h14l2 5" />
-              <path d="M21 9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9" />
-              <path d="M9 21V12h6v9" />
-              <path d="M3 9h18" />
-            </svg>
-          </div>
+          <img src="/brand/localmarket-mark.svg" alt="" className="w-11 h-11" />
           <div>
             <span className="font-headline font-bold text-lg text-stone-900 tracking-tight block leading-tight">
-              LocalMarket <span className="font-semibold text-[#C85A32] text-sm">POS</span>
+              LocalMarket <span className="font-semibold text-[#00634E] text-sm">POS</span>
             </span>
           </div>
         </div>
@@ -403,7 +387,7 @@ export const AuthPage: React.FC = () => {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1 focus:outline-none focus:ring-1 focus:ring-[#C85A32] rounded transition-colors"
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1 focus:outline-none focus:ring-1 focus:ring-[#00634E] rounded transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -442,7 +426,7 @@ export const AuthPage: React.FC = () => {
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1 focus:outline-none focus:ring-1 focus:ring-[#C85A32] rounded transition-colors"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 p-1 focus:outline-none focus:ring-1 focus:ring-[#00634E] rounded transition-colors"
                     >
                       {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -461,7 +445,7 @@ export const AuthPage: React.FC = () => {
               <button 
                 type="submit"
                 disabled={loading}
-                className="w-full h-12 mt-2 bg-[#C85A32] hover:bg-[#B84E27] active:scale-[0.99] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-[#C85A32]/25 transition-all duration-150 disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-2"
+                className="w-full h-12 mt-2 bg-[#00634E] hover:bg-[#005440] active:scale-[0.99] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 shadow-sm shadow-[#00634E]/25 transition-all duration-150 disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-2"
               >
                 {loading ? (
                   <>
@@ -482,7 +466,7 @@ export const AuthPage: React.FC = () => {
                   type="button"
                   onClick={toggleAuthMode}
                   disabled={loading}
-                  className="text-sm font-medium text-[#C85A32] hover:text-[#A94725] hover:underline disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] rounded"
+                  className="text-sm font-medium text-[#00634E] hover:text-[#004B3B] hover:underline disabled:opacity-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] rounded"
                 >
                   {isSignUp ? 'Already have an account? Sign In' : 'Need an owner account? Create one'}
                 </button>
@@ -520,7 +504,7 @@ export const AuthPage: React.FC = () => {
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
                         <>
-                          <Database className="w-3.5 h-3.5 text-[#C85A32]" />
+                          <Database className="w-3.5 h-3.5 text-[#00634E]" />
                           <span>Test database connection</span>
                         </>
                       )}

@@ -17,13 +17,13 @@ export const BuyPawnStepper: React.FC<BuyPawnStepperProps> = ({ steps, currentSt
           <React.Fragment key={s.id}>
             <div
               className={`flex items-center gap-2 ${
-                isActive ? 'text-[#C85A32]' : isPast ? 'text-emerald-600' : 'text-gray-400'
+                isActive ? 'text-[#00634E]' : isPast ? 'text-emerald-600' : 'text-gray-400'
               }`}
             >
               <div
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border transition ${
                   isActive
-                    ? 'border-[#C85A32] bg-[#FDF0EA] text-[#C85A32]'
+                    ? 'border-[#00634E] bg-[#E5F3EC] text-[#00634E]'
                     : isPast
                     ? 'border-emerald-600 bg-emerald-50 text-emerald-600'
                     : 'border-gray-300 bg-white text-gray-400'

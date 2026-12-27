@@ -77,9 +77,9 @@ export function getNextItemShelfState(): { suggestedRetail: number; isShelfPrice
 }
 
 export function useBuyPawnWorkflow() {
-  const { showToast, businessRules, shopProfile, setActiveContractModal, capturedRsaIdScan, isOnline } =
+  const { showToast, businessRules, shopProfile, setActiveContractModal, capturedRsaIdScan, isOnline, intakeSelection, setIntakeSelection, activeTab } =
     useApp();
-  const { user, hasPermission } = useAuth();
+  const { user, profile, shopId, hasPermission } = useAuth();
   const { addItem, inventory } = useInventory();
   const { customers, addCustomer, updateCustomer } = useCustomers();
   const { sellers, addSeller, updateSeller } = useSellers();
@@ -173,6 +173,30 @@ export function useBuyPawnWorkflow() {
   });
 
   const marketCheck = useBuyPawnMarketCheck(itemData);
+  // Selection from search or directory never repurposes a Seller as a Pawn Customer.
+  // Never overwrite ongoing intake/draft data or cross shop/staff boundaries.
+  useEffect(() => {
+    if (!intakeSelection || activeTab !== 'buy-pawn') return;
+    setIntakeSelection(null);
+    const { kind, identityId, shopId: targetShop, staffId } = intakeSelection;
+    if (!shopId || shopId !== targetShop || staffId !== profile?.id ||
+        !hasPermission(kind === 'buy' ? 'sellerAcquisitions' : 'pawn')) return;
+    if (step !== 'mode' || isFinalizing || basketItems.length) {
+      showToast('Intake already in progress', 'Finish or save the current work before starting another deal.', 'amber');
+      return;
+    }
+    const identity = (kind === 'buy' ? sellers : customers).find(person => person.id === identityId && (!person.shopId || person.shopId === shopId));
+    if (!identity) { showToast('Record unavailable', 'Search for this person again in the current shop.', 'amber'); return; }
+    setTxType(kind);
+    setSelectedIdentity(identity);
+    if (kind === 'buy') setBuySelectedIdentity(identity as Seller);
+    else setPawnSelectedIdentity(identity as Customer);
+    setIdentitySearch(identity.fullName);
+    setIsCreatingIdentity(false);
+    setStep('customer');
+    showToast(kind === 'buy' ? 'Previous seller found' : 'Previous pawn customer found', 'Confirm the identity before continuing.', 'info');
+  }, [intakeSelection, activeTab, shopId, profile?.id, hasPermission, step, isFinalizing, basketItems.length, sellers, customers, showToast, setIntakeSelection]);
+
 
   // Synchronize captured RSA ID scan with customer selection/creation
   useEffect(() => {

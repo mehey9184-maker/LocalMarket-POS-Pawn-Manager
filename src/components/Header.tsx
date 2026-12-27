@@ -5,13 +5,13 @@ import { useAuth } from '../context/AuthContext';
 import { isPermanentManagerRole } from '../utils/authRoles';
 import { normalizeScannerInput } from '../utils/scannerNormalizer';
 import { InventoryItem, PawnLoan } from '../types';
-import { 
-  Search, 
-  User, 
-  Package, 
-  Clock, 
-  ShoppingBag, 
-  Receipt, 
+import {
+  Search,
+  User,
+  Package,
+  Clock,
+  ShoppingBag,
+  Receipt,
   Store,
   ChevronRight,
   Plus,
@@ -68,26 +68,31 @@ export function getSyncChipState(isOnline: boolean, pendingCount: number, failed
   };
 }
 
+export function canSearchStock(item: InventoryItem, canPawn: boolean, canInventory: boolean, canSell: boolean): boolean {
+  if (item.status === 'Retail Floor') return canSell || canInventory;
+  if (item.status === 'Vault Hold' || item.status === 'Forfeited' || item.status === 'Pending Forfeit' || (item.pawnTicketId && item.status !== 'Sold' && item.status !== 'Redeemed')) return canPawn;
+  return canInventory;
+}
 export function getSearchMatchScore(
   type: SearchResultType,
   item: any,
   query: string
 ): number {
   const q = query.toLowerCase();
-  
+
   if (type === 'inventory') {
     const i = item as InventoryItem;
     const title = i.title.toLowerCase();
     const sku = i.sku.toLowerCase();
     const serial = i.serialOrImei?.toLowerCase() || '';
-    
+
     if (sku === q) return 1;
     if (serial === q) return 2;
     if (title === q) return 3;
     if (sku.startsWith(q) || serial.startsWith(q) || title.startsWith(q)) return 4;
     return 5;
   }
-  
+
   if (type === 'loan') {
     const l = item as PawnLoan;
     const ticket = l.ticketNumber.toLowerCase();
@@ -95,7 +100,7 @@ export function getSearchMatchScore(
     const mobile = l.customerMobile.toLowerCase();
     const title = l.itemTitle.toLowerCase();
     const name = l.customerName.toLowerCase();
-    
+
     if (ticket === q) return 1;
     if (id === q) return 2;
     if (mobile === q) return 3;
@@ -103,38 +108,38 @@ export function getSearchMatchScore(
     if (ticket.startsWith(q) || id.startsWith(q) || mobile.startsWith(q) || name.startsWith(q) || title.startsWith(q)) return 5;
     return 6;
   }
-  
+
   if (type === 'customer' || type === 'seller') {
     const p = item as any;
     const id = p.idNumber.toLowerCase();
     const mobile = p.mobile.toLowerCase();
     const name = p.fullName.toLowerCase();
-    
+
     if (id === q) return 1;
     if (mobile === q) return 2;
     if (name === q) return 3;
     if (id.startsWith(q) || mobile.startsWith(q) || name.startsWith(q)) return 4;
     return 5;
   }
-  
+
   if (type === 'sale') {
     const s = item as any; // SaleTransaction
     const rec = s.receiptNumber.toLowerCase();
-    
+
     if (rec === q) return 1;
     if (rec.startsWith(q)) return 2;
     return 3;
   }
-  
+
   return 100;
 }
 
 export function getBestSearchMatch(candidates: ScoredResult[]): ScoredResult | null {
   if (candidates.length === 0) return null;
-  
+
   return [...candidates].sort((a, b) => {
     if (a.score !== b.score) return a.score - b.score;
-    
+
     // Tie-breaker: Inventory → Loan → Sale → Customer → Seller
     const order: Record<SearchResultType, number> = {
       inventory: 1,
@@ -143,7 +148,7 @@ export function getBestSearchMatch(candidates: ScoredResult[]): ScoredResult | n
       customer: 4,
       seller: 5
     };
-    
+
     return order[a.type] - order[b.type];
   })[0];
 }
@@ -191,7 +196,7 @@ export const Header: React.FC<HeaderProps> = () => {
   const {
     activeTab,
     setActiveTab,
-    setActiveCustomer,
+    setIntakeSelection,
     inventory,
     pawnLoans,
     customers,
@@ -207,18 +212,21 @@ export const Header: React.FC<HeaderProps> = () => {
     failedSyncCount = 0,
   } = useApp();
 
-  const { profile, setIsAccountPickerOpen, hasPermission, isAtLeastSeniorCashier } = useAuth();
+  const { profile, shopId, setIsAccountPickerOpen, hasPermission, isAtLeastSeniorCashier } = useAuth();
   const { sellers } = useSellers();
+  const canSearchDomain = (type: SearchResultType) => type === "inventory" ? (hasPermission("sales") || hasPermission("inventory")) : type === "sale" ? hasPermission("sales") : type === "seller" ? hasPermission("sellerAcquisitions") : hasPermission("pawn");
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
 
   // Shared result-action dispatcher
   const activateSearchResult = (type: 'inventory' | 'loan' | 'customer' | 'seller' | 'sale', data: any) => {
+    if (!shopId || data.shopId !== shopId || !canSearchDomain(type)) return;
     if (type === 'inventory') {
       const item = data as InventoryItem;
+      if (!canSearchStock(item, hasPermission('pawn'), hasPermission('inventory'), hasPermission('sales'))) return;
       const statusInfo = getSearchItemStatus(item, pawnLoans);
-      
+
       if (statusInfo.type === 'retail' && hasPermission('sales')) {
         addToCart(item);
         if (item.retailPrice > 0) {
@@ -238,13 +246,13 @@ export const Header: React.FC<HeaderProps> = () => {
         setSelectedVaultLoan(statusInfo.linkedLoan);
         setActiveTab('vault');
       } else if (statusInfo.type === 'sold') {
-        const saleByItemId = salesHistory.find(s =>
+        const saleByItemId = (canSearchDomain("sale") ? salesHistory : []).find(s =>
           s.items.some(si => si.item.id === item.id)
         );
         let matchingSale = saleByItemId;
         if (!matchingSale && item.serialOrImei) {
-          const serialMatches = salesHistory.filter(s =>
-            s.items.some(si =>
+          const serialMatches = (canSearchDomain('sale') ? salesHistory : []).filter(s =>
+            s.shopId === shopId && s.items.some(si =>
               Boolean(si.item.serialOrImei) &&
               si.item.serialOrImei!.toLowerCase() === item.serialOrImei!.toLowerCase()
             )
@@ -267,11 +275,10 @@ export const Header: React.FC<HeaderProps> = () => {
         setSelectedVaultLoan(data);
         setActiveTab('vault');
       }
-    } else if (type === 'seller') {
-      setActiveCustomer(data);
+    } else if (type === 'seller' || type === 'customer') {
+      if (!profile?.shop_id || !profile.id) return;
+      setIntakeSelection({ kind: type === 'seller' ? 'buy' : 'pawn', identityId: data.id, shopId: profile.shop_id, staffId: profile.id });
       setActiveTab('buy-pawn');
-    } else if (type === 'customer') {
-      handleSelectCustomer(data, 'buy-pawn');
     } else if (type === 'sale') {
       setActiveReceiptModal(data);
     }
@@ -285,43 +292,43 @@ export const Header: React.FC<HeaderProps> = () => {
     const q = normalizeScannerInput(searchQuery).toLowerCase();
     if (q.length < 2) return null;
 
-    const inventoryMatches = inventory.filter(i => 
+    const inventoryMatches = (canSearchDomain('inventory') ? inventory : []).filter(i => i.shopId === shopId && canSearchStock(i, hasPermission('pawn'), hasPermission('inventory'), hasPermission('sales')) && (
       i.title.toLowerCase().includes(q) ||
       i.sku.toLowerCase().includes(q) ||
       (i.serialOrImei && i.serialOrImei.toLowerCase().includes(q))
-    ).sort((a, b) => 
+    )).sort((a, b) =>
       getSearchMatchScore('inventory', a, q) - getSearchMatchScore('inventory', b, q)
     ).slice(0, 3);
 
-    const loanMatches = pawnLoans.filter(l =>
+    const loanMatches = (canSearchDomain('loan') ? pawnLoans : []).filter(l => l.shopId === shopId && (
       l.ticketNumber.toLowerCase().includes(q) ||
       l.customerName.toLowerCase().includes(q) ||
       l.customerIdNumber.includes(q) ||
       l.customerMobile.includes(q) ||
       l.itemTitle.toLowerCase().includes(q)
-    ).sort((a, b) => 
+    )).sort((a, b) =>
       getSearchMatchScore('loan', a, q) - getSearchMatchScore('loan', b, q)
     ).slice(0, 3);
 
-    const customerMatches = customers.filter(c =>
+    const customerMatches = (canSearchDomain('customer') ? customers : []).filter(c => c.shopId === shopId && (
       c.fullName.toLowerCase().includes(q) ||
       c.idNumber.includes(q) ||
       c.mobile.includes(q)
-    ).sort((a, b) => 
+    )).sort((a, b) =>
       getSearchMatchScore('customer', a, q) - getSearchMatchScore('customer', b, q)
     ).slice(0, 3);
 
-    const sellerMatches = sellers.filter(s =>
+    const sellerMatches = (canSearchDomain('seller') ? sellers : []).filter(s => s.shopId === shopId && (
       s.fullName.toLowerCase().includes(q) ||
       s.idNumber.includes(q) ||
       s.mobile.includes(q)
-    ).sort((a, b) => 
+    )).sort((a, b) =>
       getSearchMatchScore('seller', a, q) - getSearchMatchScore('seller', b, q)
     ).slice(0, 3);
 
-    const saleMatches = salesHistory.filter(s =>
-      s.receiptNumber.toLowerCase().includes(q)
-    ).sort((a, b) => 
+    const saleMatches = (canSearchDomain('sale') ? salesHistory : []).filter(s =>
+      s.shopId === shopId && s.receiptNumber.toLowerCase().includes(q)
+    ).sort((a, b) =>
       getSearchMatchScore('sale', a, q) - getSearchMatchScore('sale', b, q)
     ).slice(0, 2);
 
@@ -347,28 +354,20 @@ export const Header: React.FC<HeaderProps> = () => {
       totalCount,
       bestMatch
     };
-  }, [searchQuery, inventory, pawnLoans, customers, sellers, salesHistory]);
-
-  const handleSelectCustomer = (customer: any, tab: NavTab) => {
-    setActiveCustomer(customer);
-    setActiveTab(tab);
-    setSearchQuery('');
-    setIsSearchFocused(false);
-    showToast('Customer Selected', `Active client: ${customer.fullName}`, 'info');
-  };
+  }, [searchQuery, inventory, pawnLoans, customers, sellers, salesHistory, hasPermission, shopId]);
 
   const navTabs = useMemo(() => {
     const tabs: { id: NavTab; label: string }[] = [{ id: 'home', label: 'Home' }];
-    
+
     if (hasPermission('sales')) tabs.push({ id: 'sell', label: 'Sell' });
-    
+
     if (hasPermission('pawn') || hasPermission('sellerAcquisitions') || hasPermission('inventory')) {
       tabs.push({ id: 'buy-pawn', label: 'Add Stock' });
     }
-    
+
     if (hasPermission('inventory')) tabs.push({ id: 'inventory', label: 'Inventory' });
     if (hasPermission('pawn')) tabs.push({ id: 'vault', label: 'Vault' });
-    
+
     // SAPS and Customers are trusted data domains
     if (isAtLeastSeniorCashier) {
       tabs.push({ id: 'saps', label: 'SAPS Register' });
@@ -379,39 +378,37 @@ export const Header: React.FC<HeaderProps> = () => {
     if (isPermanentManagerRole(profile?.role)) {
       tabs.push({ id: 'analysis', label: 'Analysis' });
     }
-    
+
     return tabs;
   }, [hasPermission, isAtLeastSeniorCashier, profile?.role]);
 
   return (
-    <header className="bg-white border-b border-gray-200 px-6 py-3.5 flex items-center justify-between gap-6 shrink-0 sticky top-0 z-40 shadow-xs">
+    <header className="pos-toolbar shrink-0 sticky top-0 z-40 shadow-xs">
       {/* ============================================================
           LEFT: BRAND & SEARCH
          ============================================================ */}
-      <div className="flex items-center gap-6 flex-1 min-w-0">
+      <div className="pos-brand-search">
         <button
           type="button"
           onClick={() => setActiveTab('home')}
-          className="flex items-center gap-3 shrink-0 group text-left cursor-pointer"
+          aria-label="Go to Home" className="pos-brand flex items-center gap-3 shrink-0 group text-left cursor-pointer"
         >
           {(() => {
             const rawLogo = shopProfile?.logo_url || (shopProfile?.metadata as any)?.logo_url;
             const logo = typeof rawLogo === 'string' && rawLogo.trim() !== '' ? rawLogo : null;
             return logo ? (
-              <img 
-                src={logo} 
-                alt={shopProfile.shop_name} 
-                className="w-9 h-9 rounded-xl object-contain bg-white border border-gray-200 p-0.5 shadow-xs" 
+              <img
+                src={logo}
+                alt={shopProfile.shop_name}
+                className="w-9 h-9 rounded-xl object-contain bg-white border border-gray-200 p-0.5 shadow-xs"
               />
             ) : (
-              <div className="w-9 h-9 rounded-xl bg-[#C85A32] flex items-center justify-center text-white font-bold text-sm tracking-wide shadow-xs group-hover:bg-[#A94725] transition-colors">
-                LM
-              </div>
+              <img src="/brand/localmarket-mark.svg" alt="" className="w-10 h-10 object-contain shrink-0" />
             );
           })()}
           <div className="flex flex-col text-left">
-            <span className="text-sm font-bold text-gray-900 font-headline tracking-tight leading-none">
-              {shopProfile.shop_name}
+            <span className="pos-shop-name text-sm font-bold text-gray-900 font-headline tracking-tight leading-none">
+              {shopProfile.shop_name || "LocalMarket"}
             </span>
             <span className="text-[11px] text-gray-500 font-medium mt-0.5">
               POS & Pawn Manager
@@ -420,11 +417,11 @@ export const Header: React.FC<HeaderProps> = () => {
         </button>
 
         {/* UNIVERSAL OPERATIONAL SEARCH */}
-        <div className="relative flex-1 max-w-md hidden md:block">
+        <div className="pos-search">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input 
-            type="text" 
-            placeholder="Search stock SKU, pawn loans, customers, sellers..."
+          <input
+            type="text"
+            aria-label="Search permitted shop records" placeholder="Search your shop or scan SKU…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onFocus={() => setIsSearchFocused(true)}
@@ -435,15 +432,16 @@ export const Header: React.FC<HeaderProps> = () => {
                 setIsSearchFocused(false);
               }
             }}
-            className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl py-2 pl-10 pr-4 text-[13px] text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#C85A32] focus:bg-white focus:ring-2 focus:ring-[#C85A32]/10 transition-all"
+            className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl py-2 pl-10 pr-4 text-[13px] text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#00634E] focus:bg-white focus:ring-2 focus:ring-[#00634E]/10 transition-all"
           />
 
           {/* Actionable Results Dropdown */}
+          {isSearchFocused && searchResults && searchResults.totalCount === 0 && <div className="absolute top-full left-0 right-0 mt-2 z-50 p-4 rounded-xl border bg-white shadow-lg text-sm text-gray-600" role="status">No matching records in your available workspaces.</div>}
           {isSearchFocused && searchResults && searchResults.totalCount > 0 && (
             <>
-              <div 
-                className="fixed inset-0 z-40" 
-                onClick={() => setIsSearchFocused(false)} 
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setIsSearchFocused(false)}
               />
               <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-2xl shadow-xl z-50 overflow-hidden max-h-[460px] overflow-y-auto divide-y divide-gray-100 animate-in fade-in slide-in-from-top-1 duration-200">
                 <div className="bg-gray-50/50 px-4 py-1.5 border-b border-gray-100 flex items-center justify-between">
@@ -457,7 +455,7 @@ export const Header: React.FC<HeaderProps> = () => {
                 {searchResults.inventory.length > 0 && (
                   <div className="p-2">
                     <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-                      <Package className="w-3 h-3 text-[#C85A32]" />
+                      <Package className="w-3 h-3 text-[#00634E]" />
                       <span>Stock & Inventory</span>
                     </div>
                     {searchResults.inventory.map(item => {
@@ -470,7 +468,7 @@ export const Header: React.FC<HeaderProps> = () => {
                               <span className="text-xs font-semibold text-gray-900 truncate">{item.title}</span>
                               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 font-bold">{item.sku}</span>
                               {searchResults.bestMatch?.type === 'inventory' && searchResults.bestMatch?.data.id === item.id && (
-                                <span className="flex items-center gap-1 text-[9px] font-bold text-[#C85A32] bg-white border border-orange-200 px-1.5 py-0.5 rounded shadow-3xs">
+                                <span className="flex items-center gap-1 text-[9px] font-bold text-[#00634E] bg-white border border-orange-200 px-1.5 py-0.5 rounded shadow-3xs">
                                   ENTER ↲
                                 </span>
                               )}
@@ -485,7 +483,7 @@ export const Header: React.FC<HeaderProps> = () => {
                             {statusInfo.type === 'retail' && hasPermission('sales') && (
                               <button
                                 onClick={() => activateSearchResult('inventory', item)}
-                                className="px-2.5 py-1 rounded-lg bg-[#FDF0EA] text-[#C85A32] hover:bg-[#C85A32] hover:text-white text-xs font-semibold transition cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-[#E5F3EC] text-[#00634E] hover:bg-[#00634E] hover:text-white text-xs font-semibold transition cursor-pointer"
                               >
                                 Sell
                               </button>
@@ -584,7 +582,7 @@ export const Header: React.FC<HeaderProps> = () => {
                           <div className="flex items-center gap-2">
                             <p className="text-xs font-semibold text-gray-900 truncate">{seller.fullName}</p>
                             {searchResults.bestMatch?.type === 'seller' && searchResults.bestMatch?.data.id === seller.id && (
-                              <span className="flex items-center gap-1 text-[9px] font-bold text-[#C85A32] bg-white border border-orange-200 px-1.5 py-0.5 rounded shadow-3xs">
+                              <span className="flex items-center gap-1 text-[9px] font-bold text-[#00634E] bg-white border border-orange-200 px-1.5 py-0.5 rounded shadow-3xs">
                                 ENTER ↲
                               </span>
                             )}
@@ -593,7 +591,7 @@ export const Header: React.FC<HeaderProps> = () => {
                         </div>
                         <button
                           onClick={() => activateSearchResult('seller', seller)}
-                          className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#C85A32] hover:bg-[#C85A32] hover:text-white text-xs font-semibold transition shrink-0"
+                          className="px-2.5 py-1 rounded-lg bg-orange-50 text-[#00634E] hover:bg-[#00634E] hover:text-white text-xs font-semibold transition shrink-0"
                         >
                           Buy Intake
                         </button>
@@ -672,7 +670,7 @@ export const Header: React.FC<HeaderProps> = () => {
       {/* ============================================================
           CENTER: NAV TABS
          ============================================================ */}
-      <nav aria-label="Main Navigation" className="flex items-center bg-[#F3F4F6] p-1 rounded-xl border border-gray-200/80">
+      <nav aria-label="Main Navigation" className="pos-nav">
         {navTabs.map(tab => {
           const isActive = activeTab === tab.id;
           return (
@@ -680,9 +678,10 @@ export const Header: React.FC<HeaderProps> = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-2 ${
+              aria-current={isActive ? "page" : undefined}
+              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all whitespace-nowrap cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-2 ${
                 isActive
-                  ? 'bg-white text-gray-900 font-semibold'
+                  ? 'bg-[#00634E] text-white font-semibold'
                   : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
               }`}
             >
@@ -695,7 +694,7 @@ export const Header: React.FC<HeaderProps> = () => {
       {/* ============================================================
           RIGHT: PROFILE / SESSION
          ============================================================ */}
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      <div className="pos-session">
         {/* Sync Status Chip */}
         {(() => {
           const chip = getSyncChipState(isOnline, pendingSyncCount, failedSyncCount);
@@ -707,7 +706,7 @@ export const Header: React.FC<HeaderProps> = () => {
               title="Click to view Device & Backup / Offline Hub"
             >
               <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${chip.dotColor} ${chip.dotPulse ? 'animate-pulse' : ''}`} />
-              <span className="whitespace-nowrap">{chip.text}</span>
+              <span className="pos-sync-text whitespace-nowrap">{chip.text}</span>
             </button>
           );
         })()}
@@ -716,19 +715,19 @@ export const Header: React.FC<HeaderProps> = () => {
           onClick={() => {
             setIsAccountPickerOpen(true);
           }}
-          className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-600 hover:bg-[#FDF0EA] hover:border-[#C85A32] hover:text-[#C85A32] transition-all group"
+          aria-label="Switch account" className="flex items-center gap-2 px-2 sm:px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-600 hover:bg-[#E5F3EC] hover:border-[#00634E] hover:text-[#00634E] transition-all group"
           title="Switch Account"
         >
           <ArrowLeftRight className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
-          <span className="text-[11px] font-bold">Switch</span>
+          <span className="hidden lg:inline text-[11px] font-bold">Switch</span>
         </button>
 
         <div className="h-6 w-px bg-gray-200 hidden xl:block"></div>
-        
-        <button 
+
+        <button
           type="button"
           onClick={() => setActiveTab('profile')}
-          className="flex items-center gap-3 p-1 rounded-xl transition-colors group cursor-pointer"
+          aria-label="Open profile" className="flex items-center gap-3 p-1 rounded-xl transition-colors group cursor-pointer"
         >
           <div className="text-right hidden xl:block">
             <p className="text-[11px] font-bold text-gray-900 leading-none truncate max-w-[120px]">
@@ -739,8 +738,8 @@ export const Header: React.FC<HeaderProps> = () => {
             </p>
           </div>
           <div className={`w-9 h-9 rounded-xl border flex items-center justify-center text-xs font-semibold transition-all ${
-            activeTab === 'profile' 
-              ? 'bg-[#C85A32] border-[#C85A32] text-white shadow-xs' 
+            activeTab === 'profile'
+              ? 'bg-[#00634E] border-[#00634E] text-white shadow-xs'
               : 'bg-white border-gray-200 text-gray-600 group-hover:border-gray-300 group-hover:text-gray-900'
           }`}>
             {profile?.avatar_url ? (

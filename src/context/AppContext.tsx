@@ -102,7 +102,11 @@ export function hasUnpricedLine(cart: CartItem[]): boolean {
   });
 }
 
+export type IntakeSelection = { kind: "buy" | "pawn"; identityId: string; shopId: string; staffId: string };
+
 interface AppContextType {
+  intakeSelection: IntakeSelection | null;
+  setIntakeSelection: (selection: IntakeSelection | null) => void;
   activeTab: NavTab;
   setActiveTab: (tab: NavTab) => void;
   cart: CartItem[];
@@ -228,6 +232,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedVaultLoan, setSelectedVaultLoan] = useState<PawnLoan | null>(null);
   const [toastMessage, setToastMessage] = useState<ToastInfo | null>(null);
   const [isPoliceInspectionMode, setIsPoliceInspectionMode] = useState<boolean>(false);
+  const [intakeSelection, setIntakeSelection] = useState<IntakeSelection | null>(null);
   const [activeCustomer, setActiveCustomer] = useState<Customer | null>(null);
   const [capturedRsaIdScan, setCapturedRsaIdScan] = useState<RsaIdScanResult | null>(null);
   const [zenMode, setZenMode] = useState<boolean>(false);
@@ -786,6 +791,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast,
         isPoliceInspectionMode,
         setIsPoliceInspectionMode,
+        intakeSelection,
+        setIntakeSelection,
         activeCustomer,
         setActiveCustomer,
         capturedRsaIdScan,

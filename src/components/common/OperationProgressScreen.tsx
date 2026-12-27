@@ -107,7 +107,7 @@ export const OperationProgressScreen: React.FC<OperationProgressScreenProps> = (
                         </div>
                       )}
                       {isActive && (
-                        <div className="w-5 h-5 rounded-full bg-[#C85A32]/15 text-[#C85A32] flex items-center justify-center">
+                        <div className="w-5 h-5 rounded-full bg-[#00634E]/15 text-[#00634E] flex items-center justify-center">
                           <Loader2 className="w-3.5 h-3.5 animate-spin" />
                         </div>
                       )}
@@ -151,7 +151,7 @@ export const OperationProgressScreen: React.FC<OperationProgressScreenProps> = (
 
             <div className="flex items-center justify-between text-xs text-stone-400 pt-1">
               <span className="flex items-center gap-1.5">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C85A32] animate-ping" />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#00634E] animate-ping" />
                 Please keep this window open
               </span>
             </div>
@@ -228,7 +228,7 @@ export const OperationProgressScreen: React.FC<OperationProgressScreenProps> = (
                           </div>
                         )}
                         {isActive && (
-                          <div className="w-5 h-5 rounded-full bg-[#C85A32]/15 text-[#C85A32] flex items-center justify-center">
+                          <div className="w-5 h-5 rounded-full bg-[#00634E]/15 text-[#00634E] flex items-center justify-center">
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
                           </div>
                         )}
@@ -291,7 +291,7 @@ export const OperationProgressScreen: React.FC<OperationProgressScreenProps> = (
                 <button
                   type="button"
                   onClick={handleRetry}
-                  className="px-6 py-2.5 rounded-xl bg-[#C85A32] hover:bg-[#A94725] text-white text-xs font-bold transition-all shadow-md shadow-[#C85A32]/20 cursor-pointer flex items-center gap-1.5"
+                  className="px-6 py-2.5 rounded-xl bg-[#00634E] hover:bg-[#004B3B] text-white text-xs font-bold transition-all shadow-md shadow-[#00634E]/20 cursor-pointer flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Try Again</span>

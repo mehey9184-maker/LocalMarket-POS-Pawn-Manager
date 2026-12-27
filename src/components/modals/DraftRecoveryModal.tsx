@@ -21,7 +21,7 @@ export const DraftRecoveryModal: React.FC<Props> = ({ drafts, onContinue, onDisc
         className="bg-white rounded-2xl p-6 sm:p-7 shadow-xl max-w-md w-full space-y-5 border border-stone-200"
       >
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center shrink-0">
             <Clock className="w-5 h-5" />
           </div>
           <div>
@@ -48,7 +48,7 @@ export const DraftRecoveryModal: React.FC<Props> = ({ drafts, onContinue, onDisc
                   <button
                     type="button"
                     onClick={() => onContinue(draft)}
-                    className="px-3.5 py-1.5 bg-[#C85A32] hover:bg-[#B84E27] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+                    className="px-3.5 py-1.5 bg-[#00634E] hover:bg-[#005440] text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
                   >
                     <span>Continue</span>
                     <ArrowRight className="w-3 h-3" />

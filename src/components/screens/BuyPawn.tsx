@@ -73,7 +73,7 @@ export const BuyPawn: React.FC = () => {
   } = workflow;
 
   return (
-    <div className="relative flex-1 flex flex-col bg-stone-50/60 overflow-hidden font-sans text-stone-900 selection:bg-[#FDF0EA] selection:text-[#C85A32]">
+    <div className="relative flex-1 flex flex-col bg-stone-50/60 overflow-hidden font-sans text-stone-900 selection:bg-[#E5F3EC] selection:text-[#00634E]">
       {/* Subtle Atmospheric Sky Background */}
       <div
         className="fixed inset-0 overflow-hidden pointer-events-none z-0 select-none"
@@ -88,12 +88,12 @@ export const BuyPawn: React.FC = () => {
       <div className="relative z-10 px-6 lg:px-8 py-4 bg-white/95 backdrop-blur-md border-b border-stone-200/90 shrink-0 shadow-xs">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center font-bold shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center font-bold shadow-2xs">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-[#C85A32] uppercase tracking-wider">
+                <span className="text-xs font-semibold text-[#00634E] uppercase tracking-wider">
                   Add Stock
                 </span>
                 {step !== 'mode' && (
@@ -172,7 +172,7 @@ export const BuyPawn: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => drafts.handleContinueDraft(drafts.activeDrafts[0])}
-                  className="px-4 py-2 bg-[#C85A32] hover:bg-[#B84E27] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+                  className="px-4 py-2 bg-[#00634E] hover:bg-[#005440] text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
                 >
                   <span>Continue</span>
                   <ArrowRight className="w-3.5 h-3.5" />

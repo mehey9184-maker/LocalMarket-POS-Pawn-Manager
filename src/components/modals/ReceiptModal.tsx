@@ -247,7 +247,7 @@ export const ReceiptModal: React.FC = () => {
             onClick={handlePrint}
             className="flex-1 py-2.5 rounded-xl bg-[#2A2A2A] hover:bg-[#383838] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
           >
-            <Printer className="w-4 h-4 text-[#E87A5D]" />
+            <Printer className="w-4 h-4 text-[#19A17D]" />
             <span>Print Thermal Slip</span>
           </button>
 

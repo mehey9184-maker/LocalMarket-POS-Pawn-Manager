@@ -16,7 +16,7 @@ export const Toast: React.FC = () => {
             : toastMessage.type === 'amber'
             ? 'bg-amber-950/95 border-amber-600 text-white'
             : toastMessage.type === 'info'
-            ? 'bg-[#1E1E1E]/95 border-[#C85A32] text-white'
+            ? 'bg-[#1E1E1E]/95 border-[#00634E] text-white'
             : 'bg-emerald-950/95 border-emerald-600 text-white'
         }`}
       >
@@ -26,7 +26,7 @@ export const Toast: React.FC = () => {
           ) : toastMessage.type === 'amber' ? (
             <AlertTriangle className="w-5 h-5 text-amber-400" />
           ) : toastMessage.type === 'info' ? (
-            <Info className="w-5 h-5 text-[#E87A5D]" />
+            <Info className="w-5 h-5 text-[#19A17D]" />
           ) : (
             <CheckCircle2 className="w-5 h-5 text-emerald-400" />
           )}

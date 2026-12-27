@@ -21,7 +21,7 @@ export const BuyPawnModeStep: React.FC<BuyPawnModeStepProps> = ({
     >
       {/* Heading Hierarchy */}
       <div className="text-center max-w-xl mx-auto mb-7 sm:mb-9">
-        <span className="inline-block text-xs font-bold text-[#C85A32] uppercase tracking-widest mb-2">
+        <span className="inline-block text-xs font-bold text-[#00634E] uppercase tracking-widest mb-2">
           Add Stock
         </span>
         <h1 className="font-headline font-bold text-3xl sm:text-4xl text-stone-900 tracking-tight">
@@ -43,11 +43,11 @@ export const BuyPawnModeStep: React.FC<BuyPawnModeStepProps> = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') onSelectTxType('existing');
             }}
-            className="group relative flex flex-col justify-between p-7 sm:p-8 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-[#C85A32] hover:-translate-y-1 shadow-xs hover:shadow-md transition-all duration-150 cursor-pointer active:scale-[0.99] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32]"
+            className="group relative flex flex-col justify-between p-7 sm:p-8 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-[#00634E] hover:-translate-y-1 shadow-xs hover:shadow-md transition-all duration-150 cursor-pointer active:scale-[0.99] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E]"
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <div className="w-12 h-12 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                   <Package className="w-6 h-6" />
                 </div>
                 <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-emerald-50 text-emerald-700 border border-emerald-200/70">
@@ -55,7 +55,7 @@ export const BuyPawnModeStep: React.FC<BuyPawnModeStepProps> = ({
                 </span>
               </div>
               <div>
-                <h2 className="text-xl font-bold text-stone-900 group-hover:text-[#C85A32] transition-colors">
+                <h2 className="text-xl font-bold text-stone-900 group-hover:text-[#00634E] transition-colors">
                   Existing Stock
                 </h2>
                 <p className="text-sm text-stone-600 mt-2 leading-relaxed">
@@ -64,7 +64,7 @@ export const BuyPawnModeStep: React.FC<BuyPawnModeStepProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C85A32] pt-6 border-t border-stone-100 mt-6">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#00634E] pt-6 border-t border-stone-100 mt-6">
               <span>Add Existing Stock</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </div>
@@ -80,11 +80,11 @@ export const BuyPawnModeStep: React.FC<BuyPawnModeStepProps> = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') onSelectTxType('buy');
             }}
-            className="group relative flex flex-col justify-between p-7 sm:p-8 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-[#C85A32] hover:-translate-y-1 shadow-xs hover:shadow-md transition-all duration-150 cursor-pointer active:scale-[0.99] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32]"
+            className="group relative flex flex-col justify-between p-7 sm:p-8 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-[#00634E] hover:-translate-y-1 shadow-xs hover:shadow-md transition-all duration-150 cursor-pointer active:scale-[0.99] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E]"
           >
             <div className="space-y-5">
               <div className="flex items-center justify-between">
-                <div className="w-12 h-12 rounded-xl bg-orange-50 text-[#C85A32] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <div className="w-12 h-12 rounded-xl bg-orange-50 text-[#00634E] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                   <ShoppingBag className="w-6 h-6" />
                 </div>
                 <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-orange-50 text-orange-700 border border-orange-200/70">
@@ -92,7 +92,7 @@ export const BuyPawnModeStep: React.FC<BuyPawnModeStepProps> = ({
                 </span>
               </div>
               <div>
-                <h2 className="text-xl font-bold text-stone-900 group-hover:text-[#C85A32] transition-colors">
+                <h2 className="text-xl font-bold text-stone-900 group-hover:text-[#00634E] transition-colors">
                   Buy From Person
                 </h2>
                 <p className="text-sm text-stone-600 mt-2 leading-relaxed">
@@ -101,7 +101,7 @@ export const BuyPawnModeStep: React.FC<BuyPawnModeStepProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#C85A32] pt-6 border-t border-stone-100 mt-6">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-[#00634E] pt-6 border-t border-stone-100 mt-6">
               <span>Buy From Person</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
             </div>

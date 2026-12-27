@@ -336,8 +336,8 @@ const ShiftLocked: React.FC<{
 
         {/* Lock Animation */}
         <div className="relative w-16 h-16 mx-auto mb-8 flex items-center justify-center">
-          <div className="absolute inset-0 border border-[#C85A32]/20 rounded-full animate-slow-pulse"></div>
-          <Lock className="w-8 h-8 text-[#C85A32] relative z-10" />
+          <div className="absolute inset-0 border border-[#00634E]/20 rounded-full animate-slow-pulse"></div>
+          <Lock className="w-8 h-8 text-[#00634E] relative z-10" />
         </div>
         
         {/* Main Content */}
@@ -811,8 +811,8 @@ export const AccountPicker: React.FC = () => {
       {isSwitchingAccount ? (
         switchState === 'error' ? (
           <div className="text-center space-y-6 flex flex-col items-center max-w-md w-full animate-auth-fade" onClick={(e) => e.stopPropagation()}>
-            <div className="w-20 h-20 rounded-full bg-red-50 border border-red-100 flex items-center justify-center shrink-0 text-[#C85A32] shadow-sm">
-              <Lock className="w-10 h-10 text-[#C85A32]" />
+            <div className="w-20 h-20 rounded-full bg-red-50 border border-red-100 flex items-center justify-center shrink-0 text-[#00634E] shadow-sm">
+              <Lock className="w-10 h-10 text-[#00634E]" />
             </div>
 
             <div className="space-y-3">
@@ -824,7 +824,7 @@ export const AccountPicker: React.FC = () => {
                 <p className="font-bold text-stone-900 text-base">{switchTarget?.staffName || selectedStaff?.full_name || 'Staff'}</p>
               </div>
               <div className="bg-red-50/50 border border-red-100 rounded-2xl p-4 mt-2 max-w-sm mx-auto text-left">
-                <p className="text-xs text-[#C85A32] font-semibold uppercase tracking-wider mb-1">What happened</p>
+                <p className="text-xs text-[#00634E] font-semibold uppercase tracking-wider mb-1">What happened</p>
                 <div className="text-xs text-stone-600 font-medium leading-relaxed">
                   {switchError ? translateServerError(switchError) : 'An unexpected error occurred while switching staff.'}
                 </div>
@@ -851,7 +851,7 @@ export const AccountPicker: React.FC = () => {
                   }
                 }}
                 disabled={isAuthenticating}
-                className="flex-1 bg-[#C85A32] hover:bg-[#B84E27] disabled:bg-stone-200 disabled:text-stone-400 text-white font-bold h-12 rounded-xl transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 bg-[#00634E] hover:bg-[#005440] disabled:bg-stone-200 disabled:text-stone-400 text-white font-bold h-12 rounded-xl transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isAuthenticating ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -906,7 +906,7 @@ export const AccountPicker: React.FC = () => {
             </div>
 
             <div className="flex justify-center pt-6">
-              <Loader2 className="w-10 h-10 text-[#C85A32] animate-spin" />
+              <Loader2 className="w-10 h-10 text-[#00634E] animate-spin" />
             </div>
           </div>
         )
@@ -937,11 +937,11 @@ export const AccountPicker: React.FC = () => {
                 <button
                   key={staff.id}
                   onClick={() => handleSelectStaff(staff)}
-                  className={`group relative bg-stone-50 border rounded-2xl p-5 flex flex-col items-center gap-3 transition-all hover:border-[#C85A32] hover:bg-white hover:shadow-md cursor-pointer ${
-                    staff.id === currentProfile?.id ? 'ring-2 ring-[#C85A32] border-transparent bg-white shadow-xs' : 'border-stone-200'
+                  className={`group relative bg-stone-50 border rounded-2xl p-5 flex flex-col items-center gap-3 transition-all hover:border-[#00634E] hover:bg-white hover:shadow-md cursor-pointer ${
+                    staff.id === currentProfile?.id ? 'ring-2 ring-[#00634E] border-transparent bg-white shadow-xs' : 'border-stone-200'
                   }`}
                 >
-                  <div className="w-14 h-14 rounded-full bg-stone-200 border-2 border-stone-300 flex items-center justify-center group-hover:border-[#C85A32]/50 transition-colors overflow-hidden shrink-0">
+                  <div className="w-14 h-14 rounded-full bg-stone-200 border-2 border-stone-300 flex items-center justify-center group-hover:border-[#00634E]/50 transition-colors overflow-hidden shrink-0">
                     {staff.avatar_url ? (
                       <img src={staff.avatar_url} alt={staff.full_name} className="w-full h-full object-cover" />
                     ) : (
@@ -957,9 +957,9 @@ export const AccountPicker: React.FC = () => {
                   </div>
 
                   {staff.id === currentProfile?.id && (
-                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-[#C85A32]/10 px-2 py-0.5 rounded-full border border-[#C85A32]/20">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#C85A32] animate-pulse"></div>
-                      <span className="text-[9px] font-bold text-[#C85A32] uppercase">You</span>
+                    <div className="absolute top-2.5 right-2.5 flex items-center gap-1 bg-[#00634E]/10 px-2 py-0.5 rounded-full border border-[#00634E]/20">
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#00634E] animate-pulse"></div>
+                      <span className="text-[9px] font-bold text-[#00634E] uppercase">You</span>
                     </div>
                   )}
                 </button>
@@ -1063,7 +1063,7 @@ export const AccountPicker: React.FC = () => {
                       className={`w-full h-12 border rounded-xl pl-12 pr-4 text-center text-xl tracking-[0.5em] font-mono transition-all outline-none ${
                         isLocked
                           ? 'bg-stone-100 border-stone-200 text-stone-400 cursor-not-allowed opacity-60'
-                          : 'bg-stone-50 border-stone-200 text-stone-900 focus:border-[#C85A32] focus:bg-white focus:ring-2 focus:ring-[#C85A32]/20 placeholder:text-stone-400'
+                          : 'bg-stone-50 border-stone-200 text-stone-900 focus:border-[#00634E] focus:bg-white focus:ring-2 focus:ring-[#00634E]/20 placeholder:text-stone-400'
                       }`}
                     />
                   </div>
@@ -1084,7 +1084,7 @@ export const AccountPicker: React.FC = () => {
                     className={`w-full h-12 font-bold rounded-xl flex items-center justify-center gap-2.5 text-sm transition-all ${
                       isLocked
                         ? 'bg-stone-100 border border-stone-200 text-stone-400 cursor-not-allowed opacity-60'
-                        : 'bg-[#C85A32] hover:bg-[#B84E27] disabled:bg-stone-200 disabled:text-stone-400 text-white shadow-xs active:scale-[0.98] cursor-pointer'
+                        : 'bg-[#00634E] hover:bg-[#005440] disabled:bg-stone-200 disabled:text-stone-400 text-white shadow-xs active:scale-[0.98] cursor-pointer'
                     }`}
                   >
                     {isAuthenticating ? (
@@ -1110,7 +1110,7 @@ export const AccountPicker: React.FC = () => {
                           isLocked
                             ? 'bg-transparent border-stone-200'
                             : i < pin.length
-                            ? 'bg-[#C85A32] border-[#C85A32] scale-110'
+                            ? 'bg-[#00634E] border-[#00634E] scale-110'
                             : 'bg-transparent border-stone-300'
                         }`}
                       ></div>
@@ -1151,7 +1151,7 @@ export const AccountPicker: React.FC = () => {
                       placeholder="Account Password"
                       autoFocus
                       aria-label="Account Password"
-                      className="w-full h-12 border rounded-xl pl-12 pr-12 text-base font-medium transition-all outline-none bg-stone-50 border-stone-200 text-stone-900 focus:border-[#C85A32] focus:bg-white focus:ring-2 focus:ring-[#C85A32]/20 placeholder:text-stone-400"
+                      className="w-full h-12 border rounded-xl pl-12 pr-12 text-base font-medium transition-all outline-none bg-stone-50 border-stone-200 text-stone-900 focus:border-[#00634E] focus:bg-white focus:ring-2 focus:ring-[#00634E]/20 placeholder:text-stone-400"
                     />
                     <button
                       type="button"
@@ -1176,7 +1176,7 @@ export const AccountPicker: React.FC = () => {
                     onClick={handleLoginWithPassword}
                     disabled={isAuthenticating || !password.trim()}
                     aria-disabled={isAuthenticating || !password.trim()}
-                    className="w-full h-12 font-bold rounded-xl flex items-center justify-center gap-2.5 text-sm transition-all bg-[#C85A32] hover:bg-[#B84E27] disabled:bg-stone-200 disabled:text-stone-400 text-white shadow-xs active:scale-[0.98] cursor-pointer"
+                    className="w-full h-12 font-bold rounded-xl flex items-center justify-center gap-2.5 text-sm transition-all bg-[#00634E] hover:bg-[#005440] disabled:bg-stone-200 disabled:text-stone-400 text-white shadow-xs active:scale-[0.98] cursor-pointer"
                   >
                     {isAuthenticating ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -1252,7 +1252,7 @@ export const AccountPicker: React.FC = () => {
                         placeholder="••••••"
                         autoFocus={!isLocked}
                         aria-label="Current 6-Digit PIN"
-                        className="w-full h-11 border rounded-xl pl-10 pr-4 text-base tracking-widest font-mono transition-all outline-none bg-stone-50 border-stone-200 text-stone-900 focus:border-[#C85A32] focus:bg-white focus:ring-2 focus:ring-[#C85A32]/20 placeholder:text-stone-400"
+                        className="w-full h-11 border rounded-xl pl-10 pr-4 text-base tracking-widest font-mono transition-all outline-none bg-stone-50 border-stone-200 text-stone-900 focus:border-[#00634E] focus:bg-white focus:ring-2 focus:ring-[#00634E]/20 placeholder:text-stone-400"
                       />
                     </div>
                   </div>
@@ -1271,7 +1271,7 @@ export const AccountPicker: React.FC = () => {
                         onChange={(e) => setNewPassword(e.target.value)}
                         placeholder="Create new password"
                         aria-label="New Password"
-                        className="w-full h-11 border rounded-xl pl-10 pr-10 text-sm font-medium transition-all outline-none bg-stone-50 border-stone-200 text-stone-900 focus:border-[#C85A32] focus:bg-white focus:ring-2 focus:ring-[#C85A32]/20 placeholder:text-stone-400"
+                        className="w-full h-11 border rounded-xl pl-10 pr-10 text-sm font-medium transition-all outline-none bg-stone-50 border-stone-200 text-stone-900 focus:border-[#00634E] focus:bg-white focus:ring-2 focus:ring-[#00634E]/20 placeholder:text-stone-400"
                       />
                       <button
                         type="button"
@@ -1299,7 +1299,7 @@ export const AccountPicker: React.FC = () => {
                         onKeyDown={(e) => e.key === 'Enter' && handleSetupManagerPassword()}
                         placeholder="Repeat new password"
                         aria-label="Confirm Password"
-                        className="w-full h-11 border rounded-xl pl-10 pr-4 text-sm font-medium transition-all outline-none bg-stone-50 border-stone-200 text-stone-900 focus:border-[#C85A32] focus:bg-white focus:ring-2 focus:ring-[#C85A32]/20 placeholder:text-stone-400"
+                        className="w-full h-11 border rounded-xl pl-10 pr-4 text-sm font-medium transition-all outline-none bg-stone-50 border-stone-200 text-stone-900 focus:border-[#00634E] focus:bg-white focus:ring-2 focus:ring-[#00634E]/20 placeholder:text-stone-400"
                       />
                     </div>
                   </div>
@@ -1317,7 +1317,7 @@ export const AccountPicker: React.FC = () => {
                     onClick={handleSetupManagerPassword}
                     disabled={isLocked || isAuthenticating || pin.length !== 6 || newPassword.length < 6 || !confirmPassword}
                     aria-disabled={isLocked || isAuthenticating || pin.length !== 6 || newPassword.length < 6 || !confirmPassword}
-                    className="w-full h-12 font-bold rounded-xl flex items-center justify-center gap-2.5 text-sm transition-all bg-[#C85A32] hover:bg-[#B84E27] disabled:bg-stone-200 disabled:text-stone-400 text-white shadow-xs active:scale-[0.98] cursor-pointer mt-2"
+                    className="w-full h-12 font-bold rounded-xl flex items-center justify-center gap-2.5 text-sm transition-all bg-[#00634E] hover:bg-[#005440] disabled:bg-stone-200 disabled:text-stone-400 text-white shadow-xs active:scale-[0.98] cursor-pointer mt-2"
                   >
                     {isAuthenticating ? (
                       <Loader2 className="w-4 h-4 animate-spin" />

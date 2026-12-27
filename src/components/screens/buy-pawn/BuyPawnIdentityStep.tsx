@@ -58,7 +58,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
       className="space-y-6"
     >
       <div className="flex items-center gap-3.5 mb-4">
-        <div className="w-10 h-10 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center font-bold">
+        <div className="w-10 h-10 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center font-bold">
           <IdCard className="w-5 h-5" />
         </div>
         <div>
@@ -84,7 +84,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
               } by name, ID number, or phone...`}
               value={identitySearch}
               onChange={(e) => setIdentitySearch(e.target.value)}
-              className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#C85A32] focus:bg-white focus:ring-2 focus:ring-[#C85A32]/10 transition-all"
+              className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl pl-10 pr-4 py-3 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#00634E] focus:bg-white focus:ring-2 focus:ring-[#00634E]/10 transition-all"
               autoFocus
             />
           </div>
@@ -99,7 +99,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
               <button
                 key={c.id}
                 onClick={() => onSelectIdentity(c)}
-                className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 hover:border-[#C85A32] hover:bg-[#FDF0EA]/20 transition flex items-center justify-between group"
+                className="p-3.5 rounded-xl bg-gray-50 border border-gray-200 hover:border-[#00634E] hover:bg-[#E5F3EC]/20 transition flex items-center justify-between group"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-gray-200 text-gray-700 flex items-center justify-center font-bold text-xs uppercase">
@@ -112,7 +112,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-[#C85A32]" />
+                <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-[#00634E]" />
               </button>
             ))}
           </div>
@@ -120,7 +120,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
           <div className="pt-2 border-t border-gray-100 flex flex-col sm:flex-row gap-3">
             <button
               onClick={() => setIsCreatingIdentity(true)}
-              className="flex-1 py-3 px-4 rounded-xl border border-dashed border-gray-300 hover:border-[#C85A32] hover:bg-[#FDF0EA]/20 text-gray-600 hover:text-[#C85A32] transition flex items-center justify-center gap-2 text-xs font-semibold"
+              className="flex-1 py-3 px-4 rounded-xl border border-dashed border-gray-300 hover:border-[#00634E] hover:bg-[#E5F3EC]/20 text-gray-600 hover:text-[#00634E] transition flex items-center justify-center gap-2 text-xs font-semibold"
             >
               <UserPlus className="w-4 h-4" />
               <span>Create New {txType === 'buy' ? 'Seller' : 'Customer'} Record</span>
@@ -150,7 +150,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
               <select
                 value={newIdentity.idType}
                 onChange={(e) => setNewIdentity({ ...newIdentity, idType: e.target.value as any })}
-                className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C85A32]"
+                className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#00634E]"
               >
                 <option>RSA Smart ID</option>
                 <option>Green ID Book</option>
@@ -166,7 +166,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
                 placeholder="e.g. 890412 5240 08 8"
                 value={newIdentity.idNumber}
                 onChange={(e) => setNewIdentity({ ...newIdentity, idNumber: e.target.value })}
-                className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 font-mono focus:outline-none focus:border-[#C85A32]"
+                className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 font-mono focus:outline-none focus:border-[#00634E]"
               />
             </div>
 
@@ -178,7 +178,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
                 placeholder="e.g. Siyabonga Mthembu"
                 value={newIdentity.fullName}
                 onChange={(e) => setNewIdentity({ ...newIdentity, fullName: e.target.value })}
-                className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#C85A32]"
+                className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#00634E]"
               />
             </div>
 
@@ -190,7 +190,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
                 placeholder="e.g. +27 72 419 8023"
                 value={newIdentity.mobile}
                 onChange={(e) => setNewIdentity({ ...newIdentity, mobile: e.target.value })}
-                className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#C85A32]"
+                className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#00634E]"
               />
             </div>
 
@@ -202,14 +202,14 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
                 placeholder="e.g. 1428 Zone 4, Soweto"
                 value={newIdentity.address}
                 onChange={(e) => setNewIdentity({ ...newIdentity, address: e.target.value })}
-                className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#C85A32]"
+                className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-gray-900 focus:outline-none focus:border-[#00634E]"
               />
             </div>
           </div>
 
           <button
             onClick={onCreateIdentity}
-            className="w-full py-3 bg-[#C85A32] text-white rounded-xl font-semibold text-xs hover:bg-[#A94725] transition shadow-xs flex items-center justify-center gap-2"
+            className="w-full py-3 bg-[#00634E] text-white rounded-xl font-semibold text-xs hover:bg-[#004B3B] transition shadow-xs flex items-center justify-center gap-2"
           >
             <UserCheck className="w-4 h-4" />
             <span>Save Identity</span>
@@ -298,7 +298,7 @@ export const BuyPawnIdentityStep: React.FC<BuyPawnIdentityStepProps> = ({
         <button
           onClick={onNext}
           disabled={!selectedIdentity}
-          className="flex-1 py-3 px-6 bg-[#C85A32] disabled:bg-gray-200 disabled:text-gray-400 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs hover:bg-[#A94725] transition"
+          className="flex-1 py-3 px-6 bg-[#00634E] disabled:bg-gray-200 disabled:text-gray-400 text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs hover:bg-[#004B3B] transition"
         >
           <span>
             {txType === 'buy' ? 'Review & Record Deal' : 'Proceed to Collateral Item'}

@@ -28,11 +28,11 @@ import {
 } from '../../utils/shopDate';
 
 export const Home: React.FC = () => {
-  const { setActiveTab, shopProfile, setSelectedInventoryItem } = useApp();
-  const { user, hasPermission, isAtLeastSeniorCashier } = useAuth();
+  const { setActiveTab, shopProfile, setSelectedInventoryItem, isOnline, pendingSyncCount = 0, failedSyncCount = 0 } = useApp();
+  const { user, profile, hasPermission, isAtLeastSeniorCashier } = useAuth();
   const { inventory } = useInventory();
   const { loans } = useLoans();
-  const { salesHistory } = useSales();
+  const { salesHistory, saleSyncStatus, refreshSales } = useSales();
 
   const timezone = (shopProfile as any)?.timezone || DEFAULT_SHOP_TIMEZONE;
 
@@ -78,10 +78,10 @@ export const Home: React.FC = () => {
     return 'Good evening';
   }, []);
 
-  const staffName = user?.user_metadata?.full_name || 'Staff Member';
+  const staffName = profile?.full_name || user?.user_metadata?.full_name || 'Staff Member';
 
   return (
-    <div className="relative flex-1 overflow-y-auto no-scrollbar font-sans text-stone-900 bg-stone-50/60 selection:bg-[#FDF0EA] selection:text-[#C85A32]">
+    <div className="relative flex-1 overflow-y-auto no-scrollbar font-sans text-stone-900 bg-stone-50/60 selection:bg-[#E5F3EC] selection:text-[#00634E]">
       {/* Subtle Atmospheric Sky Background (Consistent with Auth & Setup, restrained for workspace) */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 select-none" aria-hidden="true">
         <div className="absolute inset-0 bg-gradient-to-b from-[#EEF4F8]/60 via-[#F7F7F5]/70 to-[#F6EFE8]/40" />
@@ -89,39 +89,8 @@ export const Home: React.FC = () => {
         <div className="cloud-layer-2 absolute top-[30%] -left-32 w-[150%] h-[35%] opacity-15 filter blur-[46px]" />
       </div>
 
-      {/* TOP STATUS BAR */}
-      <header className="relative z-10 px-6 lg:px-8 py-3.5 bg-white/95 backdrop-blur-md border-b border-stone-200/90 flex items-center justify-between sticky top-0 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center font-bold">
-            <ShieldCheck className="w-4 h-4" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-stone-900 leading-tight">
-                {shopProfile.shop_name || 'LocalMarket'}
-              </span>
-              <span className="text-[11px] font-medium text-stone-400 bg-stone-100 px-2 py-0.5 rounded-full">
-                Main Counter
-              </span>
-            </div>
-            <p className="text-[11px] text-stone-500">LocalMarket POS Workspace</p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <div className="text-right hidden sm:block">
-            <p className="text-[11px] text-stone-400 font-medium">Logged in</p>
-            <p className="text-xs font-semibold text-stone-800">{staffName}</p>
-          </div>
-          <div className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 flex items-center gap-1.5 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px] font-semibold text-emerald-800">Ready</span>
-          </div>
-        </div>
-      </header>
-
       {/* MAIN CONTENT AREA */}
-      <div className="relative z-10 p-6 lg:p-8 max-w-[1400px] mx-auto space-y-8 animate-auth-fade">
+      <div className="relative z-10 p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto space-y-6 animate-auth-fade">
         
         {/* ============================================================
             HERO / WELCOME SECTION
@@ -130,7 +99,7 @@ export const Home: React.FC = () => {
           /* Brand-New Shop Welcome (Intentional first-run experience) */
           <section className="bg-white/95 backdrop-blur-md border border-stone-200/90 rounded-2xl p-7 sm:p-9 shadow-sm">
             <div className="max-w-2xl space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FDF0EA] text-[#C85A32] text-xs font-semibold">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E5F3EC] text-[#00634E] text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Shop initialized successfully</span>
               </div>
@@ -138,7 +107,7 @@ export const Home: React.FC = () => {
                 Welcome to LocalMarket
               </h1>
               <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
-                Your shop is ready. Let’s get your first item in so you can start selling or managing customer pledges.
+                Start by recording an item you already own, then sell it or choose the appropriate intake workflow.
               </p>
             </div>
           </section>
@@ -150,12 +119,32 @@ export const Home: React.FC = () => {
                 {greeting}, {staffName}
               </h1>
               <p className="text-stone-500 text-sm mt-1">
-                Your shop is open. What would you like to do?
+                Choose your next task.
               </p>
             </div>
           </section>
         )}
 
+        {/* Permanent management roles only: today's operational summary, not profit. */}
+        {!isBrandNewShop && (profile?.role === 'owner' || profile?.role === 'manager' || profile?.role === 'admin') && (
+          <section aria-label="Today at this shop" className="rounded-2xl bg-white border border-[#DCE5DF] p-4 sm:p-5 shadow-xs">
+            <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
+              <div><h2 className="text-sm font-bold text-[#00634E]">Today at {shopProfile.shop_name || 'your shop'}</h2>
+                <p className="text-xs text-stone-500">Shop-local date · {today} · {saleSyncStatus.isLoading ? 'Restoring receipts…' : saleSyncStatus.lastSyncedAt ? 'Receipts refreshed' : 'Locally available receipts'}</p></div>
+              <button onClick={() => setActiveTab('analysis')} className="text-xs font-semibold text-[#00634E] hover:underline px-2 py-1">View reports →</button>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {[
+                {label:'Sales today', value:'R '+todayTotals.salesValue.toLocaleString('en-ZA',{minimumFractionDigits:2,maximumFractionDigits:2}), sub:'Recorded sale totals'},
+                {label:'Transactions', value:todayTotals.sales, sub:'Sales recorded today'},
+                {label:'Active pawns', value:activeLoans.length, sub:'Active loan records'},
+                {label:'Due or overdue', value:expiringSoon.length+overdueLoans.length, sub:'Requires follow-up'}
+              ].map(metric => <div key={metric.label} className="min-w-0 rounded-xl bg-[#F3F6F4] p-3 sm:p-4"><p className="text-xs text-stone-600 font-medium">{metric.label}</p><p className="mt-1 text-lg sm:text-2xl font-bold text-stone-900 tabular-nums break-words">{metric.value}</p><p className="text-[11px] text-stone-500 mt-1">{metric.sub}</p></div>)}
+            </div>
+            {(!isOnline || pendingSyncCount > 0 || failedSyncCount > 0 || saleSyncStatus.error) && <p className="mt-3 text-xs text-amber-800">Showing locally available records. {failedSyncCount > 0 ? 'Some changes require sync review.' : 'Cloud totals may not be current.'}</p>}
+            {saleSyncStatus.error && <button type="button" onClick={refreshSales} className="text-xs text-[#00634E] font-bold mt-2">{saleSyncStatus.error} Retry</button>}
+          </section>
+        )}
         {/* ============================================================
             PRIMARY ACTION CARDS
            ============================================================ */}
@@ -165,14 +154,14 @@ export const Home: React.FC = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               {/* PRIMARY CARD: Add First Item */}
               {(hasPermission('inventory') || hasPermission('sellerAcquisitions') || hasPermission('pawn')) && (
-                <div className="lg:col-span-2 group relative p-7 rounded-2xl bg-gradient-to-br from-white via-white to-[#FDF9F6] border-2 border-[#C85A32]/30 hover:border-[#C85A32] shadow-sm hover:shadow-md transition-all duration-200">
+                <div className="lg:col-span-2 group relative p-7 rounded-2xl bg-gradient-to-br from-white via-white to-[#F0F7F3] border-2 border-[#00634E]/30 hover:border-[#00634E] shadow-sm hover:shadow-md transition-all duration-200">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
                     <div className="space-y-3 max-w-md">
-                      <div className="w-12 h-12 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center shadow-xs">
+                      <div className="w-12 h-12 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center shadow-xs">
                         <Package className="w-6 h-6" />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold text-stone-900 group-hover:text-[#C85A32] transition-colors">
+                        <h2 className="text-xl font-bold text-stone-900 group-hover:text-[#00634E] transition-colors">
                           Add your first item
                         </h2>
                         <p className="text-sm text-stone-600 mt-1 leading-relaxed">
@@ -186,7 +175,7 @@ export const Home: React.FC = () => {
                     <button 
                       type="button"
                       onClick={() => setActiveTab('buy-pawn')}
-                      className="self-start sm:self-center shrink-0 h-12 px-6 rounded-xl bg-[#C85A32] hover:bg-[#B84E27] active:scale-[0.99] text-white font-semibold text-sm flex items-center gap-2 shadow-sm shadow-[#C85A32]/25 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32]"
+                      className="self-start sm:self-center shrink-0 h-12 px-6 rounded-xl bg-[#00634E] hover:bg-[#005440] active:scale-[0.99] text-white font-semibold text-sm flex items-center gap-2 shadow-sm shadow-[#00634E]/25 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E]"
                     >
                       <span>Add Stock Now</span>
                       <ArrowRight className="w-4 h-4" />
@@ -201,13 +190,13 @@ export const Home: React.FC = () => {
                   <button 
                     type="button"
                     onClick={() => setActiveTab('sell')}
-                    className="p-4 rounded-xl bg-white/95 border border-stone-200 hover:border-[#C85A32] hover:shadow-xs transition-all flex items-center gap-3.5 text-left cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32]"
+                    className="p-4 rounded-xl bg-white/95 border border-stone-200 hover:border-[#00634E] hover:shadow-xs transition-all flex items-center gap-3.5 text-left cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E]"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-stone-100 group-hover:bg-[#FDF0EA] text-stone-600 group-hover:text-[#C85A32] flex items-center justify-center transition-colors">
+                    <div className="w-10 h-10 rounded-lg bg-stone-100 group-hover:bg-[#E5F3EC] text-stone-600 group-hover:text-[#00634E] flex items-center justify-center transition-colors">
                       <ShoppingBag className="w-5 h-5" />
                     </div>
                     <div>
-                      <h3 className="text-sm font-bold text-stone-900 group-hover:text-[#C85A32] transition-colors">
+                      <h3 className="text-sm font-bold text-stone-900 group-hover:text-[#00634E] transition-colors">
                         Point of Sale
                       </h3>
                       <p className="text-xs text-stone-400">Ring up retail sales</p>
@@ -218,7 +207,7 @@ export const Home: React.FC = () => {
                 {hasPermission('pawn') && (
                   <button 
                     type="button"
-                    onClick={() => setActiveTab('customers')}
+                    onClick={() => { if (isAtLeastSeniorCashier) setActiveTab('customers'); else setActiveTab('buy-pawn'); }}
                     className="p-4 rounded-xl bg-white/95 border border-stone-200 hover:border-blue-500 hover:shadow-xs transition-all flex items-center gap-3.5 text-left cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                   >
                     <div className="w-10 h-10 rounded-lg bg-stone-100 group-hover:bg-blue-50 text-stone-600 group-hover:text-blue-600 flex items-center justify-center transition-colors">
@@ -261,13 +250,13 @@ export const Home: React.FC = () => {
               <button 
                 type="button"
                 onClick={() => setActiveTab('sell')}
-                className="group p-5 sm:p-6 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-[#C85A32] hover:shadow-md transition-all duration-150 flex flex-col items-center justify-center text-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32]"
+                className="group p-5 sm:p-6 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-[#00634E] hover:shadow-md transition-all duration-150 flex flex-col items-center justify-center text-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E]"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <div className="w-12 h-12 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                   <ShoppingBag className="w-6 h-6" />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-stone-900 group-hover:text-[#C85A32] transition-colors">
+                  <h2 className="text-base sm:text-lg font-bold text-stone-900 group-hover:text-[#00634E] transition-colors">
                     Sell
                   </h2>
                   <p className="text-xs text-stone-400 mt-0.5">Counter sales & receipts</p>
@@ -280,13 +269,13 @@ export const Home: React.FC = () => {
               <button 
                 type="button"
                 onClick={() => setActiveTab('buy-pawn')}
-                className="group p-5 sm:p-6 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-[#C85A32] hover:shadow-md transition-all duration-150 flex flex-col items-center justify-center text-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32]"
+                className="group p-5 sm:p-6 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-[#00634E] hover:shadow-md transition-all duration-150 flex flex-col items-center justify-center text-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E]"
               >
-                <div className="w-12 h-12 rounded-xl bg-orange-50 text-[#C85A32] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <div className="w-12 h-12 rounded-xl bg-orange-50 text-[#00634E] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                   <Package className="w-6 h-6" />
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-stone-900 group-hover:text-[#C85A32] transition-colors">
+                  <h2 className="text-base sm:text-lg font-bold text-stone-900 group-hover:text-[#00634E] transition-colors">
                     Add Stock
                   </h2>
                   <p className="text-xs text-stone-400 mt-0.5">
@@ -302,7 +291,7 @@ export const Home: React.FC = () => {
             {hasPermission('pawn') && (
               <button 
                 type="button"
-                onClick={() => setActiveTab('customers')}
+                onClick={() => { if (isAtLeastSeniorCashier) setActiveTab('customers'); else setActiveTab('buy-pawn'); }}
                 className="group p-5 sm:p-6 rounded-2xl bg-white/95 backdrop-blur-xs border border-stone-200/90 hover:border-blue-500 hover:shadow-md transition-all duration-150 flex flex-col items-center justify-center text-center gap-3 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
               >
                 <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
@@ -466,7 +455,7 @@ export const Home: React.FC = () => {
                         <CheckCircle2 className="w-4 h-4" />
                       </div>
                       <p className="text-sm font-semibold text-stone-700">Nothing needs your attention right now.</p>
-                      <p className="text-xs text-stone-400">All systems operational and all pledges up to date.</p>
+                      <p className="text-xs text-stone-400">No outstanding items visible in your permitted workspaces.</p>
                     </div>
                   );
                 }
@@ -475,7 +464,7 @@ export const Home: React.FC = () => {
               })()}
 
               {/* Vault Overview Concise Actionable Row */}
-              {isAtLeastSeniorCashier && (expiringSoon.length > 0 || overdueLoans.length > 0) && (
+              {hasPawnPermission && isAtLeastSeniorCashier && (expiringSoon.length > 0 || overdueLoans.length > 0) && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-stone-50 border border-stone-200/60 rounded-xl text-xs">
                   <div className="flex items-center gap-2">
                     <Lock className="w-4 h-4 text-stone-500 shrink-0" />
@@ -486,7 +475,7 @@ export const Home: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('vault')}
-                    className="self-start sm:self-center font-bold text-[#C85A32] hover:text-[#B84E27] inline-flex items-center gap-1 cursor-pointer transition-colors"
+                    className="self-start sm:self-center font-bold text-[#00634E] hover:text-[#005440] inline-flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <span>Open Vault</span>
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -500,7 +489,7 @@ export const Home: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActiveTab('profile')}
-                    className="text-xs text-[#C85A32] hover:text-[#B84E27] font-semibold uppercase tracking-wider flex items-center gap-1 cursor-pointer transition-colors"
+                    className="text-xs text-[#00634E] hover:text-[#005440] font-semibold uppercase tracking-wider flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <span>View today’s activity</span>
                     <ArrowRight className="w-3.5 h-3.5" />

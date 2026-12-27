@@ -588,7 +588,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                   value={selectedStaff.role}
                   onChange={(e) => handleUpdateRole(e.target.value)}
                   disabled={isSaving}
-                  className="bg-white border border-stone-200 rounded-lg px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#C85A32] focus:border-[#C85A32] outline-none transition-all cursor-pointer"
+                  className="bg-white border border-stone-200 rounded-lg px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[#00634E] focus:border-[#00634E] outline-none transition-all cursor-pointer"
                 >
                   {availableRolesForTarget.map(r => (
                     <option key={r.value} value={r.value}>{r.label}</option>
@@ -603,7 +603,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           {/* PERMISSIONS SECTION */}
           <div className="space-y-6 animate-in fade-in duration-300">
-            <div className="flex items-center justify-between text-[#C85A32]">
+            <div className="flex items-center justify-between text-[#00634E]">
               <div className="flex items-center gap-3">
                 <Shield className="w-5 h-5" />
                 <h3 className="text-sm font-bold uppercase tracking-widest">Access Control</h3>
@@ -657,7 +657,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
               <div className="space-y-3 pt-2">
                 <div className="flex items-center justify-between">
                   <h4 className="text-xs font-bold uppercase tracking-widest text-stone-600 flex items-center gap-2">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#C85A32]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#00634E]" />
                     <span>Additional access</span>
                   </h4>
                   <span className="text-[10px] text-stone-400 font-medium">Optional authority switches</span>
@@ -683,19 +683,19 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                             disabled={isSaving || !canEditThisPerm}
                             onClick={() => handleToggleOptionalPermission(key)}
                             className={`relative inline-flex h-7 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden disabled:opacity-50 ${
-                              isGranted ? 'bg-[#C85A32]' : 'bg-stone-200'
+                              isGranted ? 'bg-[#00634E]' : 'bg-stone-200'
                             }`}
                           >
                             <span className="sr-only">Toggle {meta.label}</span>
                             <span
                               className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out flex items-center justify-center text-[9px] font-bold ${
-                                isGranted ? 'translate-x-7 text-[#C85A32]' : 'translate-x-0 text-stone-400'
+                                isGranted ? 'translate-x-7 text-[#00634E]' : 'translate-x-0 text-stone-400'
                               }`}
                             >
                               {isGranted ? 'ON' : 'OFF'}
                             </span>
                           </button>
-                          <span className={`text-xs font-bold min-w-[50px] ${isGranted ? 'text-[#C85A32]' : 'text-stone-400'}`}>
+                          <span className={`text-xs font-bold min-w-[50px] ${isGranted ? 'text-[#00634E]' : 'text-stone-400'}`}>
                             {isGranted ? 'Granted' : 'Off'}
                           </span>
                         </div>
@@ -814,7 +814,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
             {/* ACCOUNT SECURITY CARD */}
             <div className="bg-stone-50 border border-stone-200 rounded-2xl p-6 space-y-4 shadow-2xs">
               <div className="flex items-center gap-3 text-stone-700">
-                <Lock className="w-5 h-5 text-[#C85A32]" />
+                <Lock className="w-5 h-5 text-[#00634E]" />
                 <h3 className="text-sm font-bold uppercase tracking-widest text-stone-900">Account Security</h3>
               </div>
               <p className="text-[11px] text-stone-500 leading-relaxed">
@@ -976,7 +976,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                         setResetPinError(null);
                       }}
                       placeholder="••••••"
-                      className="w-full h-12 bg-stone-50 border border-stone-200 rounded-xl px-4 text-center font-mono text-xl tracking-[0.4em] text-stone-900 focus:border-[#C85A32] outline-none transition-all placeholder:tracking-normal placeholder:text-sm placeholder:text-stone-400"
+                      className="w-full h-12 bg-stone-50 border border-stone-200 rounded-xl px-4 text-center font-mono text-xl tracking-[0.4em] text-stone-900 focus:border-[#00634E] outline-none transition-all placeholder:tracking-normal placeholder:text-sm placeholder:text-stone-400"
                     />
                     <button 
                       type="button"
@@ -1005,7 +1005,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                   <button
                     type="submit"
                     disabled={isSaving || newPinValue.length !== 6}
-                    className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[#C85A32] hover:bg-[#A94725] text-white transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-md shadow-[#C85A32]/10"
+                    className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[#00634E] hover:bg-[#004B3B] text-white transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-md shadow-[#00634E]/10"
                   >
                     {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>{isSaving ? 'Saving…' : 'Confirm PIN Reset'}</span>
@@ -1044,7 +1044,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                   className={`px-6 py-2.5 rounded-xl text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-md ${
                     confirmDialog.isDanger
                       ? 'bg-red-600 hover:bg-red-500 text-white shadow-red-100'
-                      : 'bg-[#C85A32] hover:bg-[#A94725] text-white shadow-[#C85A32]/10'
+                      : 'bg-[#00634E] hover:bg-[#004B3B] text-white shadow-[#00634E]/10'
                   }`}
                 >
                   {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -1060,8 +1060,8 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/60 backdrop-blur-md p-4 animate-in fade-in duration-200">
             <div className="w-full max-w-md bg-white border border-stone-200 rounded-3xl p-8 shadow-2xl relative space-y-6 text-stone-900">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3 text-[#C85A32]">
-                  <ShieldCheck className="w-6 h-6 text-[#C85A32]" />
+                <div className="flex items-center gap-3 text-[#00634E]">
+                  <ShieldCheck className="w-6 h-6 text-[#00634E]" />
                   <div>
                     <h3 className="font-bold text-lg text-stone-900">Confirm Security Changes</h3>
                     <p className="text-[11px] text-stone-500">Re-enter your password to authorize changes</p>
@@ -1113,7 +1113,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                         if (passwordModalError) setPasswordModalError(null);
                       }}
                       placeholder="Enter your password"
-                      className="w-full h-12 bg-stone-50 border border-stone-200 rounded-xl px-4 pr-12 text-sm text-stone-900 focus:border-[#C85A32] outline-none transition-all placeholder:text-stone-400"
+                      className="w-full h-12 bg-stone-50 border border-stone-200 rounded-xl px-4 pr-12 text-sm text-stone-900 focus:border-[#00634E] outline-none transition-all placeholder:text-stone-400"
                     />
                     <button 
                       type="button"
@@ -1147,7 +1147,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                   <button
                     type="submit"
                     disabled={isSaving || !passwordInputValue.trim()}
-                    className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[#C85A32] hover:bg-[#A94725] text-white transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-md shadow-[#C85A32]/10"
+                    className="px-6 py-2.5 rounded-xl text-xs font-bold bg-[#00634E] hover:bg-[#004B3B] text-white transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer shadow-md shadow-[#00634E]/10"
                   >
                     {isSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     <span>{isSaving ? 'Verifying…' : 'Authorize & Save'}</span>
@@ -1181,7 +1181,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                   onClick={async () => {
                     await handleSaveChanges();
                   }}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#C85A32] hover:bg-[#A94725] text-white disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-[#C85A32]/20"
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#00634E] hover:bg-[#004B3B] text-white disabled:opacity-50 transition-all flex items-center gap-2 cursor-pointer shadow-md shadow-[#00634E]/20"
                 >
                   {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ShieldCheck className="w-3.5 h-3.5 text-white" />}
                   <span>{isSaving ? 'Saving…' : 'Save Changes'}</span>
@@ -1239,7 +1239,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
         </div>
         <button 
           onClick={() => setIsAddingStaff(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-[#C85A32] hover:bg-[#A94725] text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-[#C85A32]/10 cursor-pointer"
+          className="flex items-center gap-2 px-5 py-2.5 bg-[#00634E] hover:bg-[#004B3B] text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-[#00634E]/10 cursor-pointer"
         >
           <UserPlus className="w-4 h-4" />
           <span>Provision Staff</span>
@@ -1311,13 +1311,13 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
               <button
                 key={staff.id}
                 onClick={() => handleSelectStaff(staff)}
-                className="group relative bg-white border border-stone-200 rounded-[2rem] p-6 flex items-center gap-5 transition-all hover:border-[#C85A32] hover:shadow-md text-left cursor-pointer"
+                className="group relative bg-white border border-stone-200 rounded-[2rem] p-6 flex items-center gap-5 transition-all hover:border-[#00634E] hover:shadow-md text-left cursor-pointer"
               >
-                <div className="w-14 h-14 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-[#C85A32]/30 transition-colors">
+                <div className="w-14 h-14 rounded-2xl bg-stone-50 border border-stone-200 flex items-center justify-center shrink-0 group-hover:border-[#00634E]/30 transition-colors">
                   {staff.avatar_url ? (
                     <img src={staff.avatar_url} alt="" className="w-full h-full object-cover rounded-xl" />
                   ) : (
-                    <User className="w-7 h-7 text-stone-400 group-hover:text-[#C85A32]/60 transition-colors" />
+                    <User className="w-7 h-7 text-stone-400 group-hover:text-[#00634E]/60 transition-colors" />
                   )}
                 </div>
                 
@@ -1344,7 +1344,7 @@ export const StaffAccessManager: React.FC<StaffAccessManagerProps> = ({
                 </div>
 
                 <div className="absolute right-6 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all">
-                  <ChevronRight className="w-5 h-5 text-[#C85A32]" />
+                  <ChevronRight className="w-5 h-5 text-[#00634E]" />
                 </div>
               </button>
             ))}
@@ -1452,7 +1452,7 @@ const StaffProvisioner: React.FC<{ onBack: () => void }> = ({ onBack }) => {
   return (
     <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-left-4 duration-300 text-stone-900">
       <div className="flex items-center gap-4">
-        <button onClick={onBack} className="p-2 bg-stone-50 border border-stone-200 rounded-xl hover:text-[#C85A32] transition-colors cursor-pointer">
+        <button onClick={onBack} className="p-2 bg-stone-50 border border-stone-200 rounded-xl hover:text-[#00634E] transition-colors cursor-pointer">
           <ArrowLeft className="w-5 h-5" />
         </button>
         <div>
@@ -1473,7 +1473,7 @@ const StaffProvisioner: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 value={formData.fullName}
                 onChange={e => setFormData({ ...formData, fullName: e.target.value })}
                 placeholder="e.g. Sipho Mokoena"
-                className="w-full h-12 bg-white border border-stone-200 rounded-xl pl-11 pr-4 text-sm text-stone-900 focus:border-[#C85A32] outline-none transition-all"
+                className="w-full h-12 bg-white border border-stone-200 rounded-xl pl-11 pr-4 text-sm text-stone-900 focus:border-[#00634E] outline-none transition-all"
               />
             </div>
           </div>
@@ -1485,7 +1485,7 @@ const StaffProvisioner: React.FC<{ onBack: () => void }> = ({ onBack }) => {
               <select 
                 value={formData.role}
                 onChange={e => setFormData({ ...formData, role: e.target.value as any })}
-                className="w-full h-12 bg-white border border-stone-200 rounded-xl pl-11 pr-4 text-sm text-stone-900 focus:border-[#C85A32] outline-none transition-all appearance-none cursor-pointer"
+                className="w-full h-12 bg-white border border-stone-200 rounded-xl pl-11 pr-4 text-sm text-stone-900 focus:border-[#00634E] outline-none transition-all appearance-none cursor-pointer"
               >
                 <option value="cashier">Cashier</option>
                 <option value="senior_cashier">Senior Cashier</option>
@@ -1513,7 +1513,7 @@ const StaffProvisioner: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 value={formData.pinCode}
                 onChange={e => setFormData({ ...formData, pinCode: e.target.value.replace(/\D/g, '') })}
                 placeholder="••••••"
-                className="w-full h-12 bg-white border border-stone-200 rounded-xl pl-11 pr-4 text-sm text-stone-900 font-mono tracking-widest focus:border-[#C85A32] outline-none transition-all"
+                className="w-full h-12 bg-white border border-stone-200 rounded-xl pl-11 pr-4 text-sm text-stone-900 font-mono tracking-widest focus:border-[#00634E] outline-none transition-all"
               />
             </div>
           </div>
@@ -1527,7 +1527,7 @@ const StaffProvisioner: React.FC<{ onBack: () => void }> = ({ onBack }) => {
                 value={formData.email}
                 onChange={e => setFormData({ ...formData, email: e.target.value })}
                 placeholder="staff@localmarketpos.co.za"
-                className="w-full h-12 bg-white border border-stone-200 rounded-xl pl-11 pr-4 text-sm text-stone-900 focus:border-[#C85A32] outline-none transition-all"
+                className="w-full h-12 bg-white border border-stone-200 rounded-xl pl-11 pr-4 text-sm text-stone-900 focus:border-[#00634E] outline-none transition-all"
               />
             </div>
             <p className="text-[10px] text-stone-400 px-1 italic">If omitted, a generic system email will be assigned based on cashier code.</p>
@@ -1545,7 +1545,7 @@ const StaffProvisioner: React.FC<{ onBack: () => void }> = ({ onBack }) => {
           <button
             type="submit"
             disabled={isProvisioning}
-            className="px-10 py-3 bg-[#C85A32] hover:bg-[#A94725] text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-[#C85A32]/10 disabled:opacity-50 cursor-pointer"
+            className="px-10 py-3 bg-[#00634E] hover:bg-[#004B3B] text-white text-sm font-bold rounded-xl transition-all shadow-md shadow-[#00634E]/10 disabled:opacity-50 cursor-pointer"
           >
             {isProvisioning ? (
               <span className="flex items-center gap-2">

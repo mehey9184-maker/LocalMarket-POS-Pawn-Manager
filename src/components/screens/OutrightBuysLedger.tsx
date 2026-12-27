@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { printService } from '../../services/printService';
 import { useApp } from '../../context/AppContext';
 import { useInventory } from '../../context/InventoryContext';
 import { useSaps } from '../../context/SapsContext';
@@ -52,9 +53,9 @@ const InventoryRow: React.FC<{
           referrerPolicy="no-referrer"
         />
         <div className="min-w-0">
-          <p className="font-semibold text-gray-900 group-hover:text-[#C85A32] transition truncate text-xs">{item.title}</p>
+          <p className="font-semibold text-gray-900 group-hover:text-[#00634E] transition truncate text-xs">{item.title}</p>
           <div className="flex items-center gap-2 text-[10px] text-gray-500 font-mono mt-0.5 truncate">
-            <span className="text-[#C85A32] font-bold">{item.sku}</span>
+            <span className="text-[#00634E] font-bold">{item.sku}</span>
             <span>•</span>
             <span>SN: {displaySerial(item.serialOrImei)}</span>
           </div>
@@ -126,7 +127,7 @@ const InventoryRow: React.FC<{
           <button
             type="button"
             onClick={onPOS}
-            className="p-1.5 rounded-lg bg-[#FDF0EA] hover:bg-[#C85A32] text-[#C85A32] hover:text-white transition cursor-pointer"
+            className="p-1.5 rounded-lg bg-[#E5F3EC] hover:bg-[#00634E] text-[#00634E] hover:text-white transition cursor-pointer"
             title="Go to POS"
           >
             <ArrowUpRight className="w-3.5 h-3.5" />
@@ -162,12 +163,12 @@ export const OutrightBuysLedger: React.FC = () => {
 
   const itemsWithSaps = useMemo(() => {
     return outrightItems.map(item => {
-      const sapsMatch = sapsEntries.find(
-        s => s.serialOrImei === item.serialOrImei || s.itemDescription.toLowerCase().includes(item.title.toLowerCase())
-      );
+      const matches = sapsEntries.filter(s => s.shopId === item.shopId && !s.isCancelled && s.acquisitionType === 'Buy' && item.sku && s.barcodeRef === item.sku);
+      const sapsMatch = matches.length === 1 ? matches[0] : undefined;
       return {
         ...item,
         sellerName: sapsMatch ? sapsMatch.customerName : 'Seller Unassigned',
+        registerVerified: sapsMatch?.verificationStatus === 'VERIFIED',
         sellerIdNumber: sapsMatch ? sapsMatch.customerIdNumber : 'ID Unrecorded',
         sapsRef: sapsMatch ? sapsMatch.entryNumber : 'SAPS-REG-PENDING',
         sellerTransactionId: (item as any).sellerTransactionId // May be present if modern relational
@@ -213,7 +214,7 @@ export const OutrightBuysLedger: React.FC = () => {
 
   const handlePrintBarcode = (item: InventoryItem) => {
     setSelectedItemForLabel(item);
-    showToast('Thermal Printer', `Zebra label sent for ${item.sku}`, 'success');
+
   };
 
   const handleStartReversal = (item: any) => {
@@ -264,13 +265,13 @@ export const OutrightBuysLedger: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#F5F6F8] p-4 sm:p-6 gap-5 overflow-hidden">
+    <div className="pos-buy-ledger flex-1 flex flex-col h-full bg-[#F3F6F4] p-4 sm:p-6 gap-5 overflow-hidden">
       {/* METRIC CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 shrink-0">
         <div className="bg-white border border-gray-200 rounded-2xl p-4 shadow-xs">
           <div className="flex items-center justify-between text-gray-500 text-xs mb-1">
             <span>Capital Invested</span>
-            <DollarSign className="w-4 h-4 text-[#C85A32]" />
+            <DollarSign className="w-4 h-4 text-[#00634E]" />
           </div>
           <div className="text-xl sm:text-2xl font-black font-mono text-gray-900">
             {canViewCostBasis ? `R ${metrics.totalCost.toLocaleString('en-ZA')}` : '•••'}
@@ -300,8 +301,8 @@ export const OutrightBuysLedger: React.FC = () => {
             <span>SAPS Compliance</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-sm font-bold text-gray-900">100% Registered</div>
-          <p className="text-[10px] text-gray-500 font-mono">Form 21 Verified</p>
+          <div className="text-sm font-bold text-gray-900">{itemsWithSaps.filter(i => i.registerVerified).length} / {metrics.totalCount} verified</div>
+          <p className="text-[10px] text-gray-500 font-mono">Based on linked, non-cancelled records</p>
         </div>
       </div>
 
@@ -315,24 +316,24 @@ export const OutrightBuysLedger: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search bought inventory by title, SKU, seller name, serial..."
-              className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#F8F9FA] border border-gray-200 text-gray-900 placeholder-gray-400 text-xs sm:text-sm font-mono focus:border-[#C85A32] focus:bg-white focus:outline-none transition"
+              className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#F6F8F7] border border-gray-200 text-gray-900 placeholder-gray-400 text-xs sm:text-sm font-mono focus:border-[#00634E] focus:bg-white focus:outline-none transition"
             />
           </div>
-          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-11 bg-[#F8F9FA] border border-gray-200 rounded-xl px-3 text-xs text-gray-700 focus:outline-none focus:border-[#C85A32]">
+          <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="h-11 bg-[#F6F8F7] border border-gray-200 rounded-xl px-3 text-xs text-gray-700 focus:outline-none focus:border-[#00634E]">
             {categories.map(cat => (<option key={cat} value={cat}>{cat === 'all' ? 'All Categories' : cat}</option>))}
           </select>
         </div>
         <div className="flex items-center gap-2 pt-1 overflow-x-auto no-scrollbar">
-          <button type="button" onClick={() => setStatusFilter('all')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${statusFilter === 'all' ? 'bg-[#C85A32] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>All Purchases</button>
-          <button type="button" onClick={() => setStatusFilter('Retail Floor')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${statusFilter === 'Retail Floor' ? 'bg-[#C85A32] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>On Retail Floor</button>
-          <button type="button" onClick={() => setStatusFilter('Sold')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${statusFilter === 'Sold' ? 'bg-[#C85A32] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>Sold</button>
-          <button type="button" onClick={() => setStatusFilter('Returned')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${statusFilter === 'Returned' ? 'bg-[#C85A32] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>Returned</button>
+          <button type="button" onClick={() => setStatusFilter('all')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${statusFilter === 'all' ? 'bg-[#00634E] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>All Purchases</button>
+          <button type="button" onClick={() => setStatusFilter('Retail Floor')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${statusFilter === 'Retail Floor' ? 'bg-[#00634E] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>On Retail Floor</button>
+          <button type="button" onClick={() => setStatusFilter('Sold')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${statusFilter === 'Sold' ? 'bg-[#00634E] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>Sold</button>
+          <button type="button" onClick={() => setStatusFilter('Returned')} className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${statusFilter === 'Returned' ? 'bg-[#00634E] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>Returned</button>
         </div>
       </div>
 
       {/* TABLE */}
-      <div className="flex-1 min-h-0 bg-white border border-gray-200 rounded-2xl overflow-hidden flex flex-col shadow-xs">
-        <div className="bg-[#F8F9FA] text-gray-500 font-mono uppercase text-[10px] tracking-wider border-b border-gray-200 flex shrink-0 px-4">
+      <div className="pos-buy-table flex-1 min-h-0 bg-white border border-gray-200 rounded-2xl overflow-x-auto flex flex-col shadow-xs" tabIndex={0} aria-label="Buy registry; scroll horizontally for all columns"><div className="min-w-[1000px] flex flex-col flex-1 min-h-0">
+        <div className="bg-[#F6F8F7] text-gray-500 font-mono uppercase text-[10px] tracking-wider border-b border-gray-200 flex shrink-0 px-4">
           <div className="flex-1 py-3">Item &amp; SKU</div>
           <div className="w-48 py-3 px-4">Seller / SAPS Ref</div>
           <div className="w-28 py-3 px-4">Cost Payout</div>
@@ -348,8 +349,7 @@ export const OutrightBuysLedger: React.FC = () => {
               <p className="text-sm font-semibold text-gray-600">No records found</p>
             </div>
           ) : (
-            <AutoSizer>
-              {({ height, width }: any) => (
+            <AutoSizer renderProp={({ height = 0, width = 0 }) => (
                 <VirtualList
                   height={height}
                   width={width}
@@ -367,10 +367,10 @@ export const OutrightBuysLedger: React.FC = () => {
                     />
                   )}
                 </VirtualList>
-              )}
-            </AutoSizer>
+              )} />
           )}
         </div>
+      </div>
       </div>
 
       {/* ACQUISITION REVERSAL MODAL */}
@@ -456,14 +456,14 @@ export const OutrightBuysLedger: React.FC = () => {
         </div>
       )}
 
-      {/* ZEBRA BARCODE LABEL MODAL */}
+      {/* SKU LABEL MODAL */}
       {selectedItemForLabel && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white border border-gray-200 rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
-                <Printer className="w-4 h-4 text-[#C85A32]" />
-                <h4 className="text-sm font-bold text-gray-900 uppercase">Zebra Thermal Tag</h4>
+                <Printer className="w-4 h-4 text-[#00634E]" />
+                <h4 className="text-sm font-bold text-gray-900 uppercase">SKU label preview</h4>
               </div>
               <button type="button" onClick={() => setSelectedItemForLabel(null)} className="text-gray-400 hover:text-gray-700 text-xs cursor-pointer">✕</button>
             </div>
@@ -473,24 +473,19 @@ export const OutrightBuysLedger: React.FC = () => {
                 <p className="text-[9px] text-gray-500">REG #{shopProfile?.saps_dealer_license || 'PENDING'}</p>
               </div>
               <div className="py-2 text-center">
-                <div className="w-full h-8 bg-gray-900 rounded flex items-center justify-around px-2 text-white">
-                  <div className="w-1 h-6 bg-white"></div>
-                  <div className="w-2 h-6 bg-white"></div>
-                  <div className="w-1 h-6 bg-white"></div>
-                  <div className="w-3 h-6 bg-white"></div>
-                </div>
+                <p className="text-center text-gray-500 text-[10px]">Text SKU · no scannable barcode generated</p>
                 <p className="text-center text-[10px] font-black tracking-widest mt-1">*{selectedItemForLabel.sku}*</p>
               </div>
               <div className="space-y-0.5 text-[10px] border-t border-gray-200 pt-2">
                 <p className="font-bold text-xs truncate text-gray-900">{selectedItemForLabel.title}</p>
                 <div className="flex justify-between font-bold pt-1 border-t border-gray-200 text-sm">
                   <span>PRICE:</span>
-                  <span className="font-black text-[#C85A32]">R {selectedItemForLabel.retailPrice.toFixed(2)}</span>
+                  <span className="font-black text-[#00634E]">R {selectedItemForLabel.retailPrice.toFixed(2)}</span>
                 </div>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => setSelectedItemForLabel(null)} className="flex-1 py-2.5 bg-[#C85A32] hover:bg-[#A94725] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+              <button type="button" onClick={() => printService.printDocument({type:"register",refId:selectedItemForLabel.sku,shopName:shopProfile?.shop_name || "LocalMarket",timestamp:new Date().toISOString(),items:[{description:selectedItemForLabel.title,amount:selectedItemForLabel.retailPrice}],total:selectedItemForLabel.retailPrice,details:[{label:"SKU label",value:"Text SKU only; scannable barcode not generated"}]})} className="flex-1 py-2.5 bg-[#00634E] hover:bg-[#004B3B] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
                 <Printer className="w-4 h-4" />
                 <span>Print Tag</span>
               </button>

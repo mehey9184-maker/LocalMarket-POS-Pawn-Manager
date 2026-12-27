@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img">
+<title>Illustration of LocalMarket POS workspaces</title>
+<rect width="960" height="320" fill="#E5F3EC"/>
+<rect x="50" y="24" width="860" height="272" rx="22" fill="#fff" stroke="#C9DBD1"/>
+<rect x="50" y="24" width="860" height="52" rx="22" fill="#00634E"/><rect x="50" y="54" width="860" height="22" fill="#00634E"/>
+<text x="74" y="56" fill="white" font-family="sans-serif" font-weight="700" font-size="19">LocalMarket · Shop workspace</text>
+<circle cx="870" cy="50" r="7" fill="#FFCE59"/>
+<g font-family="sans-serif" font-weight="700">
+<rect x="73" y="98" width="255" height="174" rx="13" fill="#F3F6F4"/><rect x="94" y="119" width="45" height="45" rx="11" fill="#00634E"/><path d="M105 129h23l-2 25h-19zM111 129v-5a5 5 0 0 1 10 0v5" fill="none" stroke="#FFCE59" stroke-width="3" stroke-linejoin="round"/>
+<text x="94" y="196" fill="#123E31" font-size="21">Sell</text><text x="94" y="223" font-weight="400" fill="#537167" font-size="13">Counter sales and receipts</text><rect x="94" y="243" width="163" height="8" rx="4" fill="#C7DCD1"/>
+<rect x="352" y="98" width="255" height="174" rx="13" fill="#F3F6F4"/><rect x="373" y="119" width="45" height="45" rx="11" fill="#00634E"/><path d="M383 132l12-7 12 7v17l-12 7-12-7zM383 132l12 7 12-7m-12 7v17" fill="none" stroke="#FFCE59" stroke-width="3"/>
+<text x="373" y="196" fill="#123E31" font-size="21">Add stock</text><text x="373" y="223" font-weight="400" fill="#537167" font-size="13">Existing, outright buy or pawn</text><rect x="373" y="243" width="163" height="8" rx="4" fill="#C7DCD1"/>
+<rect x="631" y="98" width="255" height="174" rx="13" fill="#F3F6F4"/><rect x="652" y="119" width="45" height="45" rx="11" fill="#00634E"/><rect x="663" y="138" width="23" height="16" rx="3" fill="none" stroke="#FFCE59" stroke-width="3"/><path d="M668 138v-6a7 7 0 0 1 14 0v6" fill="none" stroke="#FFCE59" stroke-width="3"/>
+<text x="652" y="196" fill="#123E31" font-size="21">Vault</text><text x="652" y="223" font-weight="400" fill="#537167" font-size="13">Collateral and review</text><rect x="652" y="243" width="163" height="8" rx="4" fill="#C7DCD1"/>
+</g></svg>

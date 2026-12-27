@@ -74,7 +74,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
       className="space-y-6"
     >
       <div className="flex items-center gap-3.5 mb-2">
-        <div className="w-10 h-10 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center font-bold">
+        <div className="w-10 h-10 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center font-bold">
           <Scale className="w-5 h-5" />
         </div>
         <div>
@@ -96,7 +96,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
           <button
             type="button"
             onClick={onRunMarketCheck}
-            className="px-3 py-1 bg-[#C85A32] text-white hover:bg-[#A94725] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
+            className="px-3 py-1 bg-[#00634E] text-white hover:bg-[#004B3B] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition shadow-xs cursor-pointer"
           >
             <TrendingUp className="w-3.5 h-3.5" />
             <span>{marketCheckData ? 'Refresh Market Check' : 'Run Market Check'}</span>
@@ -148,7 +148,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
                 )}
               </div>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-[#C85A32]">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-[#00634E]">
                   R
                 </span>
                 <input
@@ -159,7 +159,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
                     setIsRetailPriceFromMarketCheck?.(false);
                     setRetailPriceInput(e.target.value);
                   }}
-                  className="w-full bg-[#F8F9FA] border-2 border-gray-200 focus:border-[#C85A32] focus:bg-white rounded-xl pl-9 pr-4 py-3 text-2xl font-bold text-gray-900 font-mono outline-none transition"
+                  className="w-full bg-[#F6F8F7] border-2 border-gray-200 focus:border-[#00634E] focus:bg-white rounded-xl pl-9 pr-4 py-3 text-2xl font-bold text-gray-900 font-mono outline-none transition"
                   placeholder="0.00"
                   autoFocus
                 />
@@ -180,7 +180,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
                   type="number"
                   value={costBasisInput}
                   onChange={(e) => setCostBasisInput(e.target.value)}
-                  className="w-full bg-[#F8F9FA] border-2 border-gray-200 focus:border-gray-400 focus:bg-white rounded-xl pl-9 pr-4 py-3 text-2xl font-bold text-gray-800 font-mono outline-none transition"
+                  className="w-full bg-[#F6F8F7] border-2 border-gray-200 focus:border-gray-400 focus:bg-white rounded-xl pl-9 pr-4 py-3 text-2xl font-bold text-gray-800 font-mono outline-none transition"
                   placeholder="0.00"
                 />
               </div>
@@ -272,7 +272,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
               </div>
 
               {txType === 'buy' && (
-                <div className="p-4 rounded-xl bg-[#FDF0EA] border border-[#C85A32]/20 flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-[#E5F3EC] border border-[#00634E]/20 flex items-center justify-between">
                   <div>
                     <span className="text-xs font-semibold text-gray-700">Suggested shelf price</span>
                     <p className="text-xs text-gray-500">
@@ -284,7 +284,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
                     </p>
                   </div>
                   <div className="flex items-center gap-1">
-                    <span className="text-base font-bold text-[#C85A32] font-mono">R</span>
+                    <span className="text-base font-bold text-[#00634E] font-mono">R</span>
                     <input
                       type="number"
                       value={suggestedRetail === 0 ? '' : suggestedRetail}
@@ -295,7 +295,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
                         setSuggestedRetail(val);
                       }}
                       placeholder="0.00"
-                      className="w-28 bg-white border border-stone-300 focus:border-[#C85A32] rounded-lg px-2 py-1 text-base font-bold text-[#C85A32] font-mono outline-none text-right"
+                      className="w-28 bg-white border border-stone-300 focus:border-[#00634E] rounded-lg px-2 py-1 text-base font-bold text-[#00634E] font-mono outline-none text-right"
                     />
                   </div>
                 </div>
@@ -315,7 +315,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
                 )}
               </div>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-[#C85A32]">
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-[#00634E]">
                   R
                 </span>
                 <input
@@ -342,7 +342,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
                   className={`w-full bg-white border-2 ${
                     txType === 'pawn' && businessRules.maxLoanPrincipal && businessRules.maxLoanPrincipal > 0 && agreedOffer > businessRules.maxLoanPrincipal
                       ? 'border-red-500 text-red-900'
-                      : 'border-[#C85A32] text-gray-900'
+                      : 'border-[#00634E] text-gray-900'
                   } rounded-xl pl-10 pr-4 py-3.5 text-3xl font-bold font-mono outline-none shadow-xs`}
                   autoFocus
                 />
@@ -416,7 +416,7 @@ export const BuyPawnValuationStep: React.FC<BuyPawnValuationStepProps> = ({
         </button>
         <button
           onClick={onNext}
-          className="flex-1 py-3 px-6 bg-[#C85A32] text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs hover:bg-[#A94725] transition cursor-pointer"
+          className="flex-1 py-3 px-6 bg-[#00634E] text-white rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-xs hover:bg-[#004B3B] transition cursor-pointer"
         >
           <span>
             {txType === 'existing'

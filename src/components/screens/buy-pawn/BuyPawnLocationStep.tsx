@@ -33,7 +33,7 @@ export const BuyPawnLocationStep: React.FC<BuyPawnLocationStepProps> = ({
       className="space-y-6"
     >
       <div className="flex items-center gap-3.5 mb-2">
-        <div className="w-10 h-10 rounded-xl bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center font-bold">
+        <div className="w-10 h-10 rounded-xl bg-[#E5F3EC] text-[#00634E] flex items-center justify-center font-bold">
           <MapPin className="w-5 h-5" />
         </div>
         <div>
@@ -53,7 +53,7 @@ export const BuyPawnLocationStep: React.FC<BuyPawnLocationStepProps> = ({
               placeholder="e.g. Main Floor Display Rack 2, Glass Showcase A"
               value={itemData.stockLocation}
               onChange={(e) => setItemData({ ...itemData, stockLocation: e.target.value })}
-              className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C85A32]"
+              className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-4 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#00634E]"
             />
           </div>
 
@@ -62,7 +62,7 @@ export const BuyPawnLocationStep: React.FC<BuyPawnLocationStepProps> = ({
             <select
               value={existingStockStatus}
               onChange={(e) => setExistingStockStatus(e.target.value as ItemStatus)}
-              className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-3 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#C85A32]"
+              className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-3 py-2.5 text-xs text-gray-800 focus:outline-none focus:border-[#00634E]"
             >
               <option value="Retail Floor">Retail Floor (Immediate Sale)</option>
               <option value="Vault Hold">Vault Hold (Storage / High Value)</option>
@@ -84,7 +84,7 @@ export const BuyPawnLocationStep: React.FC<BuyPawnLocationStepProps> = ({
               placeholder="e.g. Received during store takeover, verified working"
               value={itemData.internalNote}
               onChange={(e) => setItemData({ ...itemData, internalNote: e.target.value })}
-              className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl px-4 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#C85A32]"
+              className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl px-4 py-2 text-xs text-gray-800 focus:outline-none focus:border-[#00634E]"
             />
           </div>
         </div>

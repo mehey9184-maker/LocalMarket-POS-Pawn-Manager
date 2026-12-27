@@ -34,7 +34,6 @@ import {
   FileText,
   RefreshCw
 } from 'lucide-react';
-import { OnboardingOverlay } from '../common/OnboardingOverlay';
 
 export const VaultManager: React.FC = () => {
   const { showToast, businessRules, selectedVaultLoan, setSelectedVaultLoan } = useApp();
@@ -76,7 +75,7 @@ export const VaultManager: React.FC = () => {
   const [managerPin, setManagerPin] = useState(['', '', '', '', '', '']);
   const [targetRetailPrice, setTargetRetailPrice] = useState<number>(0);
   const [isManagerModalOpen, setIsManagerModalOpen] = useState(false);
-  const [isMetricsCollapsed, setIsMetricsCollapsed] = useState(false);
+  const [isMetricsCollapsed, setIsMetricsCollapsed] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
 
   // Calculate live countdown / days remaining based on actual dates
   const getLiveDaysRemaining = (loan: PawnLoan): number => {
@@ -260,10 +259,10 @@ export const VaultManager: React.FC = () => {
             setSelectedLoanForDetail(loan);
             setSettlementOption('redeem');
           }}
-          className="bg-white rounded-xl p-3.5 border border-stone-200 hover:border-[#C85A32] hover:shadow-sm transition cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs h-full group"
+          className="bg-white rounded-xl p-3.5 border border-stone-200 hover:border-[#00634E] hover:shadow-sm transition cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs h-full group"
         >
           <div className="flex items-center gap-3 min-w-0 flex-1">
-            <div className="w-14 h-14 rounded-lg bg-stone-50 border border-stone-200 overflow-hidden shrink-0 group-hover:border-[#C85A32]/40 transition">
+            <div className="w-14 h-14 rounded-lg bg-stone-50 border border-stone-200 overflow-hidden shrink-0 group-hover:border-[#00634E]/40 transition">
               <img
                 src={loan.itemImageUrl}
                 alt={loan.itemTitle}
@@ -273,7 +272,7 @@ export const VaultManager: React.FC = () => {
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="font-bold text-xs sm:text-sm text-stone-900 font-headline truncate group-hover:text-[#C85A32] transition">
+                <h4 className="font-bold text-xs sm:text-sm text-stone-900 font-headline truncate group-hover:text-[#00634E] transition">
                   {loan.itemTitle}
                 </h4>
                 {brandModel && (
@@ -281,7 +280,7 @@ export const VaultManager: React.FC = () => {
                     {brandModel}
                   </span>
                 )}
-                <span className="px-2 py-0.5 rounded bg-stone-50 text-[#C85A32] font-mono text-[10px] font-bold border border-stone-200">
+                <span className="px-2 py-0.5 rounded bg-stone-50 text-[#00634E] font-mono text-[10px] font-bold border border-stone-200">
                   {loan.ticketNumber}
                 </span>
                 <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200">
@@ -324,7 +323,7 @@ export const VaultManager: React.FC = () => {
               )}
             </div>
 
-            <div className="hidden sm:flex items-center text-stone-400 group-hover:text-[#C85A32] group-hover:translate-x-0.5 transition">
+            <div className="hidden sm:flex items-center text-stone-400 group-hover:text-[#00634E] group-hover:translate-x-0.5 transition">
               <ChevronRight className="w-4 h-4" />
             </div>
           </div>
@@ -340,7 +339,7 @@ export const VaultManager: React.FC = () => {
     const daysOverdue = Math.max(1, Math.abs(liveDays));
     return (
       <div style={style} className="px-1 py-1.5">
-        <div className="bg-white rounded-xl p-3.5 border border-stone-200 hover:border-[#C85A32]/60 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs h-full">
+        <div className="bg-white rounded-xl p-3.5 border border-stone-200 hover:border-[#00634E]/60 transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs h-full">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="w-14 h-14 rounded-lg bg-stone-50 border border-stone-200 overflow-hidden shrink-0">
               <img src={loan.itemImageUrl} alt={loan.itemTitle} className="w-full h-full object-cover" loading="lazy" />
@@ -348,7 +347,7 @@ export const VaultManager: React.FC = () => {
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h4 className="font-bold text-xs sm:text-sm text-stone-900 font-headline truncate">{loan.itemTitle}</h4>
-                <span className="px-2 py-0.5 rounded bg-stone-50 text-[#C85A32] font-mono text-[10px] font-bold border border-stone-200">{loan.ticketNumber}</span>
+                <span className="px-2 py-0.5 rounded bg-stone-50 text-[#00634E] font-mono text-[10px] font-bold border border-stone-200">{loan.ticketNumber}</span>
               </div>
               <div className="flex items-center gap-3 text-xs text-stone-500 font-mono mt-1 flex-wrap">
                 <span>Bin Shelf: <strong className="text-emerald-600 font-bold">{loan.vaultShelf}</strong></span>
@@ -364,7 +363,7 @@ export const VaultManager: React.FC = () => {
               <span className="text-[10px] text-stone-400 font-mono block uppercase">Principal Outlay</span>
               <span className="text-sm font-bold text-stone-800 font-mono">R {loan.principal.toFixed(2)}</span>
             </div>
-            <button type="button" onClick={() => handleOpenTransferModal(loan)} className="px-4 py-2 rounded-lg bg-[#C85A32] hover:bg-[#B84E27] text-white text-xs font-bold flex items-center gap-1.5 shadow transition active:scale-95 cursor-pointer">
+            <button type="button" onClick={() => handleOpenTransferModal(loan)} className="px-4 py-2 rounded-lg bg-[#00634E] hover:bg-[#005440] text-white text-xs font-bold flex items-center gap-1.5 shadow transition active:scale-95 cursor-pointer">
               <ShieldCheck className="w-4 h-4" />
               <span>Transfer to Review</span>
             </button>
@@ -427,11 +426,11 @@ export const VaultManager: React.FC = () => {
   if (!hasPermission('pawn')) return null;
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-stone-50/60 p-3.5 sm:p-5 gap-4 relative overflow-hidden">
-      <OnboardingOverlay screenId="vault" />
+    <div className="pos-vault flex-1 flex flex-col h-full bg-stone-50/60 p-3.5 sm:p-5 gap-4 relative overflow-hidden">
+      <p className="text-xs text-stone-600 bg-white rounded-lg border border-stone-200 px-3 py-2 shrink-0">Use the loan and review controls to record authorized changes. Keep the original pledge history; forfeiture requires approval.</p>
       
       {/* Ticker Row */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 shrink-0">
+      <div className="hidden md:grid md:grid-cols-4 gap-3 shrink-0">
         <div className="md:col-span-3 overflow-hidden bg-white border border-stone-200 rounded-xl py-2 px-4 shadow-xs relative">
           <div className="flex items-center gap-3 whitespace-nowrap animate-marquee">
             <div className="flex items-center gap-1.5 shrink-0">
@@ -471,7 +470,7 @@ export const VaultManager: React.FC = () => {
       <div className="w-full space-y-2 shrink-0">
         <div className="flex items-center justify-between px-1">
           <span className="text-xs font-bold text-stone-400 uppercase tracking-wider font-mono">Vault Inventory &amp; Capital Status</span>
-          <button type="button" onClick={() => setIsMetricsCollapsed(prev => !prev)} className="text-xs text-[#C85A32] hover:text-[#B84E27] flex items-center gap-1 font-mono transition cursor-pointer">
+          <button type="button" onClick={() => setIsMetricsCollapsed(prev => !prev)} className="text-xs text-[#00634E] hover:text-[#005440] flex items-center gap-1 font-mono transition cursor-pointer">
             {isMetricsCollapsed ? <><span>Expand Metrics</span><ChevronDown className="w-3.5 h-3.5" /></> : <><span>Collapse to Ticker</span><ChevronUp className="w-3.5 h-3.5" /></>}
           </button>
         </div>
@@ -501,16 +500,16 @@ export const VaultManager: React.FC = () => {
             <div className="bg-white rounded-xl p-4 border border-stone-200 flex flex-col justify-between shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-stone-400 font-mono uppercase tracking-wider">Active Vault Holds</span>
-                <div className="p-2 rounded-lg bg-[#C85A32]/10 text-[#C85A32] border border-[#C85A32]/25"><Lock className="w-4 h-4" /></div>
+                <div className="p-2 rounded-lg bg-[#00634E]/10 text-[#00634E] border border-[#00634E]/25"><Lock className="w-4 h-4" /></div>
               </div>
               <div className="pt-2">
                 <div className="flex items-baseline gap-2"><span className="text-2xl font-black text-stone-850 font-mono">{activeVaultLoans.length}</span><span className="text-xs text-stone-400 font-mono">Secured Items</span></div>
-                <div className="pt-2 mt-2 border-t border-stone-100 flex items-center justify-between text-xs font-mono"><span className="text-stone-400">Total Outlay:</span><span className="text-[#C85A32] font-bold">R {totalVaultOutlay.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span></div>
+                <div className="pt-2 mt-2 border-t border-stone-100 flex items-center justify-between text-xs font-mono"><span className="text-stone-400">Total Outlay:</span><span className="text-[#00634E] font-bold">R {totalVaultOutlay.toLocaleString('en-ZA', { minimumFractionDigits: 2 })}</span></div>
               </div>
             </div>
-            <div className="bg-white rounded-xl p-4 border border-[#C85A32]/40 flex flex-col justify-between shadow-xs">
+            <div className="bg-white rounded-xl p-4 border border-[#00634E]/40 flex flex-col justify-between shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs text-[#C85A32] font-mono uppercase tracking-wider font-bold">Overdue / Forfeit Contracts</span>
+                <span className="text-xs text-[#00634E] font-mono uppercase tracking-wider font-bold">Overdue / Forfeit Contracts</span>
                 <div className="px-2 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-mono font-bold flex items-center gap-1"><AlertTriangle className="w-3 h-3" /><span>Pending Action</span></div>
               </div>
               <div className="pt-2">
@@ -539,7 +538,7 @@ export const VaultManager: React.FC = () => {
             type="button" 
             data-testid="tab-active-vault"
             onClick={() => setActiveTab('storage')} 
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition flex-1 sm:flex-initial justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-2 cursor-pointer ${activeTab === 'storage' ? 'bg-[#C85A32] text-white border border-[#C85A32]' : 'bg-stone-50 text-stone-500 hover:text-stone-900 border border-stone-200'}`}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition flex-1 sm:flex-initial justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-2 cursor-pointer ${activeTab === 'storage' ? 'bg-[#00634E] text-white border border-[#00634E]' : 'bg-stone-50 text-stone-500 hover:text-stone-900 border border-stone-200'}`}
           >
             <Archive className="w-3.5 h-3.5" />
             <span>Active Vault</span>
@@ -550,7 +549,7 @@ export const VaultManager: React.FC = () => {
             type="button" 
             data-testid="tab-overdue-vault"
             onClick={() => setActiveTab('overdue')} 
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition flex-1 sm:flex-initial justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-2 cursor-pointer ${activeTab === 'overdue' ? 'bg-[#C85A32] text-white border border-[#C85A32]' : 'bg-stone-50 text-stone-500 hover:text-stone-900 border border-stone-200'}`}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition flex-1 sm:flex-initial justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-2 cursor-pointer ${activeTab === 'overdue' ? 'bg-[#00634E] text-white border border-[#00634E]' : 'bg-stone-50 text-stone-500 hover:text-stone-900 border border-stone-200'}`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
             <span>Overdue &amp; Forfeits</span>
@@ -561,7 +560,7 @@ export const VaultManager: React.FC = () => {
             type="button" 
             data-testid="tab-review-vault"
             onClick={() => setActiveTab('review')} 
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition flex-1 sm:flex-initial justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-2 cursor-pointer ${activeTab === 'review' ? 'bg-[#C85A32] text-white border border-[#C85A32]' : 'bg-stone-50 text-stone-500 hover:text-stone-900 border border-stone-200'}`}
+            className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition flex-1 sm:flex-initial justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-2 cursor-pointer ${activeTab === 'review' ? 'bg-[#00634E] text-white border border-[#00634E]' : 'bg-stone-50 text-stone-500 hover:text-stone-900 border border-stone-200'}`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Review Queue</span>
@@ -598,7 +597,7 @@ export const VaultManager: React.FC = () => {
             value={searchFilter} 
             onChange={(e) => setSearchFilter(e.target.value)} 
             placeholder="Search ticket, item, customer, shelf, serial..." 
-            className="w-full bg-white border border-stone-200 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-[#C85A32] font-mono shadow-xs" 
+            className="w-full bg-white border border-stone-200 rounded-lg pl-8 pr-3 py-1.5 text-xs text-stone-800 placeholder-stone-400 focus:outline-none focus:border-[#00634E] font-mono shadow-xs"
           />
           <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5" />
         </div>
@@ -631,7 +630,7 @@ export const VaultManager: React.FC = () => {
       )}
 
       {/* Main List with Virtualization */}
-      <div className="flex-1 min-h-0 bg-stone-50/30 rounded-xl border border-stone-200 overflow-hidden relative">
+      <div className="pos-vault-list flex-1 min-h-0 bg-stone-50/30 rounded-xl border border-stone-200 overflow-hidden relative">
         <AutoSizer
           renderProp={({ height, width }) => {
             const listHeight = height || 500;
@@ -675,7 +674,7 @@ export const VaultManager: React.FC = () => {
 
         {loanSyncStatus.isLoading && loans.length === 0 ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-stone-100/50">
-            <RefreshCw className="w-8 h-8 text-[#C85A32] animate-spin mb-2" />
+            <RefreshCw className="w-8 h-8 text-[#00634E] animate-spin mb-2" />
             <p className="font-bold text-stone-800 text-sm">Restoring Vault Collateral Records</p>
             <p className="text-xs text-stone-500 mt-1">Hydrating pawn loans from Supabase cloud...</p>
           </div>
@@ -723,10 +722,10 @@ export const VaultManager: React.FC = () => {
             <div className="w-screen max-w-lg bg-white border-l border-stone-200 shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-200">
               
               {/* Drawer Header */}
-              <div className="p-4 bg-[#F8F9FA] border-b border-stone-200 flex items-center justify-between shrink-0">
+              <div className="p-4 bg-[#F6F8F7] border-b border-stone-200 flex items-center justify-between shrink-0">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#C85A32] font-mono">{selectedLoanForDetail.ticketNumber}</span>
+                    <span className="text-xs font-bold text-[#00634E] font-mono">{selectedLoanForDetail.ticketNumber}</span>
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono font-bold">
                       Shelf: {selectedLoanForDetail.vaultShelf}
                     </span>
@@ -789,13 +788,13 @@ export const VaultManager: React.FC = () => {
                     </div>
                     <div className="text-right">
                       <span className="text-[10px] text-stone-400 block font-mono">Mobile</span>
-                      <span className="text-xs font-mono font-bold text-[#C85A32]">{selectedLoanForDetail.customerMobile}</span>
+                      <span className="text-xs font-mono font-bold text-[#00634E]">{selectedLoanForDetail.customerMobile}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* 3. Contract Schedule & Statutory Fees */}
-                <div className="p-4 bg-[#F8F9FA] rounded-xl border border-stone-200 space-y-2 text-xs font-mono">
+                <div className="p-4 bg-[#F6F8F7] rounded-xl border border-stone-200 space-y-2 text-xs font-mono">
                   <h4 className="text-xs font-bold text-stone-900 font-headline uppercase tracking-wider mb-2">Loan Contract &amp; NCA Breakdown</h4>
                   
                   <div className="flex justify-between text-stone-600">
@@ -805,7 +804,7 @@ export const VaultManager: React.FC = () => {
                   
                   <div className="flex justify-between text-stone-600">
                     <span>Monthly Interest (5% Cap):</span>
-                    <strong className="text-[#C85A32]">R {selectedLoanForDetail.monthlyInterest.toFixed(2)}</strong>
+                    <strong className="text-[#00634E]">R {selectedLoanForDetail.monthlyInterest.toFixed(2)}</strong>
                   </div>
 
                   <div className="flex justify-between text-stone-600">
@@ -815,7 +814,7 @@ export const VaultManager: React.FC = () => {
 
                   <div className="pt-2 border-t border-stone-200 flex justify-between items-baseline">
                     <span className="font-bold text-stone-900">Total Redemption Amount:</span>
-                    <span className="text-base font-bold text-[#C85A32]">R {selectedLoanForDetail.totalRedemptionAmount.toFixed(2)}</span>
+                    <span className="text-base font-bold text-[#00634E]">R {selectedLoanForDetail.totalRedemptionAmount.toFixed(2)}</span>
                   </div>
 
                   <div className="flex justify-between text-stone-600 pt-1">
@@ -881,11 +880,11 @@ export const VaultManager: React.FC = () => {
                     <button 
                       type="button" 
                       onClick={() => setSettlementOption('redeem')} 
-                      className={`p-3 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${settlementOption === 'redeem' ? 'bg-[#FDF0EA] border-[#C85A32] text-[#C85A32] shadow-xs' : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'}`}
+                      className={`p-3 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${settlementOption === 'redeem' ? 'bg-[#E5F3EC] border-[#00634E] text-[#00634E] shadow-xs' : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'}`}
                     >
                       <div className="flex items-center justify-between">
-                        <CheckCircle2 className="w-4 h-4 text-[#C85A32]" />
-                        <span className="text-[10px] font-mono text-[#C85A32] font-bold">Release Asset</span>
+                        <CheckCircle2 className="w-4 h-4 text-[#00634E]" />
+                        <span className="text-[10px] font-mono text-[#00634E] font-bold">Release Asset</span>
                       </div>
                       <span className="text-xs font-bold mt-2 text-stone-900">Full Redemption</span>
                       <span className="text-[11px] font-mono text-stone-500 mt-0.5">R {selectedLoanForDetail.totalRedemptionAmount.toFixed(2)}</span>
@@ -894,7 +893,7 @@ export const VaultManager: React.FC = () => {
                     <button 
                       type="button" 
                       onClick={() => setSettlementOption('extend')} 
-                      className={`p-3 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${settlementOption === 'extend' ? 'bg-[#FDF0EA] border-[#C85A32] text-[#C85A32] shadow-xs' : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'}`}
+                      className={`p-3 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ${settlementOption === 'extend' ? 'bg-[#E5F3EC] border-[#00634E] text-[#00634E] shadow-xs' : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'}`}
                     >
                       <div className="flex items-center justify-between">
                         <RotateCcw className="w-4 h-4 text-emerald-600" />
@@ -911,7 +910,7 @@ export const VaultManager: React.FC = () => {
                       <button 
                         type="button" 
                         onClick={() => setTenderMethod('cash')} 
-                        className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${tenderMethod === 'cash' ? 'bg-[#FDF0EA] border-[#C85A32] text-[#C85A32] shadow-xs' : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'}`}
+                        className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${tenderMethod === 'cash' ? 'bg-[#E5F3EC] border-[#00634E] text-[#00634E] shadow-xs' : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'}`}
                       >
                         <Banknote className="w-3.5 h-3.5 text-emerald-600" />
                         <span>Cash Tender</span>
@@ -919,7 +918,7 @@ export const VaultManager: React.FC = () => {
                       <button 
                         type="button" 
                         onClick={() => setTenderMethod('card')} 
-                        className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${tenderMethod === 'card' ? 'bg-[#FDF0EA] border-[#C85A32] text-[#C85A32] shadow-xs' : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'}`}
+                        className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${tenderMethod === 'card' ? 'bg-[#E5F3EC] border-[#00634E] text-[#00634E] shadow-xs' : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'}`}
                       >
                         <CreditCard className="w-3.5 h-3.5 text-blue-600" />
                         <span>Card / POS</span>
@@ -931,7 +930,7 @@ export const VaultManager: React.FC = () => {
               </div>
 
               {/* Drawer Footer Actions */}
-              <div className="p-4 bg-[#F8F9FA] border-t border-stone-200 space-y-2 shrink-0">
+              <div className="p-4 bg-[#F6F8F7] border-t border-stone-200 space-y-2 shrink-0">
                 {!isAtLeastSeniorCashier ? (
                   <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs text-center font-medium">
                     Senior Cashier or Manager authority required for counter settlements.
@@ -941,7 +940,7 @@ export const VaultManager: React.FC = () => {
                     type="button" 
                     disabled={isProcessingSettlement} 
                     onClick={handleExecuteSettlement} 
-                    className="w-full py-3 px-4 rounded-xl bg-[#C85A32] hover:bg-[#b04d29] disabled:bg-stone-200 disabled:text-stone-400 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
+                    className="w-full py-3 px-4 rounded-xl bg-[#00634E] hover:bg-[#005440] disabled:bg-stone-200 disabled:text-stone-400 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
                   >
                     {isProcessingSettlement ? (
                       <>
@@ -982,33 +981,33 @@ export const VaultManager: React.FC = () => {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white border border-stone-200 rounded-2xl w-full max-w-xl overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 text-stone-900">
             <div className="p-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
-              <div className="flex items-center gap-2"><ShieldCheck className="w-5 h-5 text-[#C85A32]" /><h3 className="font-bold text-sm text-stone-900 font-headline">Approve Floor Transfer &amp; Markup</h3></div>
+              <div className="flex items-center gap-2"><ShieldCheck className="w-5 h-5 text-[#00634E]" /><h3 className="font-bold text-sm text-stone-900 font-headline">Approve Floor Transfer &amp; Markup</h3></div>
               <button type="button" onClick={() => setIsManagerModalOpen(false)} className="p-1 rounded-lg text-stone-400 hover:text-stone-800 hover:bg-stone-100 cursor-pointer"><X className="w-5 h-5" /></button>
             </div>
             <div className="p-5 space-y-4">
               <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 flex items-center gap-3">
                 <img src={selectedLoanForTransfer.itemImageUrl} alt={selectedLoanForTransfer.itemTitle} className="w-12 h-12 rounded-lg object-cover border border-stone-200" />
-                <div className="min-w-0 flex-1"><h4 className="text-xs font-bold text-stone-900 truncate">{selectedLoanForTransfer.itemTitle}</h4><p className="text-[11px] text-stone-500 font-mono mt-0.5">Ticket: <strong className="text-[#C85A32]">{selectedLoanForTransfer.ticketNumber}</strong> • Shelf: <strong className="text-emerald-600">{selectedLoanForTransfer.vaultShelf}</strong></p></div>
+                <div className="min-w-0 flex-1"><h4 className="text-xs font-bold text-stone-900 truncate">{selectedLoanForTransfer.itemTitle}</h4><p className="text-[11px] text-stone-500 font-mono mt-0.5">Ticket: <strong className="text-[#00634E]">{selectedLoanForTransfer.ticketNumber}</strong> • Shelf: <strong className="text-emerald-600">{selectedLoanForTransfer.vaultShelf}</strong></p></div>
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-stone-700 block">Set Retail Resale Floor Price (R)</label>
-                <div className="relative"><span className="absolute left-3.5 top-2 text-[#C85A32] font-bold font-mono">R</span><input type="number" value={targetRetailPrice} onChange={(e) => setTargetRetailPrice(parseFloat(e.target.value) || 0)} className="w-full bg-white border border-stone-200 rounded-xl pl-8 pr-4 py-2 text-stone-900 font-bold font-mono focus:border-[#C85A32] focus:outline-none text-base" /></div>
+                <div className="relative"><span className="absolute left-3.5 top-2 text-[#00634E] font-bold font-mono">R</span><input type="number" value={targetRetailPrice} onChange={(e) => setTargetRetailPrice(parseFloat(e.target.value) || 0)} className="w-full bg-white border border-stone-200 rounded-xl pl-8 pr-4 py-2 text-stone-900 font-bold font-mono focus:border-[#00634E] focus:outline-none text-base" /></div>
                 <div className="flex justify-between text-xs text-stone-500 font-mono pt-1"><span>Acquisition Cost: R {selectedLoanForTransfer.principal.toFixed(2)}</span><span className="text-emerald-600 font-bold">Projected Margin: R {(targetRetailPrice - selectedLoanForTransfer.principal).toFixed(2)}</span></div>
               </div>
               <div className="space-y-2">
                 <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest font-mono block">Liquidity Pricing Presets</span>
                 <div className="grid grid-cols-3 gap-2">
                   <button type="button" onClick={() => setTargetRetailPrice(Math.round(selectedLoanForTransfer.principal * 1.45))} className="p-2 rounded-xl bg-stone-50 border border-stone-200 hover:border-emerald-500/50 text-center transition group cursor-pointer"><span className="text-[10px] text-stone-400 block group-hover:text-emerald-600">Fire Sale</span><span className="text-xs font-bold text-stone-700">45% Markup</span></button>
-                  <button type="button" onClick={() => setTargetRetailPrice(Math.round(selectedLoanForTransfer.principal * 1.85))} className="p-2 rounded-xl bg-[#FDF0EA] border border-[#C85A32]/40 text-center transition cursor-pointer"><span className="text-[10px] text-[#C85A32] block">Standard</span><span className="text-xs font-bold text-stone-800">85% Markup</span></button>
+                  <button type="button" onClick={() => setTargetRetailPrice(Math.round(selectedLoanForTransfer.principal * 1.85))} className="p-2 rounded-xl bg-[#E5F3EC] border border-[#00634E]/40 text-center transition cursor-pointer"><span className="text-[10px] text-[#00634E] block">Standard</span><span className="text-xs font-bold text-stone-800">85% Markup</span></button>
                   <button type="button" onClick={() => setTargetRetailPrice(Math.round(selectedLoanForTransfer.principal * 2.25))} className="p-2 rounded-xl bg-stone-50 border border-stone-200 hover:border-blue-500/50 text-center transition group cursor-pointer"><span className="text-[10px] text-stone-400 block group-hover:text-blue-400">Premium</span><span className="text-xs font-bold text-stone-700">125% Markup</span></button>
                 </div>
               </div>
               <div className="p-3.5 bg-stone-50 rounded-xl border border-stone-200 space-y-2">
                 <span className="text-xs font-semibold text-stone-700 block">Manager Authorization PIN (6 Digits)</span>
-                <div className="flex gap-2 justify-center">{managerPin.map((digit, idx) => (<input key={idx} type="password" maxLength={1} value={digit} onChange={(e) => { const newPin = [...managerPin]; newPin[idx] = e.target.value.slice(-1); setManagerPin(newPin); }} className="w-10 h-10 text-center rounded-xl bg-white border border-stone-200 text-lg font-bold text-stone-900 font-mono focus:border-[#C85A32] focus:outline-none" />))}</div>
+                <div className="flex gap-2 justify-center">{managerPin.map((digit, idx) => (<input key={idx} type="password" maxLength={1} value={digit} onChange={(e) => { const newPin = [...managerPin]; newPin[idx] = e.target.value.slice(-1); setManagerPin(newPin); }} className="w-10 h-10 text-center rounded-xl bg-white border border-stone-200 text-lg font-bold text-stone-900 font-mono focus:border-[#00634E] focus:outline-none" />))}</div>
               </div>
             </div>
-            <div className="p-4 bg-stone-50 border-t border-stone-200 flex items-center justify-between"><span className="text-xs text-stone-500 font-mono">Syncs immediately to POS Floor Stock</span><div className="flex gap-2"><button type="button" onClick={() => setIsManagerModalOpen(false)} className="px-4 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-semibold cursor-pointer">Cancel</button><button type="button" onClick={handleConfirmPinTransfer} className="px-5 py-2 rounded-lg bg-[#C85A32] hover:bg-[#B84E27] text-white text-xs font-bold flex items-center gap-1.5 shadow cursor-pointer"><span>Authorize &amp; Transfer to POS</span><ArrowRight className="w-4 h-4" /></button></div></div>
+            <div className="p-4 bg-stone-50 border-t border-stone-200 flex items-center justify-between"><span className="text-xs text-stone-500 font-mono">Syncs immediately to POS Floor Stock</span><div className="flex gap-2"><button type="button" onClick={() => setIsManagerModalOpen(false)} className="px-4 py-2 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-semibold cursor-pointer">Cancel</button><button type="button" onClick={handleConfirmPinTransfer} className="px-5 py-2 rounded-lg bg-[#00634E] hover:bg-[#005440] text-white text-xs font-bold flex items-center gap-1.5 shadow cursor-pointer"><span>Authorize &amp; Transfer to POS</span><ArrowRight className="w-4 h-4" /></button></div></div>
           </div>
         </div>
       )}

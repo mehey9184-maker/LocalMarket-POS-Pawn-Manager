@@ -173,7 +173,7 @@ export const BuyPawnCompletion: React.FC<BuyPawnCompletionProps> = ({
         <button
           type="button"
           onClick={onReset}
-          className="flex items-center gap-2 px-6 py-3 bg-[#C85A32] text-white rounded-xl font-semibold text-xs shadow-xs hover:bg-[#A94725] transition cursor-pointer"
+          className="flex items-center gap-2 px-6 py-3 bg-[#00634E] text-white rounded-xl font-semibold text-xs shadow-xs hover:bg-[#004B3B] transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Start New Intake</span>

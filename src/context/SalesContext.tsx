@@ -6,10 +6,13 @@ import Fuse from 'fuse.js';
 import { useSync } from './SyncContext';
 import { useAuth } from './AuthContext';
 import { salesApi, refundsApi, isSupabaseConfigured, getValidSupabaseSession, isAuthExpiryError } from '../services/supabaseApi';
+import { mergeSalesSnapshot } from '../services/salesHydration';
 import { generateUniqueReceiptNumber } from '../utils/identifierGenerator';
 
 interface SalesContextType {
   salesHistory: SaleTransaction[];
+  saleSyncStatus: { isLoading: boolean; error: string | null; lastSyncedAt: string | null };
+  refreshSales: () => Promise<void>;
   filteredSales: SaleTransaction[];
   refundRequests: RefundRequest[];
   searchQuery: string;
@@ -49,10 +52,39 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const { shopId, user, profile, isManager, hasPermission } = useAuth();
   const [searchQuery, setSearchQuery] = useState('');
 
+  const canReadSales = hasPermission('sales');
+  const salesScope = `${shopId ?? ''}:${profile?.id ?? ''}:${canReadSales}`;
+  const salesScopeRef = useRef(salesScope);
+  salesScopeRef.current = salesScope;
+  const salesRequestRef = useRef(0);
+  const [saleSyncStatus, setSaleSyncStatus] = useState<{isLoading:boolean;error:string|null;lastSyncedAt:string|null}>({isLoading:false,error:null,lastSyncedAt:null});
+  const refreshSales = useCallback(async () => {
+    const request = ++salesRequestRef.current;
+    const current = () => salesScopeRef.current === salesScope && salesRequestRef.current === request;
+    if (!shopId || !canReadSales || !isOnline || !isSupabaseConfigured()) {
+      setSaleSyncStatus({isLoading:false,error:null,lastSyncedAt:null}); return;
+    }
+    setSaleSyncStatus({isLoading:true,error:null,lastSyncedAt:null});
+    try {
+      const rows = await salesApi.getSales({shopId});
+      if (!current()) return;
+      await mergeSalesSnapshot(shopId, rows.map(salesApi.mapRowToSale), current);
+      if (current()) setSaleSyncStatus({isLoading:false,error:null,lastSyncedAt:new Date().toISOString()});
+    } catch {
+      if (current()) setSaleSyncStatus({isLoading:false,error:'Could not refresh sales history. Showing locally available records.',lastSyncedAt:null});
+    }
+  }, [shopId, canReadSales, isOnline, salesScope]);
+  useEffect(() => {
+    void refreshSales();
+    const recovered = () => {void refreshSales()};
+    window.addEventListener('lm_session_recovered', recovered);
+    return () => { salesRequestRef.current++; window.removeEventListener('lm_session_recovered',recovered); };
+  },[refreshSales]);
+
   // Live queries from Dexie
   const salesHistory = useLiveQuery(
-    () => shopId ? db.sales.where('shopId').equals(shopId).reverse().sortBy('timestamp') : Promise.resolve([] as SaleTransaction[]),
-    [shopId]
+    () => shopId && canReadSales ? db.sales.where('shopId').equals(shopId).reverse().sortBy('timestamp') : Promise.resolve([] as SaleTransaction[]),
+    [shopId, canReadSales]
   ) || [];
   const localRefunds = useLiveQuery(
     () => shopId ? db.refundRequests.where('shopId').equals(shopId).reverse().sortBy('createdAt') : Promise.resolve([] as RefundRequest[]),
@@ -73,6 +105,7 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return inFlightRefundRefreshRef.current;
     }
 
+    const refundScope = salesScope;
     const task = (async () => {
       try {
         const session = await getValidSupabaseSession();
@@ -81,10 +114,12 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
 
         const fetched = await refundsApi.getRefundRequests(shopId);
-        setRemoteRefunds(fetched);
+        if (salesScopeRef.current !== refundScope) return;
+        setRemoteRefunds(fetched.filter(req => req.shopId === shopId));
         // Upsert into local Dexie for offline cache
         for (const req of fetched) {
-          await db.refundRequests.put({ ...req, shopId });
+          if (salesScopeRef.current !== refundScope) return;
+          if (req.shopId === shopId) await db.refundRequests.put(req);
         }
       } catch (err: any) {
         if (!isAuthExpiryError(err)) {
@@ -97,7 +132,7 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     inFlightRefundRefreshRef.current = task;
     return task;
-  }, [isOnline, shopId, user]);
+  }, [isOnline, shopId, user, salesScope]);
 
   useEffect(() => {
     if (!shopId) {
@@ -122,7 +157,7 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   // Combine and deduplicate refund requests
   const refundRequests = useMemo(() => {
     const map = new Map<string, RefundRequest>();
-    for (const r of localRefunds) map.set(r.id, r);
+    for (const r of localRefunds) if (r.shopId === shopId) map.set(r.id, r);
     for (const r of remoteRefunds) {
       if (r.shopId === shopId) map.set(r.id, r);
     }
@@ -527,6 +562,8 @@ export const SalesProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   return (
     <SalesContext.Provider value={{
       salesHistory,
+      saleSyncStatus,
+      refreshSales,
       filteredSales,
       refundRequests,
       searchQuery,

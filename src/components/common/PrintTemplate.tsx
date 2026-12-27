@@ -11,6 +11,7 @@ export const PrintTemplate: React.FC<{ document: PrintableDocument }> = ({ docum
         <p>Date: {new Date(document.timestamp).toLocaleString()}</p>
       </header>
       
+      {document.details && <dl className="print-register-details">{document.details.map((field,i) => <div key={i}><dt>{field.label}</dt><dd>{field.value}</dd></div>)}</dl>}
       <table>
         <thead>
           <tr>
@@ -35,7 +36,7 @@ export const PrintTemplate: React.FC<{ document: PrintableDocument }> = ({ docum
       </table>
       
       <footer>
-        <p>Thank you for your business.</p>
+        <p>{document.type === "register" ? "Register entry copy. Verify against the authorized shop records." : "Thank you for your business."}</p>
       </footer>
     </div>
   );

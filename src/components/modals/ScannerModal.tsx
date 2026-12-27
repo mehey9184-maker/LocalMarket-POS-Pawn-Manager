@@ -507,7 +507,7 @@ export const ScannerModal: React.FC = () => {
         {/* Header */}
         <div className="p-4 border-b border-[#2A2A2A] flex items-center justify-between bg-[#161616]">
           <div className="flex items-center gap-2">
-            <Camera className="w-5 h-5 text-[#E87A5D]" />
+            <Camera className="w-5 h-5 text-[#19A17D]" />
             <h3 className="font-bold text-sm text-white font-headline">
               Live Camera Barcode &amp; ID Scanner
             </h3>
@@ -531,7 +531,7 @@ export const ScannerModal: React.FC = () => {
               onClick={() => setScanMode('asset')}
               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition ${
                 scanMode === 'asset'
-                  ? 'bg-[#C85A32] text-white shadow-xs'
+                  ? 'bg-[#00634E] text-white shadow-xs'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
@@ -543,7 +543,7 @@ export const ScannerModal: React.FC = () => {
               onClick={() => setScanMode('rsa_id')}
               className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition ${
                 scanMode === 'rsa_id'
-                  ? 'bg-[#C85A32] text-white shadow-xs'
+                  ? 'bg-[#00634E] text-white shadow-xs'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
@@ -555,7 +555,7 @@ export const ScannerModal: React.FC = () => {
 
         {/* Viewfinder Feed Area with Stable Aspect-Video Geometry */}
         <div className="p-5 flex flex-col items-center gap-4">
-          <div className="relative w-full aspect-video rounded-xl bg-black overflow-hidden flex items-center justify-center border-2 border-[#C85A32]/60 shadow-inner">
+          <div className="relative w-full aspect-video rounded-xl bg-black overflow-hidden flex items-center justify-center border-2 border-[#00634E]/60 shadow-inner">
             {/* Live Video Element filling outer container with no sidebars */}
             <video
               ref={videoRef}
@@ -574,14 +574,14 @@ export const ScannerModal: React.FC = () => {
             {cameraState === 'active' && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-4">
                 <div 
-                  className={`relative border-2 border-[#E87A5D]/90 rounded-lg transition-all duration-200 flex flex-col items-center justify-between p-2 bg-black/10 backdrop-blur-[0.5px] ${
+                  className={`relative border-2 border-[#19A17D]/90 rounded-lg transition-all duration-200 flex flex-col items-center justify-between p-2 bg-black/10 backdrop-blur-[0.5px] ${
                     scanMode === 'asset' ? 'w-[82%] h-[50%]' : 'w-[92%] h-[65%]'
                   }`}
                 >
                   {/* Corner Accent Brackets */}
                   <div className="w-full flex justify-between">
-                    <span className="w-4 h-4 border-t-2 border-l-2 border-[#E87A5D]"></span>
-                    <span className="w-4 h-4 border-t-2 border-r-2 border-[#E87A5D]"></span>
+                    <span className="w-4 h-4 border-t-2 border-l-2 border-[#19A17D]"></span>
+                    <span className="w-4 h-4 border-t-2 border-r-2 border-[#19A17D]"></span>
                   </div>
 
                   {/* Subtle Centered Laser Beam & Text Guide */}
@@ -593,8 +593,8 @@ export const ScannerModal: React.FC = () => {
                   </div>
 
                   <div className="w-full flex justify-between">
-                    <span className="w-4 h-4 border-b-2 border-l-2 border-[#E87A5D]"></span>
-                    <span className="w-4 h-4 border-b-2 border-r-2 border-[#E87A5D]"></span>
+                    <span className="w-4 h-4 border-b-2 border-l-2 border-[#19A17D]"></span>
+                    <span className="w-4 h-4 border-b-2 border-r-2 border-[#19A17D]"></span>
                   </div>
                 </div>
               </div>
@@ -603,7 +603,7 @@ export const ScannerModal: React.FC = () => {
             {/* Initializing / Permission States */}
             {cameraState === 'initializing' && (
               <div className="text-center z-10 space-y-2 p-4">
-                <RefreshCw className="w-8 h-8 text-[#E87A5D] mx-auto animate-spin" />
+                <RefreshCw className="w-8 h-8 text-[#19A17D] mx-auto animate-spin" />
                 <p className="text-xs font-mono text-gray-300">Starting camera...</p>
               </div>
             )}
@@ -616,7 +616,7 @@ export const ScannerModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={startCamera}
-                  className="px-4 py-2 bg-[#C85A32] hover:bg-[#b04a25] text-white text-xs font-bold rounded-lg transition inline-flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#00634E] hover:bg-[#005440] text-white text-xs font-bold rounded-lg transition inline-flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Grant Permission / Retry</span>
@@ -648,7 +648,7 @@ export const ScannerModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={startCamera}
-                  className="px-4 py-2 bg-[#C85A32] hover:bg-[#b04a25] text-white text-xs font-bold rounded-lg transition inline-flex items-center gap-1.5"
+                  className="px-4 py-2 bg-[#00634E] hover:bg-[#005440] text-white text-xs font-bold rounded-lg transition inline-flex items-center gap-1.5"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span>Restart Camera</span>
@@ -662,7 +662,7 @@ export const ScannerModal: React.FC = () => {
             <div className="w-full bg-[#161616] border border-[#2A2A2A] rounded-xl p-3 text-xs space-y-1">
               <div className="font-bold text-gray-200 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Barcode className="w-3.5 h-3.5 text-[#E87A5D]" />
+                  <Barcode className="w-3.5 h-3.5 text-[#19A17D]" />
                   <span>Scanning tips</span>
                 </span>
                 <span className="text-[10px] text-amber-400 font-mono font-medium">Move closer until barcode fills guide</span>
@@ -677,7 +677,7 @@ export const ScannerModal: React.FC = () => {
             <div className="w-full bg-[#161616] border border-[#2A2A2A] rounded-xl p-3 text-xs space-y-1">
               <div className="font-bold text-gray-200 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#E87A5D]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#19A17D]" />
                   <span>RSA ID scanning tips</span>
                 </span>
                 <span className="text-[10px] text-amber-400 font-mono font-medium">Fill guide with PDF417 barcode</span>
@@ -757,7 +757,7 @@ export const ScannerModal: React.FC = () => {
           <form onSubmit={handleManualSubmit} className="w-full bg-[#161616] border border-[#2A2A2A] rounded-xl p-3 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-300 flex items-center gap-1.5">
-                <Keyboard className="w-3.5 h-3.5 text-[#E87A5D]" />
+                <Keyboard className="w-3.5 h-3.5 text-[#19A17D]" />
                 <span>Enter code manually or scan with USB scanner</span>
               </span>
               <span className="text-[10px] text-gray-400 font-mono">SKU / IMEI / ID / Ticket</span>
@@ -768,12 +768,12 @@ export const ScannerModal: React.FC = () => {
                 value={manualInput}
                 onChange={(e) => setManualInput(e.target.value)}
                 placeholder={scanMode === 'asset' ? 'Type SKU, Serial, IMEI or Ticket #' : 'Type 13-digit RSA ID #'}
-                className="flex-1 bg-[#121212] border border-[#2A2A2A] rounded-lg px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#C85A32]"
+                className="flex-1 bg-[#121212] border border-[#2A2A2A] rounded-lg px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-[#00634E]"
               />
               <button
                 type="submit"
                 disabled={!manualInput.trim()}
-                className="px-3 py-1.5 bg-[#C85A32] hover:bg-[#b04a25] disabled:opacity-40 text-white text-xs font-bold rounded-lg transition inline-flex items-center gap-1"
+                className="px-3 py-1.5 bg-[#00634E] hover:bg-[#005440] disabled:opacity-40 text-white text-xs font-bold rounded-lg transition inline-flex items-center gap-1"
               >
                 <span>Submit</span>
               </button>

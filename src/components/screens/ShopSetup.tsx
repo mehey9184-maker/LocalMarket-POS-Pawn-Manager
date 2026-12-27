@@ -290,11 +290,11 @@ export const ShopSetup: React.FC = () => {
     `w-full h-11 bg-white text-stone-900 placeholder:text-stone-400 text-sm rounded-xl px-3.5 border ${
       errorKey && errors[errorKey]
         ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-        : 'border-stone-200 focus:border-[#C85A32] focus:ring-[#C85A32]/20'
+        : 'border-stone-200 focus:border-[#00634E] focus:ring-[#00634E]/20'
     } focus:ring-2 focus:outline-none transition-all duration-150`;
 
   return (
-    <div className="relative min-h-screen flex flex-col justify-between font-sans text-stone-900 antialiased overflow-x-hidden selection:bg-[#FDF0EA] selection:text-[#C85A32]">
+    <div className="relative min-h-screen flex flex-col justify-between font-sans text-stone-900 antialiased overflow-x-hidden selection:bg-[#E5F3EC] selection:text-[#00634E]">
       {/* Subtle Animated Sky Atmosphere */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 select-none" aria-hidden="true">
         <div className="absolute inset-0 bg-gradient-to-b from-[#EBF2F7] via-[#F6F5F2] to-[#F5ECE3]" />
@@ -304,12 +304,12 @@ export const ShopSetup: React.FC = () => {
       {/* Header */}
       <header className="relative z-10 w-full px-6 py-5 max-w-6xl mx-auto flex items-center justify-between animate-auth-fade">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#C85A32] text-white flex items-center justify-center shadow-sm shadow-[#C85A32]/25 font-bold text-sm">
+          <div className="w-10 h-10 rounded-xl bg-[#00634E] text-white flex items-center justify-center shadow-sm shadow-[#00634E]/25 font-bold text-sm">
             LM
           </div>
           <div>
             <span className="font-headline font-bold text-lg text-stone-900 tracking-tight block leading-tight">
-              LocalMarket <span className="font-semibold text-[#C85A32] text-sm">POS</span>
+              LocalMarket <span className="font-semibold text-[#00634E] text-sm">POS</span>
             </span>
           </div>
         </div>
@@ -362,12 +362,12 @@ export const ShopSetup: React.FC = () => {
                       onClick={() => logoInputRef.current?.click()}
                       className="px-3.5 py-1.5 rounded-xl bg-white border border-stone-200 hover:border-stone-300 text-stone-700 text-xs font-semibold transition flex items-center gap-2 cursor-pointer shadow-2xs mx-auto sm:mx-0"
                     >
-                      <Upload className="w-3.5 h-3.5 text-[#C85A32]" />
+                      <Upload className="w-3.5 h-3.5 text-[#00634E]" />
                       <span>{logoPreview ? 'Change Logo' : 'Upload Shop Logo'}</span>
                     </button>
 
                     {logoUploadStatus === 'uploading' && (
-                      <p className="text-[11px] text-[#C85A32] font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
+                      <p className="text-[11px] text-[#00634E] font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
                         <Loader2 className="w-3 h-3 animate-spin" />
                         <span>Uploading logo…</span>
                       </p>
@@ -399,7 +399,7 @@ export const ShopSetup: React.FC = () => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label htmlFor="shopName" className="block text-xs font-semibold text-stone-900">
-                    Shop Name <span className="text-[#C85A32]">*</span>
+                    Shop Name <span className="text-[#00634E]">*</span>
                   </label>
                   <span className="text-[11px] text-stone-400">Required</span>
                 </div>
@@ -420,7 +420,7 @@ export const ShopSetup: React.FC = () => {
                     className={`w-full h-11 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-medium rounded-xl pl-10 pr-4 border ${
                       errors.shopName
                         ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                        : 'border-stone-200 focus:border-[#C85A32] focus:ring-[#C85A32]/20'
+                        : 'border-stone-200 focus:border-[#00634E] focus:ring-[#00634E]/20'
                     } focus:ring-2 focus:outline-none transition-all duration-150`}
                   />
                 </div>
@@ -433,7 +433,7 @@ export const ShopSetup: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="phone" className="block text-xs font-semibold text-stone-900">
-                    Primary Shop Phone <span className="text-[#C85A32]">*</span>
+                    Primary Shop Phone <span className="text-[#00634E]">*</span>
                   </label>
                   <div className="relative">
                     <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" />
@@ -450,7 +450,7 @@ export const ShopSetup: React.FC = () => {
                       className={`w-full h-11 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-medium rounded-xl pl-10 pr-4 border ${
                         errors.phone
                           ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                          : 'border-stone-200 focus:border-[#C85A32] focus:ring-[#C85A32]/20'
+                          : 'border-stone-200 focus:border-[#00634E] focus:ring-[#00634E]/20'
                       } focus:ring-2 focus:outline-none transition-all duration-150`}
                     />
                   </div>
@@ -461,7 +461,7 @@ export const ShopSetup: React.FC = () => {
 
                 <div className="space-y-1.5">
                   <label htmlFor="email" className="block text-xs font-semibold text-stone-900">
-                    Shop Email <span className="text-[#C85A32]">*</span>
+                    Shop Email <span className="text-[#00634E]">*</span>
                   </label>
                   <div className="relative">
                     <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" />
@@ -478,7 +478,7 @@ export const ShopSetup: React.FC = () => {
                       className={`w-full h-11 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-medium rounded-xl pl-10 pr-4 border ${
                         errors.email
                           ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                          : 'border-stone-200 focus:border-[#C85A32] focus:ring-[#C85A32]/20'
+                          : 'border-stone-200 focus:border-[#00634E] focus:ring-[#00634E]/20'
                       } focus:ring-2 focus:outline-none transition-all duration-150`}
                     />
                   </div>
@@ -491,7 +491,7 @@ export const ShopSetup: React.FC = () => {
               {/* PHYSICAL ADDRESS */}
               <div className="space-y-1.5">
                 <label htmlFor="address" className="block text-xs font-semibold text-stone-900">
-                  Physical Street Address <span className="text-[#C85A32]">*</span>
+                  Physical Street Address <span className="text-[#00634E]">*</span>
                 </label>
                 <div className="relative">
                   <MapPin className="absolute left-3.5 top-3 w-4 h-4 text-stone-400 pointer-events-none" />
@@ -508,7 +508,7 @@ export const ShopSetup: React.FC = () => {
                     className={`w-full bg-white text-stone-900 placeholder:text-stone-400 text-sm rounded-xl pl-10 pr-3.5 py-2.5 border ${
                       errors.address
                         ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                        : 'border-stone-200 focus:border-[#C85A32] focus:ring-[#C85A32]/20'
+                        : 'border-stone-200 focus:border-[#00634E] focus:ring-[#00634E]/20'
                     } focus:ring-2 focus:outline-none transition-all duration-150 resize-none`}
                   />
                 </div>
@@ -521,7 +521,7 @@ export const ShopSetup: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="city" className="block text-xs font-semibold text-stone-900">
-                    City / Town <span className="text-[#C85A32]">*</span>
+                    City / Town <span className="text-[#00634E]">*</span>
                   </label>
                   <div className="relative">
                     <Building className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400 pointer-events-none" />
@@ -538,7 +538,7 @@ export const ShopSetup: React.FC = () => {
                       className={`w-full h-11 bg-white text-stone-900 placeholder:text-stone-400 text-sm font-medium rounded-xl pl-10 pr-4 border ${
                         errors.city
                           ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20'
-                          : 'border-stone-200 focus:border-[#C85A32] focus:ring-[#C85A32]/20'
+                          : 'border-stone-200 focus:border-[#00634E] focus:ring-[#00634E]/20'
                       } focus:ring-2 focus:outline-none transition-all duration-150`}
                     />
                   </div>
@@ -549,14 +549,14 @@ export const ShopSetup: React.FC = () => {
 
                 <div className="space-y-1.5">
                   <label htmlFor="province" className="block text-xs font-semibold text-stone-900">
-                    Province <span className="text-[#C85A32]">*</span>
+                    Province <span className="text-[#00634E]">*</span>
                   </label>
                   <select
                     id="province"
                     required
                     value={province}
                     onChange={(e) => setProvince(e.target.value)}
-                    className="w-full h-11 bg-white text-stone-900 text-sm font-medium rounded-xl px-3.5 border border-stone-200 focus:border-[#C85A32] focus:ring-2 focus:ring-[#C85A32]/20 focus:outline-none transition-all duration-150"
+                    className="w-full h-11 bg-white text-stone-900 text-sm font-medium rounded-xl px-3.5 border border-stone-200 focus:border-[#00634E] focus:ring-2 focus:ring-[#00634E]/20 focus:outline-none transition-all duration-150"
                   >
                     {SA_PROVINCES.map((prov) => (
                       <option key={prov} value={prov}>{prov}</option>
@@ -671,7 +671,7 @@ export const ShopSetup: React.FC = () => {
                 <button 
                   type="submit"
                   disabled={loading}
-                  className="w-full h-13 bg-[#C85A32] hover:bg-[#B84E27] active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl flex items-center justify-center gap-2.5 shadow-sm shadow-[#C85A32]/25 transition-all duration-150 disabled:opacity-50 cursor-pointer"
+                  className="w-full h-13 bg-[#00634E] hover:bg-[#005440] active:scale-[0.99] text-white font-semibold text-sm sm:text-base rounded-xl flex items-center justify-center gap-2.5 shadow-sm shadow-[#00634E]/25 transition-all duration-150 disabled:opacity-50 cursor-pointer"
                 >
                   {loading ? (
                     <>

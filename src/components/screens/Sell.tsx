@@ -26,7 +26,7 @@ import {
   AlertTriangle,
   Loader2,
   MapPin,
-  RotateCcw
+  RotateCcw, Package
 } from 'lucide-react';
 
 export { canAddToCartGuard, hasUnpricedLine };
@@ -152,7 +152,7 @@ const CartItemRow: React.FC<{
       className={`p-3 rounded-xl flex items-center gap-3 border ${
         ci.item.status === 'Reserved' 
           ? 'bg-amber-50/70 border-amber-300' 
-          : 'bg-[#F8F9FA] border-gray-200'
+          : 'bg-[#F6F8F7] border-gray-200'
       }`}
     >
       <div className="w-11 h-11 rounded-lg bg-gray-100 shrink-0 border border-gray-200 overflow-hidden">
@@ -182,14 +182,14 @@ const CartItemRow: React.FC<{
               value={tempPrice}
               onChange={e => setTempPrice(e.target.value)}
               onBlur={handlePriceSubmit}
-              className="w-18 bg-white border border-[#C85A32] text-xs font-bold text-gray-900 px-1 py-0.5 rounded text-right outline-none font-mono"
+              className="w-18 bg-white border border-[#00634E] text-xs font-bold text-gray-900 px-1 py-0.5 rounded text-right outline-none font-mono"
             />
           </form>
         ) : (
           <div 
             onClick={() => canEditPrice && setIsEditingPrice(true)}
             className={`text-xs font-bold text-gray-900 font-mono transition ${
-              canEditPrice ? 'cursor-pointer hover:text-[#C85A32]' : 'cursor-default'
+              canEditPrice ? 'cursor-pointer hover:text-[#00634E]' : 'cursor-default'
             }`}
             title={canEditPrice ? 'Click to override retail price (Manager / Pricing permission)' : 'Retail Selling Price (Fixed)'}
           >
@@ -280,6 +280,7 @@ export const Sell: React.FC = () => {
   
   const isCheckingOutRef = useRef(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const basketRef = useRef<HTMLDivElement>(null);
   const cashInputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
   const lastScanRef = useRef<{ query: string; time: number }>({ query: '', time: 0 });
@@ -641,14 +642,14 @@ export const Sell: React.FC = () => {
   }, [activeTab, cart, selectedTender, numTendered, total, receiptType, customerMobile, isProcessing]);
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row bg-[#F5F6F8] overflow-hidden">
+    <div className="pos-sell flex-1 flex flex-col lg:flex-row bg-[#F3F6F4] overflow-hidden">
       {/* LEFT AREA: SEARCH & PRODUCT SELECTION */}
       <div className="flex-1 flex flex-col min-w-0 border-r border-gray-200">
         {/* Search Header */}
         <div className="p-5 bg-white border-b border-gray-200 space-y-4 shadow-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#FDF0EA] flex items-center justify-center text-[#C85A32]">
+              <div className="w-9 h-9 rounded-xl bg-[#E5F3EC] flex items-center justify-center text-[#00634E]">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
@@ -675,7 +676,7 @@ export const Sell: React.FC = () => {
               value={searchQuery}
               onChange={handleSearchInputChange}
               placeholder="Scan item or search by name, SKU, brand, model..."
-              className="w-full bg-[#F8F9FA] border border-gray-200 focus:border-[#C85A32] focus:bg-white rounded-xl pl-11 pr-4 py-3 text-sm text-gray-900 font-mono placeholder:text-gray-400 transition-all outline-none"
+              className="w-full bg-[#F6F8F7] border border-gray-200 focus:border-[#00634E] focus:bg-white rounded-xl pl-11 pr-4 py-3 text-sm text-gray-900 font-mono placeholder:text-gray-400 transition-all outline-none"
             />
           </form>
           {filteredItems.length > 1 && searchQuery.trim() !== '' && (
@@ -685,10 +686,13 @@ export const Sell: React.FC = () => {
           )}
         </div>
 
+        <button type="button" onClick={() => basketRef.current?.scrollIntoView({block:"start",behavior:"auto"})} className="lg:hidden w-full bg-[#00634E] text-white px-4 py-3 flex items-center justify-between text-xs font-semibold shrink-0">
+          <span>Sale basket · {cart.length} {cart.length === 1 ? 'item' : 'items'}</span><span>{formatShelfPrice(total).replace('Price needed','R 0.00')} →</span>
+        </button>
         {/* Results Grid */}
-        <div className="flex-1 overflow-y-auto p-5 no-scrollbar">
+        <div className="pos-sell-results flex-1 overflow-y-auto p-3 sm:p-5 no-scrollbar">
           {filteredItems.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {filteredItems.map(item => {
                 const isReserved = item.status === 'Reserved';
                 const itemLocation = item.stockLocation || item.vaultLocation;
@@ -704,12 +708,12 @@ export const Sell: React.FC = () => {
                         handleTileClick(item);
                       }
                     }}
-                    className={`bg-white border rounded-xl p-3.5 flex flex-col text-left transition group shadow-xs hover:shadow-sm active:scale-98 cursor-pointer ${
-                      isReserved ? 'border-amber-300 bg-amber-50/40 hover:border-amber-500' : 'border-gray-200 hover:border-[#C85A32]'
+                    className={`pos-product-tile bg-white border rounded-xl p-3 flex flex-col text-left transition group shadow-xs hover:shadow-sm active:scale-98 cursor-pointer ${
+                      isReserved ? 'border-amber-300 bg-amber-50/40 hover:border-amber-500' : 'border-gray-200 hover:border-[#00634E]'
                     }`}
                   >
-                    <div className="aspect-square rounded-lg bg-gray-100 mb-2.5 overflow-hidden border border-gray-100 relative">
-                      <img src={item.imageUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="" />
+                    <div className="pos-product-thumb aspect-[4/3] rounded-lg bg-gray-100 mb-2.5 overflow-hidden border border-gray-100 relative flex items-center justify-center">
+                      {item.imageUrl ? <img src={item.imageUrl} className="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="" /> : <div className="text-stone-400 flex flex-col items-center justify-center gap-1"><Package className="w-6 h-6" /><span className="text-[9px]">No photo</span></div>}
                       {isReserved && (
                         <span className="absolute top-2 right-2 text-[9px] px-1.5 py-0.5 rounded font-bold bg-amber-200 text-amber-900 border border-amber-300 shadow-xs">
                           Reserved
@@ -728,7 +732,7 @@ export const Sell: React.FC = () => {
                         </div>
                       )}
                     </div>
-                    <div className="pt-2 border-t border-gray-100 flex items-center justify-between mt-2">
+                    <div className="pos-product-price pt-2 border-t border-gray-100 flex items-center justify-between mt-2">
                       {item.retailPrice <= 0 ? (
                         canEditPrice ? (
                           <div
@@ -748,7 +752,7 @@ export const Sell: React.FC = () => {
                                 onClick={(e) => e.stopPropagation()}
                                 onKeyDown={(e) => e.stopPropagation()}
                                 onChange={(e) => setItemPrices(prev => ({ ...prev, [item.id]: e.target.value }))}
-                                className="w-full bg-white border border-[#C85A32] text-xs font-bold text-gray-900 px-1.5 py-1 rounded outline-none font-mono"
+                                className="w-full bg-white border border-[#00634E] text-xs font-bold text-gray-900 px-1.5 py-1 rounded outline-none font-mono"
                               />
                               <button
                                 type="button"
@@ -757,7 +761,7 @@ export const Sell: React.FC = () => {
                                   handleTileClick(item);
                                 }}
                                 onKeyDown={(e) => e.stopPropagation()}
-                                className="p-1 bg-[#C85A32] text-white rounded hover:bg-[#A94725] transition cursor-pointer"
+                                className="p-1 bg-[#00634E] text-white rounded hover:bg-[#004B3B] transition cursor-pointer"
                                 title="Add with price"
                               >
                                 <Plus className="w-4 h-4" />
@@ -776,7 +780,7 @@ export const Sell: React.FC = () => {
                           <span className="text-sm font-bold text-gray-900 font-mono">
                             {formatShelfPrice(item.retailPrice)}
                           </span>
-                          <Plus className="w-4 h-4 text-[#C85A32]" />
+                          <Plus className="w-4 h-4 text-[#00634E]" />
                         </>
                       )}
                     </div>
@@ -793,7 +797,7 @@ export const Sell: React.FC = () => {
         </div>
 
         {/* Keyboard Shortcuts Discoverability Bar */}
-        <div className="px-5 py-2.5 bg-white border-t border-gray-200 flex flex-wrap items-center justify-between gap-3 text-[11px] text-gray-500 shrink-0">
+        <div className="hidden lg:flex px-5 py-2.5 bg-white border-t border-gray-200 flex-wrap items-center justify-between gap-3 text-[11px] text-gray-500 shrink-0">
           <div className="flex items-center gap-4 flex-wrap">
             <span className="flex items-center gap-1.5"><kbd className="bg-gray-100 border border-gray-300 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-gray-700 shadow-2xs">F1</kbd> Cash</span>
             <span className="flex items-center gap-1.5"><kbd className="bg-gray-100 border border-gray-300 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold text-gray-700 shadow-2xs">F2</kbd> Card</span>
@@ -804,9 +808,9 @@ export const Sell: React.FC = () => {
       </div>
 
       {/* RIGHT AREA: CART & CHECKOUT */}
-      <div className="w-full lg:w-[420px] flex flex-col bg-white border-l border-gray-200 shadow-sm">
+      <div ref={basketRef} className="w-full lg:w-[420px] flex flex-col bg-white border-l border-gray-200 shadow-sm">
         {/* Cart Header */}
-        <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-[#F8F9FA]">
+        <div className="p-4 border-b border-gray-200 flex items-center justify-between bg-[#F6F8F7]">
           <div className="flex items-center gap-2">
             <ShoppingCart className="w-4 h-4 text-gray-500" />
             <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Sale Basket</h2>
@@ -855,7 +859,7 @@ export const Sell: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleUndoClear}
-                    className="px-3 py-1.5 bg-[#C85A32] hover:bg-[#A94725] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-xs active:scale-95 flex items-center gap-1"
+                    className="px-3 py-1.5 bg-[#00634E] hover:bg-[#004B3B] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-xs active:scale-95 flex items-center gap-1"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>Undo</span>
@@ -898,7 +902,7 @@ export const Sell: React.FC = () => {
         </div>
 
         {/* Checkout Controls */}
-        <div className="p-5 bg-[#F8F9FA] border-t border-gray-200 space-y-4">
+        <div className="p-5 bg-[#F6F8F7] border-t border-gray-200 space-y-4">
           {/* Quiet Offline / Sync Status */}
           {(!isOnline || syncStatus.isSyncing || syncStatus.pendingCount > 0) && (
             <div className={`p-2 rounded-lg text-[11px] flex items-center gap-2 border ${
@@ -938,7 +942,7 @@ export const Sell: React.FC = () => {
             )}
             <div className="flex justify-between items-baseline pt-2 border-t border-gray-200">
               <span className="text-sm font-bold text-gray-900">Total Due</span>
-              <span className="text-2xl font-bold text-[#C85A32] font-mono">
+              <span className="text-2xl font-bold text-[#00634E] font-mono">
                 R {total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </span>
             </div>
@@ -957,7 +961,7 @@ export const Sell: React.FC = () => {
                   onClick={() => setSelectedTender(method.id as any)}
                   className={`py-2.5 rounded-xl border flex flex-col items-center gap-1 transition cursor-pointer ${
                     selectedTender === method.id 
-                      ? 'border-[#C85A32] bg-[#FDF0EA] text-[#C85A32] font-bold shadow-xs' 
+                      ? 'border-[#00634E] bg-[#E5F3EC] text-[#00634E] font-bold shadow-xs'
                       : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                   }`}
                 >
@@ -984,7 +988,7 @@ export const Sell: React.FC = () => {
                         value={cashTendered}
                         onChange={e => setCashTendered(e.target.value)}
                         placeholder="0.00"
-                        className="w-full bg-white border border-gray-300 rounded-lg pl-6 pr-2.5 py-1.5 text-sm font-bold text-gray-900 font-mono focus:border-[#C85A32] outline-none"
+                        className="w-full bg-white border border-gray-300 rounded-lg pl-6 pr-2.5 py-1.5 text-sm font-bold text-gray-900 font-mono focus:border-[#00634E] outline-none"
                       />
                     </div>
                   </div>
@@ -1022,7 +1026,7 @@ export const Sell: React.FC = () => {
                     type="button"
                     disabled={cart.length === 0 || isProcessing}
                     onClick={() => setCashTendered(total > 0 ? total.toString() : '')}
-                    className="py-2 rounded-lg bg-white border border-stone-200 hover:border-[#C85A32] hover:bg-[#FDF0EA] text-xs font-mono font-bold text-stone-800 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
+                    className="py-2 rounded-lg bg-white border border-stone-200 hover:border-[#00634E] hover:bg-[#E5F3EC] text-xs font-mono font-bold text-stone-800 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
                   >
                     Exact
                   </button>
@@ -1030,7 +1034,7 @@ export const Sell: React.FC = () => {
                     type="button"
                     disabled={cart.length === 0 || isProcessing}
                     onClick={() => setCashTendered('50')}
-                    className="py-2 rounded-lg bg-white border border-stone-200 hover:border-[#C85A32] hover:bg-[#FDF0EA] text-xs font-mono font-bold text-[#C85A32] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
+                    className="py-2 rounded-lg bg-white border border-stone-200 hover:border-[#00634E] hover:bg-[#E5F3EC] text-xs font-mono font-bold text-[#00634E] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
                   >
                     R50
                   </button>
@@ -1038,7 +1042,7 @@ export const Sell: React.FC = () => {
                     type="button"
                     disabled={cart.length === 0 || isProcessing}
                     onClick={() => setCashTendered('100')}
-                    className="py-2 rounded-lg bg-white border border-stone-200 hover:border-[#C85A32] hover:bg-[#FDF0EA] text-xs font-mono font-bold text-[#C85A32] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
+                    className="py-2 rounded-lg bg-white border border-stone-200 hover:border-[#00634E] hover:bg-[#E5F3EC] text-xs font-mono font-bold text-[#00634E] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
                   >
                     R100
                   </button>
@@ -1046,7 +1050,7 @@ export const Sell: React.FC = () => {
                     type="button"
                     disabled={cart.length === 0 || isProcessing}
                     onClick={() => setCashTendered('200')}
-                    className="py-2 rounded-lg bg-white border border-stone-200 hover:border-[#C85A32] hover:bg-[#FDF0EA] text-xs font-mono font-bold text-[#C85A32] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
+                    className="py-2 rounded-lg bg-white border border-stone-200 hover:border-[#00634E] hover:bg-[#E5F3EC] text-xs font-mono font-bold text-[#00634E] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-center"
                   >
                     R200
                   </button>
@@ -1102,7 +1106,7 @@ export const Sell: React.FC = () => {
                     }}
                     placeholder="e.g. 082 123 4567 or +27..."
                     className={`w-full bg-white border ${
-                      mobileError ? 'border-red-400 focus:border-red-500' : 'border-gray-300 focus:border-[#C85A32]'
+                      mobileError ? 'border-red-400 focus:border-red-500' : 'border-gray-300 focus:border-[#00634E]'
                     } rounded-lg pl-8 pr-3 py-1.5 text-xs font-mono text-gray-900 outline-none transition`}
                   />
                 </div>
@@ -1126,7 +1130,7 @@ export const Sell: React.FC = () => {
             <button 
               onClick={handleCompleteSale}
               disabled={isProcessing || cart.length === 0}
-              className="w-full py-3 rounded-xl bg-[#C85A32] disabled:bg-gray-200 disabled:text-gray-400 text-white font-bold text-xs shadow-xs hover:bg-[#A94725] transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 rounded-xl bg-[#00634E] disabled:bg-gray-200 disabled:text-gray-400 text-white font-bold text-xs shadow-xs hover:bg-[#004B3B] transition flex items-center justify-center gap-2 cursor-pointer"
             >
               {isProcessing ? (
                 <>

@@ -425,11 +425,11 @@ export const CashierProfile: React.FC = () => {
       <aside className="w-full md:w-72 bg-white border-r border-stone-200 flex flex-col shrink-0">
         <div className="p-8 border-b border-stone-200">
           <div className="flex items-center gap-4 mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-[#C85A32]/10 border border-[#C85A32]/20 flex items-center justify-center text-[#E87A5D] shrink-0 overflow-hidden">
+            <div className="w-12 h-12 rounded-2xl bg-[#00634E]/10 border border-[#00634E]/20 flex items-center justify-center text-[#19A17D] shrink-0 overflow-hidden">
               {profile?.avatar_url ? (
                 <img src={profile.avatar_url} alt="" className="w-full h-full object-cover" />
               ) : (
-                <User className="w-6 h-6 text-[#C85A32]" />
+                <User className="w-6 h-6 text-[#00634E]" />
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -440,10 +440,10 @@ export const CashierProfile: React.FC = () => {
 
           <button
             onClick={() => setIsAccountPickerOpen(true)}
-            className="w-full flex items-center justify-between p-3.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-700 hover:text-[#C85A32] hover:bg-stone-100 transition-all group cursor-pointer"
+            className="w-full flex items-center justify-between p-3.5 bg-stone-50 border border-stone-200 rounded-xl text-stone-700 hover:text-[#00634E] hover:bg-stone-100 transition-all group cursor-pointer"
           >
             <div className="flex items-center gap-2">
-              <ArrowLeftRight className="w-4 h-4 text-[#E87A5D] group-hover:rotate-180 transition-transform duration-500" />
+              <ArrowLeftRight className="w-4 h-4 text-[#19A17D] group-hover:rotate-180 transition-transform duration-500" />
               <span className="text-[11px] font-bold uppercase tracking-wider">Switch Account</span>
             </div>
             <ChevronRight className="w-4 h-4 text-stone-400" />
@@ -457,7 +457,7 @@ export const CashierProfile: React.FC = () => {
               onClick={() => handleTabChange(item.id as ProfileTab)}
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
                 activeTab === item.id 
-                  ? 'bg-[#C85A32] text-white shadow-lg shadow-[#C85A32]/10' 
+                  ? 'bg-[#00634E] text-white shadow-lg shadow-[#00634E]/10'
                   : 'text-stone-500 hover:text-stone-900 hover:bg-stone-50'
               }`}
             >
@@ -510,7 +510,7 @@ export const CashierProfile: React.FC = () => {
                       <p className="text-[10px] font-bold text-stone-400 uppercase tracking-widest">Operator Role</p>
                       <p className="text-lg font-black text-stone-900 font-headline">{displayRole}</p>
                     </div>
-                    <div className="w-14 h-14 rounded-2xl bg-white border border-stone-200 flex items-center justify-center text-[#C85A32] shadow-xs">
+                    <div className="w-14 h-14 rounded-2xl bg-white border border-stone-200 flex items-center justify-center text-[#00634E] shadow-xs">
                       <User className="w-7 h-7" />
                     </div>
                   </div>
@@ -539,7 +539,7 @@ export const CashierProfile: React.FC = () => {
                 {/* SECURITY & SHIFT ACTIVITY */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                   <div className="space-y-4">
-                    <div className="flex items-center gap-3 text-[#C85A32]">
+                    <div className="flex items-center gap-3 text-[#00634E]">
                       <Lock className="w-4 h-4" />
                       <h3 className="text-xs font-bold uppercase tracking-widest">Terminal Security &amp; PIN</h3>
                     </div>
@@ -636,7 +636,7 @@ export const CashierProfile: React.FC = () => {
                           onClick={() => logoInputRef.current?.click()}
                           className="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 text-xs font-bold transition flex items-center gap-2 cursor-pointer mx-auto sm:mx-0"
                         >
-                          <Upload className="w-4 h-4 text-[#C85A32]" />
+                          <Upload className="w-4 h-4 text-[#00634E]" />
                           <span>{logoPreview ? 'Change Shop Logo' : 'Upload Brand Logo'}</span>
                         </button>
                         <p className="text-xs text-stone-400">Supported: PNG, JPG, WebP under 5MB. Rendered on receipts, contracts &amp; headers.</p>
@@ -670,7 +670,7 @@ export const CashierProfile: React.FC = () => {
                         required
                         value={shopForm.shop_name}
                         onChange={e => setShopForm({ ...shopForm, shop_name: e.target.value })}
-                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#C85A32] outline-none"
+                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#00634E] outline-none"
                       />
                     </div>
 
@@ -680,7 +680,7 @@ export const CashierProfile: React.FC = () => {
                         type="text"
                         value={shopForm.shop_code}
                         onChange={e => setShopForm({ ...shopForm, shop_code: e.target.value.toUpperCase() })}
-                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 font-mono focus:border-[#C85A32] outline-none uppercase"
+                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 font-mono focus:border-[#00634E] outline-none uppercase"
                       />
                     </div>
 
@@ -695,7 +695,7 @@ export const CashierProfile: React.FC = () => {
                           if (phoneError) setPhoneError(null);
                         }}
                         placeholder="011 123 4567"
-                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#C85A32] outline-none"
+                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#00634E] outline-none"
                       />
                       {phoneError && <p className="text-xs text-red-500 mt-1">{phoneError}</p>}
                     </div>
@@ -708,7 +708,7 @@ export const CashierProfile: React.FC = () => {
                         value={shopForm.email}
                         onChange={e => setShopForm({ ...shopForm, email: e.target.value })}
                         placeholder="shop@store.co.za"
-                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#C85A32] outline-none"
+                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#00634E] outline-none"
                       />
                     </div>
                   </div>
@@ -725,7 +725,7 @@ export const CashierProfile: React.FC = () => {
                         value={shopForm.address}
                         onChange={e => setShopForm({ ...shopForm, address: e.target.value })}
                         placeholder="123 Main Street..."
-                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#C85A32] outline-none"
+                        className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#00634E] outline-none"
                       />
                     </div>
 
@@ -737,7 +737,7 @@ export const CashierProfile: React.FC = () => {
                           required
                           value={shopForm.city}
                           onChange={e => setShopForm({ ...shopForm, city: e.target.value })}
-                          className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#C85A32] outline-none"
+                          className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#00634E] outline-none"
                         />
                       </div>
 
@@ -747,7 +747,7 @@ export const CashierProfile: React.FC = () => {
                           required
                           value={shopForm.province}
                           onChange={e => setShopForm({ ...shopForm, province: e.target.value })}
-                          className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#C85A32] outline-none"
+                          className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#00634E] outline-none"
                         >
                           {SA_PROVINCES.map(prov => (
                             <option key={prov} value={prov} className="bg-white text-stone-900">{prov}</option>
@@ -762,7 +762,7 @@ export const CashierProfile: React.FC = () => {
                           value={shopForm.postal_code}
                           onChange={e => setShopForm({ ...shopForm, postal_code: e.target.value })}
                           placeholder="2000"
-                          className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#C85A32] outline-none"
+                          className="w-full h-11 bg-white border border-stone-200 rounded-xl px-4 text-xs text-stone-900 focus:border-[#00634E] outline-none"
                         />
                       </div>
                     </div>
@@ -772,7 +772,7 @@ export const CashierProfile: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isSavingShop}
-                      className="flex items-center gap-2 px-6 py-3 bg-[#C85A32] hover:bg-[#A94725] text-white rounded-xl text-xs font-bold transition shadow-lg shadow-[#C85A32]/20 cursor-pointer disabled:opacity-50"
+                      className="flex items-center gap-2 px-6 py-3 bg-[#00634E] hover:bg-[#004B3B] text-white rounded-xl text-xs font-bold transition shadow-lg shadow-[#00634E]/20 cursor-pointer disabled:opacity-50"
                     >
                       <Save className="w-4 h-4" />
                       <span>{isSavingShop ? 'Saving Profile...' : 'Save Shop Profile'}</span>
@@ -899,7 +899,7 @@ export const CashierProfile: React.FC = () => {
                     }
                   }
                 }}
-                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#C85A32] hover:bg-[#A94725] text-white transition-all cursor-pointer shadow-md shadow-[#C85A32]/10"
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#00634E] hover:bg-[#004B3B] text-white transition-all cursor-pointer shadow-md shadow-[#00634E]/10"
               >
                 Save Changes
               </button>
@@ -1066,7 +1066,7 @@ const RefundModal: React.FC<RefundModalProps> = ({ isOpen, onClose, hasApprovalA
       <div className="w-full max-w-5xl bg-white border border-stone-200 rounded-3xl p-8 lg:p-10 flex flex-col max-h-[90vh] shadow-2xl text-stone-900">
         <div className="flex items-center justify-between mb-6 border-b border-stone-100 pb-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200 text-[#C85A32]">
+            <div className="p-3 bg-amber-50 rounded-2xl border border-amber-200 text-[#00634E]">
               <RefreshCw className="w-6 h-6 animate-spin-slow" />
             </div>
             <div>
@@ -1086,7 +1086,7 @@ const RefundModal: React.FC<RefundModalProps> = ({ isOpen, onClose, hasApprovalA
                   key={t}
                   onClick={() => setFilter(t)}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                    filter === t ? 'bg-[#C85A32] text-white' : 'bg-stone-50 text-stone-500 hover:text-stone-950 border border-stone-200'
+                    filter === t ? 'bg-[#00634E] text-white' : 'bg-stone-50 text-stone-500 hover:text-stone-950 border border-stone-200'
                   }`}
                 >
                   {t === 'all' ? 'All Ledger' : t}
@@ -1138,7 +1138,7 @@ const RefundModal: React.FC<RefundModalProps> = ({ isOpen, onClose, hasApprovalA
           {/* RIGHT: FORM */}
           <div className="w-full md:w-72 space-y-4 shrink-0">
             <div className="p-6 bg-stone-50 border border-stone-200 rounded-2xl space-y-4 shadow-xs">
-              <h3 className="text-xs font-black uppercase tracking-widest text-[#C85A32]">Create Request</h3>
+              <h3 className="text-xs font-black uppercase tracking-widest text-[#00634E]">Create Request</h3>
               <form onSubmit={handleSubmit} className="space-y-3">
                 <div className="space-y-1">
                   <label className="text-[9px] font-bold text-stone-500 uppercase">Receipt #</label>
@@ -1146,7 +1146,7 @@ const RefundModal: React.FC<RefundModalProps> = ({ isOpen, onClose, hasApprovalA
                     required
                     value={form.receiptNumber}
                     onChange={e => setForm({...form, receiptNumber: e.target.value})}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-1.5 text-xs text-stone-900 focus:border-[#C85A32] outline-none font-mono"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-1.5 text-xs text-stone-900 focus:border-[#00634E] outline-none font-mono"
                     placeholder="REC-12345"
                   />
                 </div>
@@ -1156,7 +1156,7 @@ const RefundModal: React.FC<RefundModalProps> = ({ isOpen, onClose, hasApprovalA
                     required
                     value={form.itemId}
                     onChange={e => setForm({...form, itemId: e.target.value})}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-1.5 text-xs text-stone-900 focus:border-[#C85A32] outline-none font-mono"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-1.5 text-xs text-stone-900 focus:border-[#00634E] outline-none font-mono"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1166,7 +1166,7 @@ const RefundModal: React.FC<RefundModalProps> = ({ isOpen, onClose, hasApprovalA
                     type="number"
                     value={form.refundAmount}
                     onChange={e => setForm({...form, refundAmount: e.target.value})}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-1.5 text-xs text-stone-900 focus:border-[#C85A32] outline-none font-mono"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-1.5 text-xs text-stone-900 focus:border-[#00634E] outline-none font-mono"
                   />
                 </div>
                 <div className="space-y-1">
@@ -1176,13 +1176,13 @@ const RefundModal: React.FC<RefundModalProps> = ({ isOpen, onClose, hasApprovalA
                     value={form.reason}
                     onChange={e => setForm({...form, reason: e.target.value})}
                     rows={2}
-                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-1.5 text-xs text-stone-900 focus:border-[#C85A32] outline-none resize-none"
+                    className="w-full bg-white border border-stone-200 rounded-xl px-3 py-1.5 text-xs text-stone-900 focus:border-[#00634E] outline-none resize-none"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-2.5 bg-[#C85A32] hover:bg-[#A94725] text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-[#C85A32]/20 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2.5 bg-[#00634E] hover:bg-[#004B3B] text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all shadow-md shadow-[#00634E]/20 disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? 'Sending...' : 'Submit Request'}
                 </button>

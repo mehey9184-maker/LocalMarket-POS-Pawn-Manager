@@ -97,7 +97,7 @@ export const Inventory: React.FC = () => {
         };
       case 'Buy':
         return {
-          bg: 'bg-[#FDF0EA] text-[#C85A32] border-[#C85A32]/20',
+          bg: 'bg-[#E5F3EC] text-[#00634E] border-[#00634E]/20',
           label: 'Buy (Seller)'
         };
       case 'Pawn':
@@ -156,7 +156,7 @@ export const Inventory: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F5F6F8]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F3F6F4]">
       {/* Header Bar */}
       <div className="px-6 lg:px-8 py-5 bg-white border-b border-gray-200 shrink-0 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -176,7 +176,7 @@ export const Inventory: React.FC = () => {
                 placeholder="Search SKU, Title, Serial..." 
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                className="w-full bg-[#F8F9FA] border border-gray-200 rounded-xl pl-9 pr-3.5 py-2 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#C85A32] focus:bg-white transition-all"
+                className="w-full bg-[#F6F8F7] border border-gray-200 rounded-xl pl-9 pr-3.5 py-2 text-xs text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-[#00634E] focus:bg-white transition-all"
               />
             </div>
 
@@ -195,7 +195,7 @@ export const Inventory: React.FC = () => {
             {hasPermission('inventory') && (
               <button
                 onClick={() => setActiveTab('buy-pawn')}
-                className="flex items-center gap-2 px-4 py-2 bg-[#C85A32] text-white rounded-xl text-xs font-semibold shadow-xs hover:bg-[#A94725] transition shrink-0"
+                className="flex items-center gap-2 px-4 py-2 bg-[#00634E] text-white rounded-xl text-xs font-semibold shadow-xs hover:bg-[#004B3B] transition shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Stock</span>
@@ -207,16 +207,16 @@ export const Inventory: React.FC = () => {
         {/* STATUS TABS & PROVENANCE FILTER */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           {/* Status Tabs */}
-          <div className="flex items-center gap-1.5 p-1 bg-[#F5F6F8] rounded-xl border border-gray-200/80 w-fit">
+          <div className="flex items-center gap-1.5 p-1 bg-[#F3F6F4] rounded-xl border border-gray-200/80 w-fit">
             <button
               onClick={() => setTab('floor')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-2 ${
                 tab === 'floor' 
                   ? 'bg-white text-gray-900' 
                   : 'text-gray-500 hover:text-gray-900'
               }`}
             >
-              <Package className="w-3.5 h-3.5 text-[#C85A32]" />
+              <Package className="w-3.5 h-3.5 text-[#00634E]" />
               <span>Retail Floor</span>
               <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-gray-100 font-mono text-gray-600">
                 {floorItems.length}
@@ -225,7 +225,7 @@ export const Inventory: React.FC = () => {
 
             <button
               onClick={() => setTab('vault')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-2 ${
                 tab === 'vault' 
                   ? 'bg-white text-gray-900' 
                   : 'text-gray-500 hover:text-gray-900'
@@ -240,7 +240,7 @@ export const Inventory: React.FC = () => {
 
             <button
               onClick={() => setTab('pending')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-2 ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-2 ${
                 tab === 'pending' 
                   ? 'bg-white text-gray-900' 
                   : 'text-gray-500 hover:text-gray-900'
@@ -296,7 +296,7 @@ export const Inventory: React.FC = () => {
                     key={item.id}
                     layout
                     onClick={() => handleOpenItem(item)}
-                    className="bg-white border border-gray-200 hover:border-[#C85A32] rounded-2xl p-4 flex flex-col justify-between transition cursor-pointer group shadow-xs hover:shadow-md"
+                    className="bg-white border border-gray-200 hover:border-[#00634E] rounded-2xl p-4 flex flex-col justify-between transition cursor-pointer group shadow-xs hover:shadow-md"
                   >
                     <div className="space-y-3">
                       <div className="aspect-square rounded-xl bg-gray-100 overflow-hidden relative border border-gray-100">
@@ -335,7 +335,7 @@ export const Inventory: React.FC = () => {
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1 text-xs font-semibold text-[#C85A32] group-hover:translate-x-0.5 transition-transform">
+                      <div className="flex items-center gap-1 text-xs font-semibold text-[#00634E] group-hover:translate-x-0.5 transition-transform">
                         <span>View</span>
                         <ChevronRight className="w-3.5 h-3.5" />
                       </div>
@@ -369,7 +369,7 @@ export const Inventory: React.FC = () => {
               exit={{ opacity: 0, scale: 0.95 }}
               className="bg-white border border-gray-200 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl space-y-0"
             >
-              <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-[#F8F9FA]">
+              <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-[#F6F8F7]">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-gray-900 font-mono">{selectedItem.sku}</span>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-semibold border ${getAcquisitionBadge(selectedItem.acquisitionType).bg}`}>
@@ -399,7 +399,7 @@ export const Inventory: React.FC = () => {
                 {/* PROVENANCE CARD */}
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2 text-xs">
                   <div className="flex items-center gap-1.5 font-bold text-gray-800">
-                    <Info className="w-4 h-4 text-[#C85A32]" />
+                    <Info className="w-4 h-4 text-[#00634E]" />
                     <span>Provenance & Acquisition Source</span>
                   </div>
                   <p className="text-gray-600 leading-relaxed">
@@ -417,13 +417,13 @@ export const Inventory: React.FC = () => {
 
                 {/* FINANCIAL METRICS & PRICE EDIT */}
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-[#F8F9FA] border border-gray-200">
+                  <div className="p-3 rounded-xl bg-[#F6F8F7] border border-gray-200">
                     <div className="flex items-center justify-between">
                       <span className="text-gray-400 block font-medium">Retail Selling Price</span>
                       {hasPermission('pricing') && !isEditingPrice && (
                         <button
                           onClick={() => setIsEditingPrice(true)}
-                          className="text-[10px] text-[#C85A32] hover:underline font-bold flex items-center gap-0.5"
+                          className="text-[10px] text-[#00634E] hover:underline font-bold flex items-center gap-0.5"
                         >
                           <Edit2 className="w-3 h-3" /> Edit
                         </button>
@@ -435,7 +435,7 @@ export const Inventory: React.FC = () => {
                           type="number"
                           value={newPriceValue}
                           onChange={e => setNewPriceValue(e.target.value)}
-                          className="w-full bg-white border border-[#C85A32] rounded-lg px-2 py-1 text-sm font-bold font-mono outline-none"
+                          className="w-full bg-white border border-[#00634E] rounded-lg px-2 py-1 text-sm font-bold font-mono outline-none"
                         />
                         <input
                           type="text"
@@ -454,7 +454,7 @@ export const Inventory: React.FC = () => {
                           <button
                             onClick={handleSavePriceChange}
                             disabled={isSavingPrice}
-                            className="flex-1 py-1 bg-[#C85A32] text-white rounded text-[10px] font-bold flex items-center justify-center gap-1"
+                            className="flex-1 py-1 bg-[#00634E] text-white rounded text-[10px] font-bold flex items-center justify-center gap-1"
                           >
                             <Check className="w-3 h-3" /> Save
                           </button>
@@ -468,7 +468,7 @@ export const Inventory: React.FC = () => {
                   </div>
 
                   {canViewCostBasis && (
-                    <div className="p-3 rounded-xl bg-[#F8F9FA] border border-gray-200">
+                    <div className="p-3 rounded-xl bg-[#F6F8F7] border border-gray-200">
                       <span className="text-gray-400 block font-medium">Cost Basis (Immutable)</span>
                       <span className="text-base font-bold text-gray-700 font-mono mt-0.5 block">
                         R {selectedItem.costBasis ? selectedItem.costBasis.toLocaleString() : '0.00'}
@@ -476,14 +476,14 @@ export const Inventory: React.FC = () => {
                     </div>
                   )}
 
-                  <div className="p-3 rounded-xl bg-[#F8F9FA] border border-gray-200">
+                  <div className="p-3 rounded-xl bg-[#F6F8F7] border border-gray-200">
                     <span className="text-gray-400 block font-medium">Current Status</span>
                     <span className="text-xs font-bold text-gray-800 mt-0.5 block">
                       {selectedItem.status}
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#F8F9FA] border border-gray-200">
+                  <div className="p-3 rounded-xl bg-[#F6F8F7] border border-gray-200">
                     <span className="text-gray-400 block font-medium">Storage Location</span>
                     <span className="text-xs font-bold text-gray-800 mt-0.5 block">
                       {selectedItem.stockLocation || selectedItem.vaultLocation || 'Main Display'}
@@ -573,7 +573,7 @@ export const Inventory: React.FC = () => {
                 })()}
               </div>
 
-              <div className="px-6 py-3.5 border-t border-gray-100 bg-[#F8F9FA] flex justify-end">
+              <div className="px-6 py-3.5 border-t border-gray-100 bg-[#F6F8F7] flex justify-end">
                 <button
                   onClick={() => setSelectedItem(null)}
                   className="px-4 py-2 bg-gray-900 text-white rounded-xl text-xs font-semibold hover:bg-gray-800 transition"

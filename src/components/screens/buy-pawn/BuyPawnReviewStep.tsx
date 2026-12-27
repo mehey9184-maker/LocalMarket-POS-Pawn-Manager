@@ -48,7 +48,7 @@ export const BuyPawnReviewStep: React.FC<BuyPawnReviewStepProps> = ({
       <div className="flex items-center gap-3.5 mb-2">
         <div
           className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold ${
-            txType === 'buy' ? 'bg-[#FDF0EA] text-[#C85A32]' : 'bg-blue-50 text-blue-600'
+            txType === 'buy' ? 'bg-[#E5F3EC] text-[#00634E]' : 'bg-blue-50 text-blue-600'
           }`}
         >
           {txType === 'buy' ? <ShoppingBag className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
@@ -233,9 +233,9 @@ export const BuyPawnReviewStep: React.FC<BuyPawnReviewStepProps> = ({
               <button
                 onClick={onAddToBatch}
                 disabled={isFinalizing}
-                className="w-full flex items-center justify-center gap-2 bg-white border-2 border-gray-200 disabled:opacity-50 text-gray-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 hover:border-[#C85A32] hover:text-[#C85A32] transition group cursor-pointer"
+                className="w-full flex items-center justify-center gap-2 bg-white border-2 border-gray-200 disabled:opacity-50 text-gray-700 py-3.5 rounded-xl font-bold hover:bg-gray-50 hover:border-[#00634E] hover:text-[#00634E] transition group cursor-pointer"
               >
-                <Plus className="w-5 h-5 text-gray-400 group-hover:text-[#C85A32]" />
+                <Plus className="w-5 h-5 text-gray-400 group-hover:text-[#00634E]" />
                 Add Another Item to Batch
               </button>
             )}
@@ -247,7 +247,7 @@ export const BuyPawnReviewStep: React.FC<BuyPawnReviewStepProps> = ({
                 isFinalizing
                   ? 'bg-stone-300'
                   : txType === 'buy'
-                  ? 'bg-[#C85A32] hover:bg-[#A94725]'
+                  ? 'bg-[#00634E] hover:bg-[#004B3B]'
                   : 'bg-blue-600 hover:bg-blue-700'
               }`}
             >

@@ -59,7 +59,7 @@ export const MarketCheckCard: React.FC<MarketCheckCardProps> = ({
       <div className="bg-[#181818] border border-[#2A2A2A] rounded-2xl p-4 shadow-sm animate-pulse">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#E87A5D] animate-spin" />
+            <Sparkles className="w-4 h-4 text-[#19A17D] animate-spin" />
             <span className="font-bold text-xs text-gray-300 font-headline">MARKET CHECK</span>
           </div>
           <span className="text-[11px] text-gray-500 font-mono">Analyzing internal &amp; reference data...</span>
@@ -118,7 +118,7 @@ export const MarketCheckCard: React.FC<MarketCheckCardProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-[#2A2A2A] pb-3 mb-3">
         <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-[#C85A32]/10 border border-[#C85A32]/30 text-[#E87A5D]">
+          <div className="p-1.5 rounded-lg bg-[#00634E]/10 border border-[#00634E]/30 text-[#19A17D]">
             <TrendingUp className="w-4 h-4" />
           </div>
           <div>
@@ -182,7 +182,7 @@ export const MarketCheckCard: React.FC<MarketCheckCardProps> = ({
       <div className="bg-[#141414] p-3 rounded-xl border border-[#2A2A2A] flex items-center justify-between text-xs">
         <div>
           <span className="text-[10px] uppercase text-gray-400 font-semibold block">Suggested buy</span>
-          <span className="font-bold text-[#E87A5D] font-mono text-sm">{suggestedBuyStr}</span>
+          <span className="font-bold text-[#19A17D] font-mono text-sm">{suggestedBuyStr}</span>
         </div>
 
         {onApplySuggestedBuy && pricing.suggestedBuyLow && pricing.suggestedBuyHigh && (
@@ -193,7 +193,7 @@ export const MarketCheckCard: React.FC<MarketCheckCardProps> = ({
               setBuyApplied(true);
               setTimeout(() => setBuyApplied(false), 2000);
             }}
-            className="px-3 py-1.5 rounded-lg bg-[#C85A32] hover:bg-[#b04a25] text-white font-semibold text-xs transition flex items-center gap-1 shadow-xs"
+            className="px-3 py-1.5 rounded-lg bg-[#00634E] hover:bg-[#005440] text-white font-semibold text-xs transition flex items-center gap-1 shadow-xs"
           >
             {buyApplied ? <Check className="w-3.5 h-3.5" /> : null}
             <span>{buyApplied ? 'Applied' : 'Apply Range'}</span>
@@ -208,7 +208,7 @@ export const MarketCheckCard: React.FC<MarketCheckCardProps> = ({
           onClick={() => setShowWhy(!showWhy)}
           className="text-[11px] text-gray-400 hover:text-white flex items-center gap-1 transition"
         >
-          <Info className="w-3.5 h-3.5 text-[#E87A5D]" />
+          <Info className="w-3.5 h-3.5 text-[#19A17D]" />
           <span>Why this recommendation?</span>
           {showWhy ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
         </button>

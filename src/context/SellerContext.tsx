@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db';
 import { Seller, SellerTransaction, SellerTransactionStatus, SellerPaymentStatus, SellerReversalRecord } from '../types';
@@ -7,9 +7,14 @@ import { useSync } from './SyncContext';
 import { generateUniqueTransactionNumber } from '../utils/identifierGenerator';
 
 import { useAuth } from './AuthContext';
+import { isSupabaseConfigured } from '../services/supabase';
+import { sellersApi, sellerTransactionsApi } from '../services/supabaseApi';
+import { mergeSellerSnapshot } from '../services/sellerHydration';
 
 interface SellerContextType {
   sellers: Seller[];
+  refreshSellers: () => Promise<void>;
+  sellerSyncStatus: { isLoading: boolean; error: string | null };
   filteredSellers: Seller[];
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -26,13 +31,38 @@ interface SellerContextType {
 const SellerContext = createContext<SellerContextType | undefined>(undefined);
 
 export const SellerProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { queueSyncAction } = useSync();
-  const { shopId } = useAuth();
+  const { queueSyncAction, isOnline } = useSync();
+  const { shopId, profile, hasPermission } = useAuth();
+  const allowed = hasPermission('sellerAcquisitions');
+  const scope = `${shopId ?? ''}:${profile?.id ?? ''}:${allowed}`;
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  const requestRef = useRef(0);
+  const [sellerSyncStatus, setSellerSyncStatus] = useState<{isLoading:boolean;error:string|null}>({isLoading:false,error:null});
+  const refreshSellers = useCallback(async () => {
+    const request = ++requestRef.current;
+    if (!shopId || !allowed || !isOnline || !isSupabaseConfigured()) { setSellerSyncStatus({isLoading:false,error:null}); return; }
+    const current = () => scopeRef.current === scope && requestRef.current === request;
+    setSellerSyncStatus({isLoading:true,error:null});
+    try {
+      const rows = await sellersApi.getSellers({shopId});
+      if (!current()) return;
+      // Commit person records even if the optional transaction history pull fails.
+      await mergeSellerSnapshot(shopId, rows.map(sellersApi.mapRowToSeller), [], current);
+      const txs = await sellerTransactionsApi.getTransactions({shopId});
+      if (!current()) return;
+      await mergeSellerSnapshot(shopId, [], txs.map(sellerTransactionsApi.mapRowToTransaction), current);
+      if (current()) setSellerSyncStatus({isLoading:false,error:null});
+    } catch (error) {
+      if (current()) setSellerSyncStatus({isLoading:false,error:'Seller history could not refresh. Local records are retained.'});
+    }
+  }, [shopId, allowed, isOnline, scope]);
+  useEffect(() => { void refreshSellers(); return () => { requestRef.current++; }; }, [refreshSellers]);
   const [searchQuery, setSearchQuery] = useState('');
 
   const sellers = useLiveQuery(
-    () => shopId ? db.sellers.where('shopId').equals(shopId).sortBy('fullName') : Promise.resolve([] as Seller[]),
-    [shopId]
+    () => shopId && allowed ? db.sellers.where('shopId').equals(shopId).sortBy('fullName') : Promise.resolve([] as Seller[]),
+    [shopId, allowed]
   ) || [];
 
   const fuse = useMemo(() => new Fuse(sellers, {
@@ -201,6 +231,8 @@ export const SellerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   return (
     <SellerContext.Provider value={{
       sellers,
+      refreshSellers,
+      sellerSyncStatus,
       filteredSellers,
       searchQuery,
       setSearchQuery,

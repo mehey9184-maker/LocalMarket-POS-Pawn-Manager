@@ -323,7 +323,7 @@ const AnalysisWorkspace: React.FC = () => {
   }, [loanMetrics.activeLoans, loanSearch]);
 
   return (
-    <div className="flex-1 flex flex-col h-full w-full overflow-hidden bg-[#F5F6F8] text-[#1F2937]">
+    <div className="flex-1 flex flex-col h-full w-full overflow-hidden bg-[#F3F6F4] text-[#1F2937]">
       {/* ============================================================
           TOP BAR: TITLE & HORIZONTAL SUB-TAB STRIP
          ============================================================ */}
@@ -354,7 +354,7 @@ const AnalysisWorkspace: React.FC = () => {
                 e.stopPropagation();
                 handleScroll('left');
               }}
-              className={`shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] ${
+              className={`shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] ${
                 canScrollLeft
                   ? 'hover:bg-gray-50 hover:text-gray-900 cursor-pointer opacity-100 shadow-2xs'
                   : 'opacity-0 pointer-events-none'
@@ -386,13 +386,13 @@ const AnalysisWorkspace: React.FC = () => {
                   aria-selected={isActive}
                   tabIndex={0}
                   onClick={() => setActiveSection(tab.id)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] focus-visible:ring-offset-1 cursor-pointer ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] focus-visible:ring-offset-1 cursor-pointer ${
                     isActive
                       ? 'bg-white text-gray-900 shadow-xs border border-gray-200/80 font-bold'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-white/50 border border-transparent'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#C85A32]' : 'text-gray-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#00634E]' : 'text-gray-400'}`} />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -409,7 +409,7 @@ const AnalysisWorkspace: React.FC = () => {
                 e.stopPropagation();
                 handleScroll('right');
               }}
-              className={`shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C85A32] ${
+              className={`shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00634E] ${
                 canScrollRight
                   ? 'hover:bg-gray-50 hover:text-gray-900 cursor-pointer opacity-100 shadow-2xs'
                   : 'opacity-0 pointer-events-none'
@@ -507,8 +507,8 @@ const AnalysisWorkspace: React.FC = () => {
               </div>
 
               {/* ACCOUNTING DISTINCTION & DISCLAIMER NOTICE */}
-              <div className="bg-[#F8F9FA] rounded-xl border border-gray-200 p-3.5 flex items-start gap-3 text-xs text-gray-600">
-                <Info className="w-4 h-4 text-[#C85A32] shrink-0 mt-0.5" />
+              <div className="bg-[#F6F8F7] rounded-xl border border-gray-200 p-3.5 flex items-start gap-3 text-xs text-gray-600">
+                <Info className="w-4 h-4 text-[#00634E] shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-semibold text-gray-800">
                     Financial Distinction & Calculation Policy
@@ -588,37 +588,37 @@ const AnalysisWorkspace: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveTab('inventory')}
-                  className="flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-[#C85A32] hover:bg-[#FDF0EA]/30 transition group text-left cursor-pointer"
+                  className="flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-[#00634E] hover:bg-[#E5F3EC]/30 transition group text-left cursor-pointer"
                 >
                   <div>
-                    <p className="text-xs font-bold text-gray-900 group-hover:text-[#C85A32]">Open Inventory</p>
+                    <p className="text-xs font-bold text-gray-900 group-hover:text-[#00634E]">Open Inventory</p>
                     <p className="text-[11px] text-gray-500">Audit physical catalog & labels</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#C85A32] group-hover:translate-x-0.5 transition" />
+                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#00634E] group-hover:translate-x-0.5 transition" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('vault')}
-                  className="flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-[#C85A32] hover:bg-[#FDF0EA]/30 transition group text-left cursor-pointer"
+                  className="flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-[#00634E] hover:bg-[#E5F3EC]/30 transition group text-left cursor-pointer"
                 >
                   <div>
-                    <p className="text-xs font-bold text-gray-900 group-hover:text-[#C85A32]">Open Vault</p>
+                    <p className="text-xs font-bold text-gray-900 group-hover:text-[#00634E]">Open Vault</p>
                     <p className="text-[11px] text-gray-500">Manage pledges & forfeitures</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#C85A32] group-hover:translate-x-0.5 transition" />
+                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#00634E] group-hover:translate-x-0.5 transition" />
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('customers')}
-                  className="flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-[#C85A32] hover:bg-[#FDF0EA]/30 transition group text-left cursor-pointer"
+                  className="flex items-center justify-between p-3 rounded-xl border border-gray-200 hover:border-[#00634E] hover:bg-[#E5F3EC]/30 transition group text-left cursor-pointer"
                 >
                   <div>
-                    <p className="text-xs font-bold text-gray-900 group-hover:text-[#C85A32]">Open Customers</p>
+                    <p className="text-xs font-bold text-gray-900 group-hover:text-[#00634E]">Open Customers</p>
                     <p className="text-[11px] text-gray-500">View client registers & history</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#C85A32] group-hover:translate-x-0.5 transition" />
+                  <ArrowRight className="w-4 h-4 text-gray-400 group-hover:text-[#00634E] group-hover:translate-x-0.5 transition" />
                 </button>
               </div>
             </div>
@@ -715,7 +715,7 @@ const AnalysisWorkspace: React.FC = () => {
                     placeholder="Search receipt, cashier..."
                     value={salesSearch}
                     onChange={(e) => setSalesSearch(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-[#C85A32] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-[#00634E] focus:bg-white"
                   />
                 </div>
               </div>
@@ -895,8 +895,8 @@ const AnalysisWorkspace: React.FC = () => {
                 </div>
               </div>
 
-              <div className="text-xs text-gray-500 bg-[#FDF0EA]/50 border border-orange-200/50 rounded-xl p-3">
-                <span className="font-semibold text-[#C85A32]">Cost Accuracy & Valuation Note: </span>
+              <div className="text-xs text-gray-500 bg-[#E5F3EC]/50 border border-orange-200/50 rounded-xl p-3">
+                <span className="font-semibold text-[#00634E]">Cost Accuracy & Valuation Note: </span>
                 Items added without an explicit purchase amount are excluded from cost basis totals to maintain financial integrity. Total retail values reflect asking prices, not realized revenue or profit.
               </div>
             </div>
@@ -1079,7 +1079,7 @@ const AnalysisWorkspace: React.FC = () => {
                     placeholder="Search ticket, customer, item..."
                     value={loanSearch}
                     onChange={(e) => setLoanSearch(e.target.value)}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-[#C85A32] focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:border-[#00634E] focus:bg-white"
                   />
                 </div>
               </div>

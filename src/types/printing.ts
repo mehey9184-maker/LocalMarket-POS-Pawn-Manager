@@ -8,6 +8,7 @@ export interface PrintableDocument {
   refId: string;
   shopName: string;
   timestamp: string;
+  details?: { label: string; value: string }[];
   items: PrintableLineItem[];
   total: number;
 }

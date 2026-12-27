@@ -19,7 +19,7 @@ export const SellerHistoryDisplay: React.FC<SellerHistoryDisplayProps> = ({ sell
   return (
     <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-xs">
       <div className="flex items-center gap-2 mb-4">
-        <History className="w-4 h-4 text-[#C85A32]" />
+        <History className="w-4 h-4 text-[#00634E]" />
         <h5 className="text-xs font-semibold text-gray-800">Previous Seller Transactions</h5>
       </div>
       <div className="space-y-3 divide-y divide-gray-100">

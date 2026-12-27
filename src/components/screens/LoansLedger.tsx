@@ -37,11 +37,11 @@ const LoanCard: React.FC<{
     <div style={style} className="px-1 py-1.5">
       <div
         onClick={() => onClick(loan)}
-        className="bg-white rounded-xl p-4 border border-gray-200 hover:border-[#C85A32] hover:shadow-sm transition cursor-pointer flex flex-col justify-between gap-3 shadow-2xs group h-full"
+        className="bg-white rounded-xl p-4 border border-gray-200 hover:border-[#00634E] hover:shadow-sm transition cursor-pointer flex flex-col justify-between gap-3 shadow-2xs group h-full"
       >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-lg bg-[#FDF0EA] text-[#C85A32] font-mono font-bold text-xs border border-[#C85A32]/20">
+            <span className="px-2.5 py-0.5 rounded-lg bg-[#E5F3EC] text-[#00634E] font-mono font-bold text-xs border border-[#00634E]/20">
               {loan.ticketNumber}
             </span>
             <span className="text-[11px] text-gray-500 font-mono">
@@ -71,10 +71,10 @@ const LoanCard: React.FC<{
           </div>
         </div>
 
-        <div className="bg-[#F8F9FA] p-2.5 rounded-lg border border-gray-100 flex items-center justify-between group/cust">
+        <div className="bg-[#F6F8F7] p-2.5 rounded-lg border border-gray-100 flex items-center justify-between group/cust">
           <div className="flex items-center gap-3 min-w-0">
             <div className="relative shrink-0">
-              <div className="w-8 h-8 rounded-lg bg-[#FDF0EA] text-[#C85A32] flex items-center justify-center font-bold text-xs">
+              <div className="w-8 h-8 rounded-lg bg-[#E5F3EC] text-[#00634E] flex items-center justify-center font-bold text-xs">
                 {loan.customerName.charAt(0)}
               </div>
               <div className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white ${loan.daysElapsed < 15 ? 'bg-emerald-500' : 'bg-amber-500'}`} />
@@ -108,7 +108,7 @@ const LoanCard: React.FC<{
             />
           </div>
           <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-semibold text-gray-800 truncate group-hover:text-[#C85A32] transition-colors">
+            <h4 className="text-xs font-semibold text-gray-800 truncate group-hover:text-[#00634E] transition-colors">
               {loan.itemTitle}
             </h4>
             <p className="text-[10px] text-gray-400 font-mono truncate mt-0.5">
@@ -120,12 +120,12 @@ const LoanCard: React.FC<{
         <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between">
           <div>
             <span className="text-[10px] text-gray-400 uppercase font-mono block">Principal Loan</span>
-            <span className="text-sm font-bold text-[#C85A32] font-mono">
+            <span className="text-sm font-bold text-[#00634E] font-mono">
               R {loan.principal.toFixed(2)}
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-xs text-gray-500 group-hover:text-[#C85A32] font-medium transition">
+          <div className="flex items-center gap-1 text-xs text-gray-500 group-hover:text-[#00634E] font-medium transition">
             <span>{isRedeemed ? 'View Details' : 'Settle / Extend'}</span>
             <ChevronRight className="w-4 h-4" />
           </div>
@@ -267,7 +267,7 @@ export const LoansLedger: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-[#F5F6F8] p-4 sm:p-6 gap-4 relative overflow-hidden">
+    <div className="flex-1 flex flex-col h-full bg-[#F3F6F4] p-4 sm:p-6 gap-4 relative overflow-hidden">
       <div className="space-y-3 bg-white rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-xs shrink-0">
         <div className="relative w-full flex items-center">
           <div className="absolute left-3.5 flex items-center pointer-events-none text-gray-400">
@@ -278,21 +278,21 @@ export const LoansLedger: React.FC = () => {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by Customer Name, SA ID, Mobile (+27), or Ticket #..."
-            className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#F8F9FA] border border-gray-200 text-gray-900 placeholder-gray-400 font-mono text-xs sm:text-sm focus:border-[#C85A32] focus:bg-white focus:outline-none transition"
+            className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#F6F8F7] border border-gray-200 text-gray-900 placeholder-gray-400 font-mono text-xs sm:text-sm focus:border-[#00634E] focus:bg-white focus:outline-none transition"
           />
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
-          <button type="button" onClick={() => setFilterTab('all')} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${filterTab === 'all' ? 'bg-[#C85A32] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>
+          <button type="button" onClick={() => setFilterTab('all')} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${filterTab === 'all' ? 'bg-[#00634E] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>
             <span>All Active</span><span className="px-1.5 py-0.5 rounded-full bg-black/15 font-mono text-[10px]">{counts.all}</span>
           </button>
-          <button type="button" onClick={() => setFilterTab('expiring')} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${filterTab === 'expiring' ? 'bg-[#C85A32] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>
+          <button type="button" onClick={() => setFilterTab('expiring')} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${filterTab === 'expiring' ? 'bg-[#00634E] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span><span>Expiring Soon</span><span className="px-1.5 py-0.5 rounded-full bg-black/15 text-white font-mono text-[10px]">{counts.expiring}</span>
           </button>
-          <button type="button" onClick={() => setFilterTab('overdue')} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${filterTab === 'overdue' ? 'bg-[#C85A32] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>
+          <button type="button" onClick={() => setFilterTab('overdue')} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${filterTab === 'overdue' ? 'bg-[#00634E] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>
             <AlertTriangle className="w-3.5 h-3.5 text-red-500" /><span>Overdue</span><span className="px-1.5 py-0.5 rounded-full bg-black/15 text-white font-mono text-[10px]">{counts.overdue}</span>
           </button>
-          <button type="button" onClick={() => setFilterTab('redeemed')} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${filterTab === 'redeemed' ? 'bg-[#C85A32] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>
+          <button type="button" onClick={() => setFilterTab('redeemed')} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer ${filterTab === 'redeemed' ? 'bg-[#00634E] text-white shadow-xs' : 'bg-gray-100 border border-gray-200 text-gray-600 hover:text-gray-900'}`}>
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /><span>Redeemed</span><span className="px-1.5 py-0.5 rounded-full bg-black/15 text-white font-mono text-[10px]">{counts.redeemed}</span>
           </button>
         </div>
@@ -300,7 +300,7 @@ export const LoansLedger: React.FC = () => {
         {activeCustomer && (
           <div className="pt-2.5 border-t border-gray-100 flex items-center justify-between text-xs">
             <span className="text-gray-500">Filtered by client: <strong className="text-gray-900 font-headline">{activeCustomer.fullName}</strong></span>
-            <button type="button" onClick={() => setFilterOnlyActiveCustomer(prev => !prev)} className="text-[#C85A32] hover:text-[#A94725] font-mono text-[11px] underline">
+            <button type="button" onClick={() => setFilterOnlyActiveCustomer(prev => !prev)} className="text-[#00634E] hover:text-[#004B3B] font-mono text-[11px] underline">
               {filterOnlyActiveCustomer ? 'Show all customers' : `Focus on ${activeCustomer.fullName}`}
             </button>
           </div>
@@ -315,8 +315,7 @@ export const LoansLedger: React.FC = () => {
             <p className="text-xs text-gray-500 mt-1">Try clearing filters or search terms.</p>
           </div>
         ) : (
-          <AutoSizer>
-            {({ height, width }: any) => {
+          <AutoSizer renderProp={({ height = 0, width = 0 }) => {
               const columnCount = width > 768 ? 2 : 1;
               const columnWidth = width / columnCount;
               const rowCount = Math.ceil(filteredLoans.length / columnCount);
@@ -351,8 +350,7 @@ export const LoansLedger: React.FC = () => {
                   }}
                 </VirtualList>
               );
-            }}
-          </AutoSizer>
+            }} />
         )}
       </div>
 
@@ -361,10 +359,10 @@ export const LoansLedger: React.FC = () => {
           <div onClick={() => setSelectedLoanForDrawer(null)} className="absolute inset-0 bg-black/40 backdrop-blur-xs animate-in fade-in" />
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
             <div className="w-screen max-w-md bg-white border-l border-gray-200 shadow-2xl flex flex-col h-full animate-in slide-in-from-right duration-200">
-              <div className="p-4 bg-[#F8F9FA] border-b border-gray-200 flex items-center justify-between shrink-0">
+              <div className="p-4 bg-[#F6F8F7] border-b border-gray-200 flex items-center justify-between shrink-0">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-[#C85A32] font-mono">{selectedLoanForDrawer.ticketNumber}</span>
+                    <span className="text-xs font-bold text-[#00634E] font-mono">{selectedLoanForDrawer.ticketNumber}</span>
                     <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-200 text-gray-700 font-mono">Shelf: {selectedLoanForDrawer.vaultShelf}</span>
                   </div>
                   <h3 className="text-sm font-bold text-gray-900 font-headline mt-1">Counter Settlement Terminal</h3>
@@ -372,12 +370,12 @@ export const LoansLedger: React.FC = () => {
                 <button type="button" onClick={() => setSelectedLoanForDrawer(null)} className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"><X className="w-5 h-5" /></button>
               </div>
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                <div className="p-3.5 bg-[#F8F9FA] rounded-xl border border-gray-200 space-y-2.5">
+                <div className="p-3.5 bg-[#F6F8F7] rounded-xl border border-gray-200 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-xs font-bold text-gray-900">{selectedLoanForDrawer.customerName}</p>
                       <p className="text-[11px] text-gray-500 font-mono mt-0.5">SA ID: {selectedLoanForDrawer.customerIdNumber}</p>
-                      <p className="text-[11px] text-[#C85A32] font-mono">{selectedLoanForDrawer.customerMobile}</p>
+                      <p className="text-[11px] text-[#00634E] font-mono">{selectedLoanForDrawer.customerMobile}</p>
                     </div>
                     <div className="w-12 h-12 rounded-lg bg-white border border-gray-200 overflow-hidden shrink-0">
                       <img src={selectedLoanForDrawer.itemImageUrl} alt={selectedLoanForDrawer.itemTitle} className="w-full h-full object-cover" />
@@ -392,12 +390,12 @@ export const LoansLedger: React.FC = () => {
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-gray-700 uppercase tracking-wider font-mono block">Choose Action</label>
                   <div className="grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => setSettlementOption('redeem')} className={`p-3 rounded-xl border text-left flex flex-col justify-between transition ${settlementOption === 'redeem' ? 'bg-[#FDF0EA] border-[#C85A32] text-[#C85A32] shadow-xs' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
-                      <div className="flex items-center justify-between"><CheckCircle2 className="w-4 h-4 text-[#C85A32]" /><span className="text-[10px] font-mono text-[#C85A32] font-bold">Release Asset</span></div>
+                    <button type="button" onClick={() => setSettlementOption('redeem')} className={`p-3 rounded-xl border text-left flex flex-col justify-between transition ${settlementOption === 'redeem' ? 'bg-[#E5F3EC] border-[#00634E] text-[#00634E] shadow-xs' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+                      <div className="flex items-center justify-between"><CheckCircle2 className="w-4 h-4 text-[#00634E]" /><span className="text-[10px] font-mono text-[#00634E] font-bold">Release Asset</span></div>
                       <span className="text-xs font-bold mt-2 text-gray-900">Full Redemption</span>
                       <span className="text-[11px] font-mono text-gray-500 mt-0.5">R {selectedLoanForDrawer.totalRedemptionAmount.toFixed(2)}</span>
                     </button>
-                    <button type="button" onClick={() => setSettlementOption('extend')} className={`p-3 rounded-xl border text-left flex flex-col justify-between transition ${settlementOption === 'extend' ? 'bg-[#FDF0EA] border-[#C85A32] text-[#C85A32] shadow-xs' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
+                    <button type="button" onClick={() => setSettlementOption('extend')} className={`p-3 rounded-xl border text-left flex flex-col justify-between transition ${settlementOption === 'extend' ? 'bg-[#E5F3EC] border-[#00634E] text-[#00634E] shadow-xs' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}>
                       <div className="flex items-center justify-between"><RotateCcw className="w-4 h-4 text-emerald-600" /><span className="text-[10px] font-mono text-emerald-600 font-bold">+30 Days</span></div>
                       <span className="text-xs font-bold mt-2 text-gray-900">Extend Loan</span>
                       <span className="text-[11px] font-mono text-gray-500 mt-0.5">R {selectedLoanForDrawer.extensionFee.toFixed(2)}</span>
@@ -406,19 +404,19 @@ export const LoansLedger: React.FC = () => {
                 </div>
 
                 {settlementOption === 'redeem' && (
-                  <div className="bg-[#F8F9FA] rounded-xl p-3.5 border border-gray-200 space-y-2 text-xs font-mono">
+                  <div className="bg-[#F6F8F7] rounded-xl p-3.5 border border-gray-200 space-y-2 text-xs font-mono">
                     <h4 className="text-xs font-bold text-gray-900 font-headline uppercase tracking-wider mb-2">Full Redemption Breakdown</h4>
                     <div className="flex justify-between text-gray-600"><span>Principal Amount:</span><span className="text-gray-900 font-bold">R {selectedLoanForDrawer.principal.toFixed(2)}</span></div>
-                    <div className="flex justify-between text-gray-600"><span>NCA Interest (5.00%/mo):</span><span className="text-[#C85A32]">R {selectedLoanForDrawer.monthlyInterest.toFixed(2)}</span></div>
+                    <div className="flex justify-between text-gray-600"><span>NCA Interest (5.00%/mo):</span><span className="text-[#00634E]">R {selectedLoanForDrawer.monthlyInterest.toFixed(2)}</span></div>
                     <div className="flex justify-between text-gray-600"><span>Storage &amp; Admin Fee:</span><span className="text-gray-700">R {selectedLoanForDrawer.monthlyStorageAdminFee.toFixed(2)}</span></div>
-                    <div className="pt-2 border-t border-gray-200 flex justify-between items-baseline"><span className="text-xs font-bold text-gray-900">Total Due:</span><span className="text-lg font-bold text-[#C85A32]">R {selectedLoanForDrawer.totalRedemptionAmount.toFixed(2)}</span></div>
+                    <div className="pt-2 border-t border-gray-200 flex justify-between items-baseline"><span className="text-xs font-bold text-gray-900">Total Due:</span><span className="text-lg font-bold text-[#00634E]">R {selectedLoanForDrawer.totalRedemptionAmount.toFixed(2)}</span></div>
                   </div>
                 )}
 
                 {settlementOption === 'extend' && (
-                  <div className="bg-[#F8F9FA] rounded-xl p-3.5 border border-gray-200 space-y-2 text-xs font-mono">
+                  <div className="bg-[#F6F8F7] rounded-xl p-3.5 border border-gray-200 space-y-2 text-xs font-mono">
                     <h4 className="text-xs font-bold text-gray-900 font-headline uppercase tracking-wider mb-2">30-Day Extension Fee</h4>
-                    <div className="flex justify-between text-gray-600"><span>Monthly Interest:</span><span className="text-[#C85A32]">R {selectedLoanForDrawer.monthlyInterest.toFixed(2)}</span></div>
+                    <div className="flex justify-between text-gray-600"><span>Monthly Interest:</span><span className="text-[#00634E]">R {selectedLoanForDrawer.monthlyInterest.toFixed(2)}</span></div>
                     <div className="flex justify-between text-gray-600"><span>Vault Storage/Admin:</span><span className="text-gray-700">R {selectedLoanForDrawer.monthlyStorageAdminFee.toFixed(2)}</span></div>
                     <div className="pt-2 border-t border-gray-200 flex justify-between items-baseline"><span className="text-xs font-bold text-gray-900">Fee Due:</span><span className="text-lg font-bold text-emerald-600">R {selectedLoanForDrawer.extensionFee.toFixed(2)}</span></div>
                   </div>
@@ -427,13 +425,13 @@ export const LoansLedger: React.FC = () => {
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-gray-700 uppercase tracking-wider font-mono block">Payment Tender</label>
                   <div className="grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => setTenderMethod('cash')} className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${tenderMethod === 'cash' ? 'bg-[#FDF0EA] border-[#C85A32] text-[#C85A32] shadow-xs' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}><Banknote className="w-3.5 h-3.5 text-emerald-600" /><span>Cash Tender</span></button>
-                    <button type="button" onClick={() => setTenderMethod('card')} className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${tenderMethod === 'card' ? 'bg-[#FDF0EA] border-[#C85A32] text-[#C85A32] shadow-xs' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}><CreditCard className="w-3.5 h-3.5 text-blue-600" /><span>Card / POS</span></button>
+                    <button type="button" onClick={() => setTenderMethod('cash')} className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${tenderMethod === 'cash' ? 'bg-[#E5F3EC] border-[#00634E] text-[#00634E] shadow-xs' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}><Banknote className="w-3.5 h-3.5 text-emerald-600" /><span>Cash Tender</span></button>
+                    <button type="button" onClick={() => setTenderMethod('card')} className={`py-2 px-3 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 transition ${tenderMethod === 'card' ? 'bg-[#E5F3EC] border-[#00634E] text-[#00634E] shadow-xs' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'}`}><CreditCard className="w-3.5 h-3.5 text-blue-600" /><span>Card / POS</span></button>
                   </div>
                 </div>
               </div>
-              <div className="p-4 bg-[#F8F9FA] border-t border-gray-200 space-y-2 shrink-0">
-                <button type="button" disabled={isProcessing} onClick={handleExecuteSettlement} className="w-full py-3 px-4 rounded-xl bg-[#C85A32] hover:bg-[#b04d29] disabled:bg-stone-200 disabled:text-stone-400 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer">
+              <div className="p-4 bg-[#F6F8F7] border-t border-gray-200 space-y-2 shrink-0">
+                <button type="button" disabled={isProcessing} onClick={handleExecuteSettlement} className="w-full py-3 px-4 rounded-xl bg-[#00634E] hover:bg-[#005440] disabled:bg-stone-200 disabled:text-stone-400 text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer">
                   {isProcessing ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
