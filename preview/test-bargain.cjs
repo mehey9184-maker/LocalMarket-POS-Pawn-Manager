@@ -42,6 +42,11 @@ async function run() {
       const quote=async total=>{
         await click('counter')
         await page.locator('[name=offer]').fill(total)
+        const preview=page.locator('#demoform [role=status]')
+        const budget=await page.evaluate(()=>state.bargains[Number(document.querySelector('[data-act=counter]').dataset.id)].budget)
+        const difference=Math.round(Number(total)*100)-Math.round(budget*100)
+        assert.ok((await preview.innerText()).includes(difference===0?'On budget':difference>0?'above budget':'below budget'))
+        assert.equal(await page.locator('#demoform [type=submit]').innerText(),'Send demo counteroffer')
         await page.locator('#demoform [type=submit]').click()
         await drain(page)
         assert.equal(await page.locator('.modal').count(),0)
@@ -148,8 +153,8 @@ async function run() {
         await page.locator('nav [data-page=orders]').click()
         const card=page.locator('.ordercards .panel').nth(2)
         assert.ok((await card.innerText()).includes(await page.evaluate(()=>money(199.95))))
-        for(const status of ['Preparing','Ready','Collected']){
-          await card.getByRole('button',{name:status,exact:true}).click()
+        for(const [action,status] of [['Start preparing','Preparing'],['Mark ready','Ready'],['Confirm collection','Collected']]){
+          await card.getByRole('button',{name:action,exact:true}).click()
           await drain(page)
           assert.equal((await read()).orders[2].status,status,await page.locator('#toast').textContent())
         }

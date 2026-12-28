@@ -21,7 +21,7 @@ function tasks(data){
   return [
     ['orders','Orders to prepare',data.orders.filter(o=>o.cancellation?.state!=='Pending' && ['Paid · demo','Accepted','Preparing'].includes(o.status)).length],
     ...(data.orders.some(o=>o.cancellation?.state==='Pending')?
-      [['orders','Cancellation requests',data.orders.filter(o=>o.cancellation?.state==='Pending').length]]:[]),
+      [['orders','Cancellation requests',data.orders.filter(o=>o.cancellation?.state==='Pending').length,'cancel']]:[]),
     ['bargain','Open Bargains',data.bargains.filter(b=>b.status==='Open').length],
     ['support','Cases awaiting review',data.cases.filter(c=>c.status==='Awaiting review').length]
   ];
@@ -29,7 +29,7 @@ function tasks(data){
 function shopSummary(t){
   try{
     const raw=localStorage.getItem(storageKey(t));
-    if(raw===null)return '';
+    if(raw===null)return '<small class="business-summary">'+esc(shops[t].name)+'</small>';
     const data=decode(raw,shops[t]);
     return '<small class="business-summary">'+esc(displayName(data,shops[t]))+' · '+
       tasks(data).reduce((n,row)=>n+row[2],0)+' tasks pending</small>';
@@ -69,21 +69,71 @@ function select(t){
 }
 function go(p){page=p;query='';render();window.scrollTo({top:0})}
 function available(p){return p.qty-p.reserved}
+// One labelled icon set for shop selection, navigation and common actions.
+const symbols={
+  furniture:'M5 10V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M6 14v-2a2 2 0 0 0-4 0v5q0 2 2 2h16q2 0 2-2v-5a2 2 0 0 0-4 0v2zM5 19v2m14-2v2',
+  electronics:'M2 4h20v13H2zM12 17v3m-5 0h10',
+  fashion:'M8 3l-6 3 2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0z',
+  hardware:'M21 6a6 6 0 0 1-8 8l-7 7a2 2 0 0 1-3-3l7-7a6 6 0 0 1 8-8l-4 4 3 3z',
+  general:'M4 11v10h16V11M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0zM9 21v-6h6v6',
+  pawn:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',
+  overview:'M3 3h7v9H3zM14 3h7v5h-7zM3 16h7v5H3zM14 12h7v9h-7z',
+  catalogue:'M3 4h18v16H3zM9 4v16m4-11h4m-4 5h3',
+  stock:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5',
+  orders:'M8 5H5v16h14V5h-3M9 3h6v4H9zM9 12h6m-6 4h4',
+  bargain:'M5 4h14q3 0 3 3v9q0 3-3 3h-9l-6 3v-3q-2 0-2-3V7q0-3 3-3zM7 9h10m-10 5h6',
+  fulfilment:'M3 17V5h12v12H9m6-9h4l3 5v4h-2m-5 0h1M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0m11 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  support:'M9 4L3 10l6 6M3 10h12a6 6 0 0 1 0 12h-4',
+  reports:'M3 3v18h18M8 16v-5m5 5V5m5 11V9',
+  settings:'M3 7h5m5 0h8M3 17h10m5 0h3M8 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+  check:'M4 12l5 5L20 6',
+  card:'M2 5h20v14H2zM2 10h20M6 15h4',
+  close:'M6 6l12 12M6 18L18 6',
+  next:'M9 5l7 7-7 7',receive:'M4 13v7h16v-7M12 3v12m-5-5 5 5 5-5'
+};
+function glyph(name){
+  return '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[name]+'"/></svg>';
+}
+function navItem([k,label]){
+  const short={overview:'Home',catalogue:'Products',stock:'Stock',orders:'Orders',bargain:'Bargains',
+    fulfilment:'Handover',special:{fashion:'Sizes',electronics:'Serials',general:'Offers',hardware:'Quotes',furniture:'Storage'}[type],
+    support:'Returns',reports:'Reports',settings:'Settings'};
+  return '<button data-page="'+k+'" '+(page===k?'aria-current="page"':'')+'>'+
+    glyph(k==='special'?type:k)+'<span class="wide-label">'+esc(label)+'</span><span class="short-label">'+short[k]+'</span></button>';
+}
 function brand(){return '<div class="brand"><img src="/brand/localmarket-mark.svg" alt=""><div>LocalMarket <small>Business Dashboard</small></div></div>'}
-function choose(){closeEditor();state=null;type=null;shop=null;location.hash='choose';document.title='LocalMarket Dashboard · Choose business';app.innerHTML='<section class="picker">'+brand()+'<div class="hero"><span class="eyebrow">Business setup · step 1</span><h1>What kind of business are you running?</h1><p>Your answer determines the dashboard layout, catalogue fields, tools and operating workflows. Switch between these fictional businesses to see the difference.</p></div><div class="choices">'+Object.entries(shops).map(([k,s])=>'<button class="choice" data-type="'+k+'" style="--a:'+s.color+';--soft:'+s.soft+'"><span class="choiceicon">'+s.icon+'</span><h2>'+s.title+'</h2><p>'+s.intro+'</p>'+shopSummary(k)+'<b>Preview this business →</b></button>').join('')+'<a class="choice" href="/" style="--a:#00634e;--soft:#e5f3ec"><span class="choiceicon">▣</span><h2>Pawn & second-hand specialist</h2><p>Open the existing POS and pawn workspace with collateral, identity, vault and register tools.</p><b>Open specialist dashboard ↗</b></a></div><div class="note"><strong>One business platform, different workspaces.</strong> Business type controls presentation and eligible modules, not the verification of a licence or authority. Pawn, restricted goods and finance require separate checks. No real registration occurs here.</div></section>'}
-function header(){let label=tabs.find(x=>x[0]===page)?.[1]||shop.special;return '<div class="mast"><div><span class="eyebrow">'+esc(shop.title)+'</span><h1>'+esc(label)+'</h1><p>'+esc(displayName(state,shop))+' · fictional review shop</p></div><div class="actions"><button data-act="choose">Change business</button><a class="btn" href="/">Specialist workspace ↗</a></div></div>'}
+function choose(){closeEditor();state=null;type=null;shop=null;location.hash='choose';document.title='LocalMarket Dashboard · Choose business';app.innerHTML='<section class="picker">'+brand()+'<div class="hero"><h1>What kind of business do you run?</h1><p>Choose a shop to open its dashboard. You can switch at any time.</p></div><div class="choices">'+Object.entries(shops).map(([k,s])=>'<button class="choice" data-type="'+k+'" style="--a:'+s.color+';--soft:'+s.soft+'"><span class="choiceicon">'+glyph(k)+'</span><h2>'+s.title+'</h2><p>'+s.intro+'</p>'+shopSummary(k)+'<b>Open shop '+glyph('next')+'</b></button>').join('')+'<a class="choice" href="/" style="--a:#00634e;--soft:#e5f3ec"><span class="choiceicon">'+glyph('pawn')+'</span><h2>Pawn & second-hand specialist</h2><p>Open the existing POS and pawn workspace with collateral, identity, vault and register tools.</p><b>Open specialist dashboard ↗</b></a></div><div class="note"><strong>One business platform, different workspaces.</strong> Business type controls presentation and eligible modules, not the verification of a licence or authority. Pawn, restricted goods and finance require separate checks. No real registration occurs here.</div></section>'}
+function header(){let label=tabs.find(x=>x[0]===page)?.[1]||shop.special;return '<div class="mast"><div><span class="eyebrow">'+esc(shop.title)+'</span><h1>'+esc(label)+'</h1><p>'+esc(displayName(state,shop))+'</p></div><div class="actions"><button data-act="choose">Change business</button><a class="btn" href="/">Specialist workspace ↗</a></div></div>'}
 function render(){if(!shop)return choose();document.title='LocalMarket Dashboard · '+shop.title;if(!state){
   app.innerHTML=panel(esc(shop.title),'<p>Cannot open this fictional shop. Check your browser storage or choose another business. Resetting removes only this shop’s saved demo data.</p><div class="actions"><button data-type="'+type+'">Try again</button><button data-act="choose">Change business</button>'+(snapshot!==undefined?'<button data-act="reset">Reset fictional shop</button>':'')+'</div>');
   return;
 }
-app.innerHTML='<div class="shell '+type+'" style="--accent:'+shop.color+';--soft:'+shop.soft+';--bg:'+shop.bg+'"><aside class="side">'+brand()+'<div class="shopbadge"><b>'+esc(displayName(state,shop))+'</b><small>'+esc(shop.title)+' · Owner demo</small></div><nav aria-label="Business navigation">'+[...tabs.slice(0,6),['special',shop.special],...tabs.slice(6)].map(([k,v])=>'<button data-page="'+k+'" '+(page===k?'aria-current="page"':'')+'>'+esc(v)+'</button>').join('')+'</nav><div class="sub">Review only · no live account</div></aside><section class="work">'+header()+views[page]()+'</section></div>'}
-function card(p,i){return '<article class="product"><img src="/business/images/p'+p.image+'.webp" alt="Illustrative demo product"><div class="pbody"><span class="badge">'+(p.published?'Listed (demo)':'Draft')+'</span><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.variant)+' · '+esc(p.id)+'</p><p><strong>'+money(p.price)+'</strong> · '+available(p)+' available</p><button data-act="toggle" data-id="'+i+'">'+(p.published?'Unlist demo':'List demo')+'</button>'+
+app.innerHTML='<div class="shell '+type+'" style="--accent:'+shop.color+';--soft:'+shop.soft+';--bg:'+shop.bg+'"><aside class="side">'+brand()+'<div class="shopbadge"><b>'+esc(displayName(state,shop))+'</b><small>'+esc(shop.title)+' · Owner demo</small></div><nav aria-label="Business navigation">'+[...tabs.slice(0,6),['special',shop.special],...tabs.slice(6)].map(navItem).join('')+'</nav><div class="sub">Review only · no live account</div></aside><section class="work">'+header()+views[page]()+'</section></div>'}
+function card(p,i){return '<article class="product"><img src="/business/images/p'+p.image+'.webp" alt="Illustrative demo product"><div class="pbody"><span class="badge '+(p.published?'listed':'draft')+'">'+(p.published?'Listed (demo)':'Draft')+'</span><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.variant)+' · '+esc(p.id)+'</p><p><strong>'+money(p.price)+'</strong> · '+available(p)+' available</p><button data-act="toggle" data-id="'+i+'">'+(p.published?'Unlist demo':'List demo')+'</button>'+
   (page==='catalogue'?'<div class="actions sku-actions"><button data-act="price" data-id="'+i+'">Edit price</button><button data-act="variant" data-id="'+i+'">Add variant</button></div>':'')+'</div></article>'}
 function panel(title,body){return '<section class="panel"><h2>'+title+'</h2>'+body+'</section>'}
 function stats(){return [['Listed demo products',state.products.filter(p=>p.published).length,'Review catalogue'],[shop.stockLabel,state.products.reduce((n,p)=>n+available(p),0),'Excludes reservations'],['Online orders',state.orders.filter(o=>!['Delivered','Collected','Cancelled','Rejected'].includes(o.status)).length,'Synthetic only'],['Needs attention',state.products.filter(p=>available(p)<=2).length+state.orders.filter(o=>o.cancellation?.state==='Pending').length+state.cases.filter(c=>c.status==='Awaiting review').length,shop.attention]].map(x=>'<div class="metric"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b><span>'+esc(x[2])+'</span></div>').join('')}
-function overview(){return '<section class="banner"><div><span class="eyebrow" style="color:inherit">Your workspace</span><h2>'+esc(shop.hero)+'</h2><p>'+esc(shop.detail)+'</p><button class="btn" data-page="catalogue">Manage catalogue →</button></div><img src="/business/images/p'+state.products[0].image+'.webp" alt="Illustrative product"></section><div class="metrics">'+stats()+'</div><div class="panels">'+panel('Today’s tasks','<div class="row"><div><strong>'+esc(shop.special)+'</strong><p class="muted">'+esc(shop.attention)+'</p></div><button data-page="special">Open workspace</button></div><div class="row"><div><strong>Prepare paid orders</strong><p class="muted">Collection or LocalRide only.</p></div><button data-page="orders">Orders</button></div><div class="row"><div><strong>Review a Bargain</strong><p class="muted">No automatic payment.</p></div><button data-page="bargain">Bargains</button></div>')+panel('Inventory watch',state.products.map((p,i)=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><small>'+available(p)+' available · '+p.reserved+' reserved</small></div><button data-page="stock">Stock</button></div>').join(''))+'</div>'+panel(type==='fashion'?'Featured collection':'Catalogue preview','<div class="gridcards">'+state.products.slice(0,3).map(card).join('')+'</div>')}
-function catalogue(){let matching=state.products.map((p,i)=>[p,i]).filter(([p])=>(p.name+' '+p.variant+' '+p.id).toLowerCase().includes(query.toLowerCase()));return panel('Products and variants','<p class="muted">Manage sample product listings, prices and business-specific details. Never use demo imagery as verified stock.</p><div class="controls"><input id="filter" aria-label="Search products" placeholder="Search SKU, model, variant…" value="'+esc(query)+'"><button class="primary" data-act="newproduct">Add sample product</button></div><div class="gridcards">'+matching.map(([p,i])=>card(p,i)).join('')+'</div>')}
-function stock(){return panel('Stock and receiving','<p class="muted">Receive stock from a supplier into '+esc(shop.location.toLowerCase())+'. Reserved stock is never counted as available.</p><div class="table-wrap"><table><thead><tr><th>Product / SKU</th><th>'+esc(shop.attributes)+'</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Action</th></tr></thead><tbody>'+state.products.map((p,i)=>'<tr><td><strong>'+esc(p.name)+'</strong><br><small>'+p.id+'</small></td><td>'+esc(p.variant)+'</td><td>'+p.qty+'</td><td>'+p.reserved+'</td><td>'+available(p)+'</td><td><button data-act="receive" data-id="'+i+'">Receive stock</button></td></tr>').join('')+'</tbody></table></div>')+receivingHistory()}
+function overview(){
+  const jobs=tasks(state).filter(row=>row[2]>0);
+  const next=jobs.map(([key,label,count,kind])=>{
+    const focus=key==='orders'?state.orders.findIndex(o=>kind==='cancel'?o.cancellation?.state==='Pending':
+      o.cancellation?.state!=='Pending'&&['Paid · demo','Accepted','Preparing'].includes(o.status)):-1;
+    const context=key==='support'?state.cases.find(c=>c.order&&c.status==='Awaiting review')?.order:'';
+    return '<button class="job" data-page="'+key+'" '+(focus>=0?'data-focus="'+focus+'" ':'')+'data-context="'+esc(context||'')+'">'+glyph(key)+
+      '<span>'+esc(label)+'</span><b>'+count+'</b>'+glyph('next')+'</button>';
+  }).join('');
+  const inventory=state.products.map((p,i)=>'<div class="row inventory-line"><div><strong>'+esc(p.name)+'</strong><small>'+
+    esc(p.variant)+' · '+available(p)+' available · '+p.reserved+' reserved</small></div>'+
+    '<button data-act="receive" data-id="'+i+'">'+glyph('receive')+'Receive stock</button></div>').join('');
+  return '<section class="banner"><div><h2>'+esc(shop.hero)+'</h2><button class="btn" data-page="catalogue">'+
+    glyph('catalogue')+'Manage catalogue</button></div><img src="/business/images/p'+state.products[0].image+
+    '.webp" alt="Illustrative product"></section><div class="panels">'+
+    panel('Today’s tasks',next||'<p>No pending tasks</p>')+panel('Inventory watch',inventory)+
+    '</div><div class="metrics">'+stats()+'</div>'+panel(type==='fashion'?'Featured collection':'Catalogue preview',
+      '<div class="gridcards">'+state.products.slice(0,3).map(card).join('')+'</div>');
+}
+function catalogue(){let matching=state.products.map((p,i)=>[p,i]).filter(([p])=>(p.name+' '+p.variant+' '+p.id).toLowerCase().includes(query.toLowerCase()));return panel('Products and variants','<p class="muted">Sample photos only. Check each variant before listing.</p><div class="controls"><input id="filter" type="search" aria-label="Search products" placeholder="Search name, SKU or variant" value="'+esc(query)+'"><button class="primary" data-act="newproduct">Add sample product</button></div><div class="gridcards">'+(matching.length?matching.map(([p,i])=>card(p,i)).join(''):'<p role="status">No matching products. Try another name or SKU.</p>')+'</div>')}
+function stock(){return panel('Stock and receiving','<p class="muted">Receive stock from a supplier into '+esc(shop.location.toLowerCase())+'. Reserved stock is never counted as available.</p><div class="table-wrap inventory"><table><thead><tr><th>Product / SKU</th><th>'+esc(shop.attributes)+'</th><th>On hand</th><th>Reserved</th><th>Available</th><th>Action</th></tr></thead><tbody>'+state.products.map((p,i)=>'<tr><td><strong>'+esc(p.name)+'</strong><br><small>'+p.id+'</small></td><td>'+esc(p.variant)+'</td><td data-label="On hand">'+p.qty+'</td><td data-label="Reserved">'+p.reserved+'</td><td data-label="Available">'+available(p)+'</td><td><button data-act="receive" data-id="'+i+'">'+glyph('receive')+'Receive stock</button></td></tr>').join('')+'</tbody></table></div>')+receivingHistory()}
 const normalized=value=>value.trim().replace(/\s+/g,' ').toLowerCase();
 function receivingHistory(){
   const suppliers=new Map();
@@ -104,6 +154,26 @@ function receivingHistory(){
   return (directory?panel('Suppliers',directory):'')+
     panel('Sample receiving history',rows||'<p class="empty">No receiving entries yet.</p>');
 }
+function stockError(name,message){
+  const form=$('#demoform');
+  form.querySelector('[aria-invalid]')?.oninput();
+  const input=form.elements[name];
+  input.focus();
+  input.select();
+  input.setAttribute('aria-invalid','true');
+  input.setAttribute('aria-describedby','stock-error');
+  const warning=$('#stock-error')||document.createElement('small');
+  warning.id='stock-error';
+  warning.setAttribute('role','alert');
+  warning.textContent=message;
+  input.after(warning);
+  input.oninput=()=>{
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    warning.remove();
+  };
+  return false;
+}
 function receiveStock(p){
   const previous=state.receipts.find(r=>r.sku===p.id);
   modal('Receive stock – '+esc(p.name)+' · '+esc(p.variant)+' · '+esc(p.id),[
@@ -112,12 +182,13 @@ function receiveStock(p){
     {name:'reference',label:'Delivery note reference (optional)',optional:true}
   ],d=>{
     const qty=Number(d.qty),supplier=d.supplier.trim(),reference=d.reference.trim();
-    if(!supplier || !Number.isSafeInteger(qty) || qty<1 || qty>10000 || !Number.isSafeInteger(p.qty+qty)){
-      toast('Enter a supplier and 1 to 10,000 whole units.');return false;
+    if(!supplier)return stockError('supplier','Enter a supplier name.');
+    if(!Number.isSafeInteger(qty) || qty<1 || qty>10000 || !Number.isSafeInteger(p.qty+qty)){
+      return stockError('qty','Enter 1 to 10,000 whole units.');
     }
     if(reference && state.receipts.some(r=>r.sku===p.id && normalized(r.supplier)===normalized(supplier) &&
         normalized(r.reference||'')===normalized(reference))){
-      toast('Already received this SKU on this supplier delivery note.');return false;
+      return stockError('reference','Already received this SKU on this delivery note. Check the reference.');
     }
     p.qty+=qty;
     state.receipts.unshift({sku:p.id,name:p.name,variant:p.variant,qty,supplier,reference,at:Date.now()});
@@ -187,8 +258,10 @@ function connectionNotice(){
 }
 function orderButton(o,i){
   const next=nextStatus(o),payment=o.status==='Pending payment';
+  const verbs={Preparing:'Start preparing',Ready:'Mark ready',Collected:'Confirm collection',
+    'Handed to LocalRide':'Confirm LocalRide handover',Delivered:'Confirm delivery',Accepted:'Accept order'};
   const decision=(action,label)=>'<button data-act="decision" data-decision="'+action+'" data-id="'+i+
-    '" data-ref="'+esc(o.id)+'" '+(navigator.onLine?'':'disabled')+'>'+label+'</button>';
+    '" data-ref="'+esc(o.id)+'" '+(navigator.onLine?'':'disabled')+'>'+glyph(action==='approve'?'check':'close')+' '+label+'</button>';
   if(o.connected && ['Cancelled','Rejected'].includes(o.status))
     return '<strong>Stock released</strong><p>No refund confirmed. Review payment separately.</p>';
   if(o.connected && o.cancellation?.state==='Pending')
@@ -200,7 +273,8 @@ function orderButton(o,i){
   if(!next)return '<strong>Closed demo order</strong>';
   return '<button '+(payment?'':'class="primary" ')+'data-act="'+(payment?'payorder':'advance')+
     '" data-id="'+i+'" data-order="'+esc(o.id)+'" data-from="'+esc(o.status)+'" data-shop="'+type+'" '+
-    (navigator.onLine?'':'disabled')+'>'+(payment?'Simulate verified payment':next==='Accepted'?'Accept order':next)+'</button>'+reject;
+    (navigator.onLine?'':'disabled')+'>'+glyph(payment?'card':next==='Preparing'?'stock':'check')+' '+
+    (payment?'Simulate verified payment':verbs[next]||next)+'</button>'+reject;
 }
 function orderHistory(o){
   if(!o.events?.length)return '';
@@ -216,8 +290,8 @@ function orders(){
       '<h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small>';
     return panel(esc(o.id),'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div>'+summary+'<p>'+money(orderGoods(o))+' · demo merchandise</p><p class="muted">'+
       (o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+
-      orderButton(o,i)+orderHistory(o)+
-      '<p><button data-page="support" data-context="'+esc(o.id)+'">Order support</button></p>');
+      '<div class="workflow-actions">'+orderButton(o,i)+'</div>'+orderHistory(o)+
+      '<p><button data-page="support" data-context="'+esc(o.id)+'">'+glyph('support')+' Order support</button></p>');
   }).join('')+'</div>';
 }
 function refreshOrders(){
@@ -369,7 +443,7 @@ function bargain(){
     const p=state.products[b.item],open=b.status==='Open',sent=b.status==='Counter sent';
     const button=(act,text,primary=false)=>'<button '+(primary?'class="primary" ':'')+
       'data-act="'+act+'" data-id="'+i+'" data-shop="'+type+'" data-request="'+esc(b.id)+
-      '" data-rev="'+(b.revision||0)+'" '+(navigator.onLine?'':'disabled')+'>'+text+'</button>';
+      '" data-rev="'+(b.revision||0)+'" '+(navigator.onLine?'':'disabled')+'>'+glyph(act==='counter'?'bargain':act==='decline'?'close':act==='exact'?'check':'next')+' '+text+'</button>';
     let actions='';
     if(open)actions='<div class="actions">'+button('exact','Accept exact match',true)+
       button('counter','Counteroffer')+button('decline','Decline')+'</div>';
@@ -444,8 +518,22 @@ function bargainAction(button){
   modal('Send a counteroffer (demo)',[{...priceField(b.offer??p.price*b.qty),name:'offer',label:'Goods total in rand'}],data=>{
     const total=sellingPrice(data.offer);
     if(total!==null)submit(total);
+    else $('#demoform [name=offer]').focus();
     return false;
   });
+  const form=$('#demoform'),input=form.elements.offer;
+  form.querySelector('[type=submit]').textContent='Send demo counteroffer';
+  const summary=document.createElement('p');
+  summary.setAttribute('role','status');
+  form.prepend(summary);
+  const preview=()=>{
+    const delta=Math.round(Number(input.value)*100)-Math.round(b.budget*100);
+    summary.textContent=p.name+' × '+b.qty+' · Goods budget '+money(b.budget)+' · '+
+      (!input.validity.valid||Number(input.value)<1?'Enter a valid goods total':
+        delta?money(Math.abs(delta)/100)+(delta>0?' above budget':' below budget'):'On budget');
+  };
+  input.addEventListener('input',preview);
+  preview();
 }
 function fulfilment(){return connectionNotice()+panel('Collection and LocalRide','<p>Merchant prepares items for collection or LocalRide handover. Merchant-arranged delivery is not available.</p>'+state.orders.map((o,i)=>'<div class="row"><div><strong>'+esc(o.id)+' · '+esc(state.products[o.item].name)+'</strong><small>'+esc(state.products[o.item].id)+' · '+esc(state.products[o.item].variant)+' × '+o.qty+'</small><p>'+esc(o.method)+' · '+esc(o.status)+'</p></div><button data-page="orders" data-focus="'+i+'">Order details</button></div>').join(''))}
 function special(){return panel(esc(shop.special),'<p>'+esc(shop.detail)+'</p>'+state.products.map(p=>'<div class="row"><div><strong>'+esc(p.name)+'</strong><p class="muted">'+esc(p.variant)+' · '+esc(p.spec)+'</p></div><span class="badge">'+esc(p.location)+'</span></div>').join('')+'<div class="note">These are category-specific sample fields. Real product identifiers, safety documents, delivery quotes, supplier contracts and warranties still require verified records.</div>')}
@@ -480,7 +568,7 @@ function supportForm(key,reply,linked=false){
     '<label>'+(reply?'Message':'Sample buyer request')+
     '<input name="message" required maxlength="300" autocomplete="off" value="'+esc(draft.message||'')+'"></label>'+
     '<label><input type="checkbox" name="evidence" '+(draft.evidence?'checked':'')+'> Sample evidence · no upload</label>'+
-    '<div class="actions">'+(reply?'<button type="button" data-act="quick">Quick reply</button>':'')+
+    '<div class="actions">'+(reply?'<button type="button" data-act="quick">'+glyph('bargain')+' Quick reply</button>':'')+
     '<button type="submit" class="primary" '+(navigator.onLine?'':'disabled')+'>'+
     (reply?'Add demo message':'Record demo request')+'</button></div></form>';
 }
@@ -502,9 +590,9 @@ function caseRow(c){
   return '<div class="row" data-case="'+esc(c.id)+'"><div><strong>'+esc(c.id)+' · '+esc(c.title)+'</strong>'+
     (o?'<small>'+esc(o.id)+' · '+esc(c.stage)+' at submission</small>':'')+'<p>'+esc(c.status)+'</p></div>'+
     (c.status==='Awaiting review'?'<button data-act="reviewcase" data-case-id="'+esc(c.id)+'" data-shop="'+type+'" '+
-      (navigator.onLine?'':'disabled')+'>Mark reviewed</button>':'<span class="badge">Review recorded</span>')+
+      (navigator.onLine?'':'disabled')+'>'+glyph('check')+' Mark reviewed</button>':'<span class="badge">Review recorded</span>')+
     (c.connected && o && !c.approval && c.status==='Awaiting review' && approvedGoods(o)<o.goods?
-      '<button data-act="refund" data-case-id="'+esc(c.id)+'" '+(navigator.onLine?'':'disabled')+'>Approve simulated refund</button>':'')+
+      '<button data-act="refund" data-case-id="'+esc(c.id)+'" '+(navigator.onLine?'':'disabled')+'>'+glyph('card')+' Approve simulated refund</button>':'')+
     (o?'<details class="case-thread" '+(drafts()['reply:'+c.id]?'open':'')+'><summary>Messages and history ('+
       (c.entries||[]).length+')</summary><ol>'+log+'</ol>'+supportForm('reply:'+c.id,true,c.connected)+'</details>':'')+'</div>';
 }
@@ -675,6 +763,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
      return false;
    });
    const form=$('#demoform'),input=form.elements.target;
+   form.querySelector('[type=submit]').textContent='Approve simulated refund';
    input.max=o.goods/100;
    const note=document.createElement('p');
    form.prepend(note);
