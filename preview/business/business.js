@@ -470,11 +470,11 @@ function storeDraft(key,value){
     sessionStorage.setItem(supportKey(),JSON.stringify(all));
   }catch{toast('Draft storage unavailable in this tab.')}
 }
-function supportForm(key,reply){
+function supportForm(key,reply,linked=false){
   const draft=drafts()[key]||{};
   const options=caseTypes.map(t=>'<option '+(draft.reason===t?'selected':'')+'>'+t+'</option>').join('');
   return '<form class="support-form" data-draft="'+esc(key)+'" data-shop="'+type+'">'+
-    (reply?'<label>Message from<select name="sender"><option>Merchant</option><option '+
+    (linked?'<input type="hidden" name="sender" value="Merchant">':reply?'<label>Message from<select name="sender"><option>Merchant</option><option '+
       (draft.sender==='Sample buyer'?'selected':'')+'>Sample buyer</option></select></label>':
       '<label>Request type<select name="reason">'+options+'</select></label>')+
     '<label>'+(reply?'Message':'Sample buyer request')+
@@ -484,6 +484,17 @@ function supportForm(key,reply){
     '<button type="submit" class="primary" '+(navigator.onLine?'':'disabled')+'>'+
     (reply?'Add demo message':'Record demo request')+'</button></div></form>';
 }
+const linkedReasons=['Request a return','Dispute','Request a refund'];
+function approvedGoods(o){
+  return state.cases.filter(c=>c.connected && c.order===o.id).reduce((sum,c)=>sum+(c.approval?.amount||0),0);
+}
+function refundSummary(o){
+  const approved=approvedGoods(o);
+  if(!approved)return '';
+  const net=o.goods-approved;
+  return '<p>Simulated refunds approved: '+money(approved/100)+' · Remaining goods: '+money(net/100)+
+    ' · Projected commission: '+money(Math.round(net*5/100)/100)+'</p><small>Delivery unchanged. No money moved.</small>';
+}
 function caseRow(c){
   const o=state.orders.find(x=>x.id===c.order);
   const log=(c.entries||[]).map(e=>'<li><strong>'+esc(e.sender)+'</strong> · '+stamp(e.at)+
@@ -492,8 +503,10 @@ function caseRow(c){
     (o?'<small>'+esc(o.id)+' · '+esc(c.stage)+' at submission</small>':'')+'<p>'+esc(c.status)+'</p></div>'+
     (c.status==='Awaiting review'?'<button data-act="reviewcase" data-case-id="'+esc(c.id)+'" data-shop="'+type+'" '+
       (navigator.onLine?'':'disabled')+'>Mark reviewed</button>':'<span class="badge">Review recorded</span>')+
+    (c.connected && o && !c.approval && c.status==='Awaiting review' && approvedGoods(o)<o.goods?
+      '<button data-act="refund" data-case-id="'+esc(c.id)+'" '+(navigator.onLine?'':'disabled')+'>Approve simulated refund</button>':'')+
     (o?'<details class="case-thread" '+(drafts()['reply:'+c.id]?'open':'')+'><summary>Messages and history ('+
-      (c.entries||[]).length+')</summary><ol>'+log+'</ol>'+supportForm('reply:'+c.id,true)+'</details>':'')+'</div>';
+      (c.entries||[]).length+')</summary><ol>'+log+'</ol>'+supportForm('reply:'+c.id,true,c.connected)+'</details>':'')+'</div>';
 }
 function support(){
   const o=state.orders.find(x=>x.id===supportOrder)||state.orders[0];
@@ -508,6 +521,7 @@ function support(){
   return panel('Returns and after-sales',intro+notice+legacy+
     '<label>Order<select id="support-order">'+list+'</select></label>'+
     '<p>'+(o.connected?o.lines.map(l=>esc(l.sku)+' · '+esc(l.variant)+' × '+l.qty).join('<br>'):esc(p.id)+' · '+esc(p.variant)+' × '+o.qty)+' · '+esc(o.status)+' · '+money(orderGoods(o))+'</p>'+
+    (o.connected?refundSummary(o):'')+
     '<p class="muted">'+supportTips[type]+' Use fictional details only. No messages leave this device.</p>'+
     '<details '+(drafts()[key]?'open':'')+'><summary>New demo request</summary>'+supportForm(key,false)+'</details>'+
     state.cases.filter(c=>c.order===o.id).map(caseRow).join(''));
@@ -547,6 +561,11 @@ async function submitSupport(el,action){
     const at=Date.now();
     const id=review?el.dataset.caseId:key.slice('reply:'.length);
     let c=state.cases.find(x=>x.id===id);
+    if(o?.connected && window.sharedShop && (c?.connected || (key==='new:'+o.id && linkedReasons.includes(data.reason)))){
+      if(c && c.order!==o.id)return;
+      return window.sharedShop.review(o,{task:review?'review':c?'reply':'open',reason:data.reason,caseId:c?.id,
+        revision:c?.entries.length,details:text,file:!!data.evidence},key);
+    }
     if(review){
       if(!c || c.status!=='Awaiting review' || (c.order && c.order!==o?.id))return;
       c.status='Reviewed · no refund';
@@ -639,6 +658,35 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  }
  if(['payorder','advance','bargainpay'].includes(a))return submitOrder(b);
  if(['exact','counter','decline','buyeraccept','expire','rival','sampleRequest'].includes(a))return bargainAction(b);
+ if(a==='refund'){
+   const c=state.cases.find(x=>x.connected&&x.id===b.dataset.caseId);
+   const o=state.orders.find(x=>x.connected&&x.id===c?.order);
+   if(!o||!window.sharedShop||c.approval||!navigator.onLine)return;
+   const previous=approvedGoods(o);
+   modal('Approve simulated refund · '+esc(c.id),[
+     {name:'target',label:'New total approved for this order (R)',type:'number',min:(previous+1)/100,step:'0.01'}
+   ],d=>{
+     const target=Math.round(Number(d.target)*100);
+     if(!/^\d+(?:\.\d{1,2})?$/.test(d.target)||!Number.isSafeInteger(target)||target<=previous||target>o.goods){
+       toast('Enter a higher total within the original goods amount.');return false;
+     }
+     closeEditor();
+     window.sharedShop.review(o,{task:'approve',caseId:c.id,revision:c.entries.length,target,previous});
+     return false;
+   });
+   const form=$('#demoform'),input=form.elements.target;
+   input.max=o.goods/100;
+   const note=document.createElement('p');
+   form.prepend(note);
+   const update=()=>{
+     note.textContent='Goods '+money(o.goods/100)+' · Already approved '+money(previous/100)+
+       ' · Additional approval '+money(Math.max(0,Number(input.value)-previous/100))+
+       '. Delivery excluded. No money will move.';
+   };
+   input.addEventListener('input',update);update();
+   form.querySelector('[type=submit]').textContent='Approve simulated refund';
+   return;
+ }
  if(a==='reviewcase')return submitSupport(b,'review');
  if(a==='quick'){
    const field=b.form.elements.message;

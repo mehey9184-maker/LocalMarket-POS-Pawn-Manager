@@ -1,6 +1,6 @@
 # LocalMarket paired catalogue
 
-Use this branch with LocalMarket-for-clients branch feature/customer-local-cancellation.
+Use this branch with LocalMarket-for-clients branch feature/customer-local-refunds.
 This opt-in synthetic practice pair runs on one trusted computer. Do not expose it through a proxy or port forwarding.
 The merchant API has no account authentication and stores full synthetic preview snapshots. Use fictional data only.
 
@@ -34,8 +34,7 @@ Shop SKU numbers are scoped to each shop. PostgreSQL allocates distinct customer
 
 POST /api/checkout on 4781 accepts hold, pay, release and status for a random per-checkout token.
 Amounts and fees use integer cents. PostgreSQL stores the 15-minute holds, paid order IDs
-and shop snapshots. The connected payment is fictional. Bargain checkout, messages,
-other support cases, refunds and courier operations remain separate simulations.
+and shop snapshots. The connected payment is fictional. Bargain checkout, general chat and courier operations remain separate simulations.
 
 Open Online orders in each shop and use Accept order. POST /api/orders on 4782 checks
 the expected previous status. Repeating an old transition cannot advance a second time.
@@ -62,7 +61,26 @@ The merchant API checks the displayed order revision. When another decision wins
 check the latest order before retrying. Status polling reconciles lost replies.
 The customer checkout token scopes requests to the matching merchant order.
 Only the original cancellation details and sample evidence flag are shared.
-Follow-ups remain browser-local. This rehearsal neither authorizes nor executes refunds.
+Cancellation follow-ups remain browser-local. This rehearsal neither authorizes nor executes refunds.
 
 Run the checkout suite above for competing decisions, duplicate submissions,
 independent reservations, lost responses and browser recovery. Use fictional data only.
+
+## Shared after-sales cases
+
+Run node local-catalogue/test-refunds.cjs ../LocalMarket separately from the other suites.
+Use Returns & warranty and select the merchant order. The paired apps share new return,
+dispute and refund cases, messages, review status and sample evidence flags. No files are sent.
+An order can have one case for each of those reasons. The merchant can review without
+a refund or approve a simulated amount. Neither action restocks products or makes a payment.
+
+Enter the new cumulative merchandise approval total. For example, after R120.25 was
+approved on one case, R150.00 on another case adds R29.75. The dialog displays the
+increment before confirmation. Each case allows one approval. PostgreSQL serializes
+the decision with the shop snapshot and checks the case revision, prior approved
+balance and paid goods ceiling. Stale decisions require review. The amount excludes
+delivery. The case panel shows projected commission at 5% of remaining merchandise.
+The original receipt, financial records and gross demo reports remain unchanged.
+
+Only fictional data belongs here. This is a local approval rehearsal with no money
+movement, automatic return intake, adjudication service or real refund processor.

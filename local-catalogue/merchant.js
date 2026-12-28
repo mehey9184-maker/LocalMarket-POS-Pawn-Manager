@@ -29,8 +29,9 @@ window.sharedShop=(()=>{
       if(!background)lock(false)
       if(first)select(location.hash.slice(1))
       else if(type && localStorage.getItem(storageKey(type))!==snapshot){
-        const view=page
+        const view=page,selected=supportOrder || (view==='support'?document.querySelector('#support-order')?.value:'')
         select(type)
+        if(view==='support')supportOrder=selected
         if(state && view!==page)go(view)
       }
     }catch{
@@ -89,10 +90,30 @@ window.sharedShop=(()=>{
       setTimeout(()=>{if(button.isConnected && navigator.onLine)button.disabled=false},600)
     }
   }
-  return {write,advance,start(){
+  async function review(o,fields,draftKey){
+    if(busy||!ready||!navigator.onLine)return toast('Reconnect and check the current case.')
+    const kind=type
+    revision++
+    lock(true)
+    let saved
+    try{
+      const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({kind,id:o.id,action:'support',...fields}),signal:AbortSignal.timeout(5000)})
+      if(r.ok)saved=await r.json()
+      if(saved&&draftKey&&kind===type)storeDraft(draftKey,null)
+    }catch{}finally{lock(false)}
+    await refresh()
+    if(!saved)return toast('Check the case history before retrying. The request may have been saved.')
+    if(type===kind&&page==='support'){
+      const thread=Array.from(app.querySelectorAll('[data-case]')).find(el=>el.dataset.case===saved.caseId)
+      if(thread)thread.querySelector('details').open=true
+      toast('Case updated in the local demo.')
+    }
+  }
+  return {write,advance,review,start(){
     refresh()
     window.addEventListener('online',refresh)
     window.addEventListener('focus',refresh)
-    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment'].includes(page)))refresh(true)},2500)
+    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment','support'].includes(page)))refresh(true)},2500)
   }}
 })()

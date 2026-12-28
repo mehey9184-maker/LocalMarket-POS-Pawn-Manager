@@ -1,6 +1,7 @@
 'use strict'
 const {randomUUID}=require('node:crypto')
 const {isDeepStrictEqual}=require('node:util')
+const {support,summary}=require('./support.cjs')
 const merchants={furniture:0,electronics:3,fashion:1,general:6,hardware:4}
 const paid='Paid · demo'
 const active=[paid,'Preparing','Ready']
@@ -17,7 +18,8 @@ function ordinaryClaims(shop,i){
 // connected orders, rename a reserved SKU or free another buyer's reservation.
 function compatible(old,next){
   const linked=s=>s.orders.filter(o=>o.connected)
-  return isDeepStrictEqual(linked(old),linked(next)) && old.products.every((p,i)=>{
+  const shared=s=>s.cases.filter(c=>c.connected)
+  return isDeepStrictEqual(shared(old),shared(next)) && isDeepStrictEqual(linked(old),linked(next)) && old.products.every((p,i)=>{
     const q=next.products[i]
     return q && (!p.reserved || (q.name===p.name && q.variant===p.variant)) &&
       q.reserved-ordinaryClaims(next,i)===p.reserved-ordinaryClaims(old,i)
@@ -90,6 +92,12 @@ async function setup(pool,clock=Date.now){
       await db.query("INSERT INTO market_checkouts VALUES($1,'held',$2,$3)",[token,until,JSON.stringify(saved)])
       return [200,{state:'held',until}]
     }
+    if(op==='support'){
+      const g=row.groups.find(g=>g.id===input.id)
+      if(row.state!=='paid'||!g)return [404,{}]
+      const result=support({shops,change,now},g.kind,input,false)
+      if(result[0]!==200)return result
+    }
     if(op==='cancel'){
       const g=row.groups.find(g=>g.id===input.id)
       if(row.state!=='paid'||!g)return [404,{}]
@@ -128,7 +136,8 @@ async function setup(pool,clock=Date.now){
     const orders=row.state==='paid'?row.groups.map(g=>{
       const o=shops.get(g.kind).orders.find(o=>o.id===g.id)
       return {id:o.id,status:o.status,issue:o.issue,cancellation:o.cancellation,
-        revision:o.events.length,at:o.events.at(-1).at}
+        revision:o.events.length+(o.supportRevision||0),at:o.events.at(-1).at,
+        ...summary(shops.get(g.kind),o)}
     }):[]
     return [200,{state:row.state,until:Number(row.expires),orders}]
   }
@@ -179,8 +188,11 @@ async function setup(pool,clock=Date.now){
     for await(const chunk of req){raw+=chunk;if(raw.length>64000)return send(413,{})}
     try{input=JSON.parse(raw)}catch{return send(400,{})}
     if(!input||(!merchant&&(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(input.token)||
-      !['hold','pay','release','status','cancel'].includes(input.op))))return send(422,{})
-    const result=await transaction(ctx=>merchant?advance(ctx,input):checkout(ctx,input))
+      !['hold','pay','release','status','cancel','support'].includes(input.op))))return send(422,{})
+    const result=await transaction(ctx=>{
+      if(!merchant)return checkout(ctx,input)
+      return input.action==='support'?support(ctx,input.kind,input,true):advance(ctx,input)
+    })
     send(...result)
   }
   return {post,expire,compatible}

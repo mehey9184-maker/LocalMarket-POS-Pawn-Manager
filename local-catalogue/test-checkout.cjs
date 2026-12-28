@@ -298,5 +298,13 @@ async function decisionBrowser(m,c,id){
   await m.waitForFunction(()=>state.orders[0].status==='Rejected')
 
   assert.equal(await c.evaluate(()=>S.orders[0].payment),'Confirmed')
+  await c.goto(client+'/#support?order='+second)
+  const request=c.locator('[data-form=case]')
+  await request.locator('select').selectOption('Request a refund')
+  await request.locator('textarea').fill('Rejected order review')
+  await request.locator('button').click()
+  await c.waitForFunction(()=>S.tickets.some(t=>t.shared))
+  assert.equal(await c.evaluate(()=>S.orders[0].events.filter(e=>e.title==='Order rejected by shop').length),1)
+  console.log('PASS refund request on rejected order does not repeat rejection timeline')
   console.log('PASS customer help, offline draft, delayed double tap, dropped responses, reload, approval, stock reuse, rejection')
 }
