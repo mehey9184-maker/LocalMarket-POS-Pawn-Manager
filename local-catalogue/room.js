@@ -1,0 +1,103 @@
+// Shared by the two loopback pages. Only acknowledge messages actually fetched.
+window.ChatRoom=(()=>{
+  const paths={
+    send:'M3 4l18 8-18 8 3-8zM6 12h15',back:'M20 12H4m7-7-7 7 7 7',
+    next:'M12 4v16m-6-6 6 6 6-6',chat:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',
+    bag:'M4 7h16l1 14H3zM9 10V6a3 3 0 0 1 6 0v4',
+    tag:'M3 3h9l10 10-9 9L3 12zM8 8h.1',box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
+    clip:'M20 11l-8 8a6 6 0 0 1-9-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8',
+    seen:'M1 12l5 5L17 6M10 15l2 2L23 6',sent:'M4 12l5 5L20 6'
+  }
+  const icon=k=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+  const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+  const clock=new Intl.DateTimeFormat('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+  const day=new Intl.DateTimeFormat('en-ZA',{timeZone:'Africa/Johannesburg',day:'numeric',month:'short',year:'numeric'})
+  const money=n=>'R '+(n/100).toFixed(2)
+  const status=m=>m.read?'Read':m.delivered?'Delivered':'Sent'
+  const kind=t=>({product:'bag',request:'tag',order:'box'}[t.context.split('/')[0]]||'chat')
+  function bubble(m,mine,retry='',buyer=false){
+    const state=m.status||status(m)
+    const check=state==='Sent'?'sent':['Delivered','Read'].includes(state)?'seen':null
+    const shared=m.product?'<div class="lc-share">'+icon('bag')+esc(m.product.name+' · '+m.product.variant)+
+      (buyer?' <a href="#product/'+m.product.id+'">View product</a>':'')+'</div>':''
+    return '<div class="bubble lc-msg '+(mine?'mine':'')+'"><span>'+esc(m.text)+'</span>'+shared+
+      '<small>'+clock.format(m.at)+(mine?' '+(check?icon(check):'')+esc(state==='Failed'?'Unconfirmed':state):'')+
+      '</small>'+retry+'</div>'
+  }
+  function log(id,messages,render,unread,typing){
+    let date='',split=false
+    const incoming=messages.findLast(m=>m.from==='buyer'||m.mine===false)
+    const content=messages.map(m=>{
+      const next=day.format(m.at)
+      let html=next!==date?'<small class="lc-day">'+next+'</small>':''
+      date=next
+      if(!split&&unread(m)){split=true;html+='<div class="lc-divider">New messages</div>'}
+      return html+render(m)
+    }).join('')
+    return '<div class="lc-stream"><div role="log" tabindex="0" aria-label="Conversation" data-last="'+esc(incoming?.key||incoming?.id)+'" data-log="'+esc(id)+'">'+
+      (content||'<p>Ask about stock, condition or collection.</p>')+
+      (typing?'<small class="lc-typing">Typing…</small>':'')+
+      '</div><button type="button" class="lc-jump" hidden>'+icon('next')+' Latest</button></div>'
+  }
+  const positions=new Map()
+  const near=el=>el.scrollHeight-el.clientHeight-el.scrollTop<24
+  let observer
+  function bind(){
+    const el=document.querySelector('.lc-stream [role=log]')
+    if(!el||el.dataset.bound)return
+    el.dataset.bound='1'
+    const jump=el.nextElementSibling,key=el.dataset.log
+    const save=()=>{
+      if(!el.isConnected)return
+      jump.hidden=near(el)
+      positions.set(key,jump.hidden?null:el.scrollTop)
+    }
+    el.scrollTop=positions.get(key)??el.scrollHeight
+    save()
+    observer?.disconnect()
+    observer=new ResizeObserver(()=>{
+      if(!el.isConnected)return
+      if(positions.get(key)==null)el.scrollTop=el.scrollHeight
+      save()
+    })
+    observer.observe(el)
+    el.onscroll=save
+    jump.onclick=()=>{el.scrollTop=el.scrollHeight;save()}
+  }
+  function visible(id){
+    const el=document.querySelector('.lc-stream [role=log]')
+    if(!el||el.dataset.log!==id||document.visibilityState!=='visible'||!near(el)||document.querySelector('dialog[open],.modal'))return false
+    const rect=el.getBoundingClientRect()
+    return rect.height>0&&rect.bottom<=innerHeight+1&&rect.bottom>0
+  }
+  const lastType=new Map()
+  function typing(post,thread,kind){
+    if(!thread||!navigator.onLine||Date.now()-(lastType.get(thread)||0)<1600)return
+    lastType.set(thread,Date.now())
+    post({op:'typing',thread,kind}).catch(()=>{})
+  }
+  function ack(post,row,from){
+    if(row.blocked||!navigator.onLine)return
+    const incoming=row.messages.findLast(m=>m.from!==from)
+    if(!incoming||incoming.read)return
+    const read=visible(row.id)&&document.querySelector('.lc-stream [role=log]').dataset.last===incoming.key
+    if(read||!incoming.delivered)post({op:'ack',thread:row.id,kind:row.kind,key:incoming.key,read}).catch(()=>{})
+  }
+  function card(t,links,thumb=''){
+    const c=t.card
+    let title=t.label,detail=''
+    if(t.context.startsWith('product/'))detail=c?money(c.price)+' · '+c.available+' available':'Listing unavailable'
+    if(t.context.startsWith('request/')&&c){
+      title='Offer '+money(c.goods+c.fee)+' · '+c.status
+      detail=(c.all?'All-in':'Goods')+' budget '+money(c.limit)+' · '+(c.fee?money(c.fee)+' delivery':'Collection')
+    }
+    if(t.context.startsWith('order/')&&c){title=c.status+' · '+c.method;detail=t.label}
+    return '<div class="lc-card">'+(thumb||icon(kind(t)))+'<div><b>'+esc(title)+'</b><small>'+esc(detail)+'</small>'+
+      '<div class="lc-links">'+links+'</div></div></div>'
+  }
+  function layout(list,pane){
+    return '<div class="lc-room '+(pane?'lc-active':'')+'"><aside class="lc-list"><h2>Messages</h2>'+list+
+      '</aside><section class="lc-pane">'+(pane||'<div class="lc-empty">'+icon('chat')+'<h2>Choose a conversation</h2><p>Questions and replies stay with each item, offer or order.</p></div>')+'</section></div>'
+  }
+  return {icon,kind,status,log,bubble,bind,visible,typing,ack,card,layout}
+})()

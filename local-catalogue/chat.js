@@ -5,7 +5,7 @@ window.shopChat=(()=>{
   const cache=(id,field)=>'lm-chat:'+type+':'+id+':'+field
   const read=(id,field)=>sessionStorage.getItem(cache(id,field))
   const newest=t=>t.messages.at(-1)
-  const unread=t=>newest(t).from==='buyer'&&read(t.id,'seen')!==newest(t).key
+  const unread=t=>t.messages.some(m=>m.from==='buyer'&&!m.read)
   const sort=()=>[...rows].sort((a,b)=>newest(b).at-newest(a).at)
   const icon=()=>glyph('messages')
   async function post(body){
@@ -21,36 +21,62 @@ window.shopChat=(()=>{
       el.textContent=n?' · '+n+' new':''
     }
   }
+  const room=window.ChatRoom
+  function modalFor(title,html){
+    const dialog=document.createElement('dialog')
+    dialog.className='lc-dialog'
+    dialog.innerHTML='<button type="button" aria-label="Close">×</button><h2>'+title+'</h2>'+html
+    document.body.append(dialog)
+    dialog.querySelector('button').onclick=()=>dialog.close()
+    dialog.onclose=()=>dialog.remove()
+    dialog.showModal()
+    return dialog
+  }
   function paint(){
     if(type!==owner)return
     const root=document.querySelector('#chat-list')
     if(!root)return badge()
     const t=rows.find(t=>t.id===selected)
-    const notice=offline?'<p role="status">Connection interrupted. Showing saved messages.</p>':''
-    if(!t){
-      root.innerHTML=notice+(sort().map(row=>'<button class="job" data-open-chat="'+row.id+'">'+icon()+
-        '<span>'+esc(row.label)+'<small>'+esc(newest(row).text)+(read(row.id,'draft')?'<br>Draft · '+esc(read(row.id,'draft')):'')+'</small></span>'+
-        (unread(row)?'<b>New</b>':'')+glyph('next')+'</button>').join('')||
-        (offline?'':'<p>No messages yet. Buyer questions will appear here.</p>'))
+    const notice='<div role="status">'+(offline?'Connection interrupted. Drafts are saved on this tab.':'')+'</div>'
+    const list=sort().map(row=>'<button class="lc-row" data-open-chat="'+row.id+'" aria-current="'+(row===t)+'">'+room.icon(room.kind(row))+
+      '<span>'+esc(row.label)+'<small>'+esc(newest(row).text)+'</small>'+(read(row.id,'draft')?'<small>Draft · '+esc(read(row.id,'draft'))+'</small>':'')+'</span>'+
+      (unread(row)?'<em>New</em>':'')+'</button>').join('')||'<p>Buyer questions will appear here.</p>'
+    function mount(content){
+      root.innerHTML=room.layout((t?'':notice)+list,content)
       root.querySelectorAll('[data-open-chat]').forEach(b=>b.onclick=()=>{selected=b.dataset.openChat;paint()})
-      return badge()
+      badge()
+      room.bind()
     }
-    const input=root.querySelector('input')
+    if(!t)return mount('')
+    const input=root.querySelector('#chat-reply input')
     const focus=input&&document.activeElement===input
     const key=cache(t.id,'draft'),pendingKey=cache(t.id,'pending')
-    sessionStorage.setItem(cache(t.id,'seen'),newest(t).key)
     const pending=JSON.parse(sessionStorage.getItem(pendingKey)||'null')
-    root.innerHTML=notice+'<button id="chat-back">‹ All messages</button><h2>'+esc(t.label)+'</h2>'+
-      '<div role="log">'+t.messages.map(m=>'<div class="chat-line '+(m.from==='shop'?'out':'')+'"><b>'+
-      (m.from==='shop'?'You':'Buyer')+'</b> · '+stamp(m.at)+'<p>'+esc(m.text)+'</p></div>').join('')+'</div>'+
-      (t.blocked?'<p>Messaging unavailable.</p>':'<form class="support-form" id="chat-reply"><label>Reply to buyer'+
-      '<input name="message" required maxlength="300" autocomplete="off" value="'+esc(sessionStorage.getItem(key)||'')+'"></label>'+
-      '<small>Fictional messages only. Keep contact and payment details out of chat.</small>'+
-      '<p role="status">'+(pending&&!sending.has(t.id)?'Delivery unconfirmed. Retry the same reply.':'')+'</p>'+
-      '<button class="primary" '+(sending.has(t.id)?'disabled':'')+'>'+icon()+
-      (sending.has(t.id)?' Sending…':pending?' Retry reply':' Send reply')+'</button></form>')
-    badge()
+    const [topic,target]=t.context.split('/')
+    const order=state.orders.findIndex(o=>o.id===target)
+    let actions=''
+    if(topic==='order'&&order>=0)actions='<button data-page="orders" data-focus="'+order+'">View order</button><button data-page="support" data-context="'+esc(target)+'">Order help</button>'
+    if(topic==='request'&&t.card?.request==='open')actions='<button id="lc-quote">Review counteroffer</button>'
+    const preview=t.card?.image!=null?'<img alt="" src="/business/images/p'+Number(t.card.image)+'.webp">':''
+    const suggestions=['Let me check.','Please wait for the ready notice.']
+    if(t.card?.available>0)suggestions.unshift('Yes, it’s available.')
+    if(t.card?.status==='Ready'&&t.card.method==='Collection')suggestions.unshift('Ready for collection.')
+    const tools='<div class="lc-tools"><button id="lc-share">'+room.icon('clip')+' Share product</button>'+
+      suggestions.map(s=>'<button data-quick>'+s+'</button>').join('')+'</div>'
+    const sendLabel=()=>sending.has(t.id)?'Sending…':pending?'Retry reply':'Send reply'
+    const formHtml='<form class="lc-compose" id="chat-reply"><input name="message" aria-label="Reply to buyer" placeholder="Reply to buyer…" required maxlength="300" autocomplete="off" value="'+esc(sessionStorage.getItem(key)||'')+'">'+
+      '<button '+(sending.has(t.id)?'disabled':'')+'>'+room.icon('send')+' '+sendLabel()+'</button></form>'
+    mount('<div class="lc-head"><button id="chat-back" aria-label="All messages">'+room.icon('back')+'</button><span class="lc-avatar">N</span><div><strong>Naledi · Demo buyer</strong><small>'+esc(shop.name)+'</small></div></div>'+
+      room.card(t,actions,preview)+notice+
+      room.log(t.id,t.messages,m=>room.bubble(m,m.from==='shop'),m=>m.from==='buyer'&&!m.read,t.typing)+
+      (t.blocked?'<p>Messaging unavailable.</p>':tools+formHtml))
     root.querySelector('#chat-back').onclick=()=>{selected=null;paint()}
+    const quote=root.querySelector('#lc-quote')
+    if(quote)quote.onclick=()=>{
+      const d=modalFor('Review this Bargain','<div id="live-bargains" data-only="'+target+'">Checking latest terms…</div>')
+      window.bargainInbox.refresh()
+      d.onclose=()=>{d.remove();sync()}
+    }
     const form=root.querySelector('form')
     if(!form)return
     const field=form.elements.message
@@ -58,19 +84,41 @@ window.shopChat=(()=>{
     if(focus){field.focus({preventScroll:true});field.setSelectionRange(input.selectionStart,input.selectionEnd)}
     field.oninput=()=>{
       sessionStorage.setItem(key,field.value)
-      form.querySelector('button').textContent=pending?.text===field.value.trim()?'Retry reply':'Send reply'
+      room.typing(post,t.id,type)
+      form.querySelector('button').innerHTML=room.icon('send')+' '+(pending?.text===field.value.trim()?'Retry reply':'Send reply')
     }
-    form.onsubmit=async e=>{
+    root.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{
+      if(field.readOnly)return
+      field.value=(field.value.trim()+' '+b.textContent).trim().slice(0,300)
+      field.oninput()
+      field.focus()
+    })
+    root.querySelector('#lc-share').onclick=()=>{
+      if(sending.has(t.id)||field.value.trim())return toast('Finish or clear your reply before sharing a product.')
+      const items=state.products.filter(p=>p.published)
+      const d=modalFor('Share a listing',items.map(p=>'<button data-share="'+p.publicId+'">'+esc(p.name+' · '+p.variant)+' · '+money(p.price)+' · '+available(p)+' left</button>').join('')||'No listed products.')
+      d.querySelectorAll('[data-share]').forEach(b=>b.onclick=()=>{
+        const product=Number(b.dataset.share)
+        d.close()
+        send('Take a look at this listing.',product)
+      })
+    }
+    form.onsubmit=e=>{
       e.preventDefault()
       if(sending.has(t.id))return
       const text=field.value.trim()
       if(!text||/https?:|www\.|@|\d(?:[\s-]*\d){6}|whats\s*app|pay me/i.test(text)){
         field.focus()
-        form.querySelector('[role=status]').textContent='Enter a message without contact or payment details.'
+        root.querySelector('[role=status]').textContent='Enter a message without contact or payment details.'
         return
       }
+      send(text)
+    }
+    async function send(text,product){
+      if(type!==owner||!root.isConnected||sending.has(t.id))return
       const shop=type
-      const message=pending?.text===text?pending:{key:crypto.randomUUID(),text}
+      const message=pending?.text===text?pending:{key:crypto.randomUUID(),text,product}
+      sessionStorage.setItem(key,text)
       sessionStorage.setItem(pendingKey,JSON.stringify(message))
       sending.add(t.id)
       revision++
@@ -80,7 +128,7 @@ window.shopChat=(()=>{
         const saved=await post({op:'send',thread:t.id,...message})
         if(sessionStorage.getItem(key)?.trim()===text)sessionStorage.removeItem(key)
         sessionStorage.removeItem(pendingKey)
-        if(type===shop)rows=rows.map(row=>row.id===saved.id?saved:row)
+        if(type===shop)rows=rows.map(row=>row.id===saved.id?{...row,...saved}:row)
       }catch{toast('Check the conversation before retrying.')}
       finally{sending.delete(t.id);revision++;if(type===shop)paint();sync()}
     }
@@ -95,6 +143,7 @@ window.shopChat=(()=>{
       const changed=offline||owner!==shop||JSON.stringify(rows)!==JSON.stringify(data)
       owner=shop;offline=false;rows=data
       for(const t of rows){
+        room.ack(post,t,'shop')
         const pending=JSON.parse(read(t.id,'pending')||'null')
         if(pending&&t.messages.some(m=>m.from==='shop'&&m.key===pending.key)){
           if(read(t.id,'draft')?.trim()===pending.text)sessionStorage.removeItem(cache(t.id,'draft'))
@@ -106,6 +155,7 @@ window.shopChat=(()=>{
     }catch{if(type===shop&&!offline){offline=true;paint()}}
     finally{reading=false}
   }
+  window.addEventListener('offline',()=>{offline=true;paint()})
   setInterval(sync,2200)
   window.addEventListener('online',sync)
   return {
@@ -116,7 +166,7 @@ window.shopChat=(()=>{
     },
     view(){
       queueMicrotask(paint)
-      return '<section class="panel" id="chat-list"></section>'
+      return '<section id="chat-list"></section>'
     }
   }
 })()

@@ -40,11 +40,12 @@ window.bargainInbox=(()=>{
   function show(){
     const root=document.querySelector('#live-bargains')
     if(!root||owner!==type)return
+    const items=root.dataset.only?feed.filter(r=>r.id===root.dataset.only):feed
     const active=document.activeElement
     const editing=active?.closest('form[data-bid]')
     const cursor=active?.selectionStart
     root.innerHTML=(offline?'<p class="note">Connection interrupted. Showing saved requests.</p>':'')+
-      (feed.length?'<div class="ordercards">'+feed.map(card).join('')+'</div>':'<p>No local buyer requests yet.</p>')
+      (items.length?'<div class="ordercards">'+items.map(card).join('')+'</div>':'<p>No local buyer requests yet.</p>')
     root.querySelectorAll('.bid').forEach(form=>{
       const r=feed.find(r=>r.id===form.dataset.bid)
       function update(save){
@@ -95,6 +96,7 @@ window.bargainInbox=(()=>{
           message=saved.won?'Stock held for 60 minutes. Await payment.':action==='pass'?'Request passed.':'Offer sent. No stock held.'
         }catch(e){message=e.message==='409'?'Stock or request changed. Check the inbox.':'Connection interrupted. Check the inbox before retrying.'}
         finally{busy=false}
+        if(message.startsWith('Offer sent'))form.closest('dialog')?.close()
         await poll()
         toast(message)
       }
@@ -103,7 +105,7 @@ window.bargainInbox=(()=>{
     })
   }
   async function poll(){
-    if(!['bargain','overview'].includes(page)||!type||reading||busy)return
+    if((!['bargain','overview'].includes(page)&&!document.querySelector('dialog #live-bargains'))||!type||reading||busy)return
     const shop=type,version=generation
     reading=true
     try{
@@ -123,6 +125,6 @@ window.bargainInbox=(()=>{
   }
   setInterval(poll,2000)
   window.addEventListener('online',poll)
-  return {mount(){queueMicrotask(()=>{show();poll()})
+  return {refresh(){show();poll()},mount(){queueMicrotask(()=>{show();poll()})
     return '<h2>Local buyer requests</h2><div id="live-bargains">Checking inbox…</div><h2>Separate sample requests</h2>'}}
 })()

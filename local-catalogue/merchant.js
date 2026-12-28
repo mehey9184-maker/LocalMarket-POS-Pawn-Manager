@@ -10,7 +10,7 @@ window.sharedShop=(()=>{
   async function refresh(background=false){
     background=background===true && ready
     if(background && polling)return
-    if(busy || document.querySelector('.modal'))return
+    if(busy || document.querySelector('.modal,dialog[open]'))return
     const start=revision
     if(background)polling=true
     else {revision++;lock(true)}
@@ -19,7 +19,7 @@ window.sharedShop=(()=>{
       if(!response.ok)throw Error()
       const rows=await response.json()
       if(!rows.length)throw Error()
-      if(background && (busy || revision!==start || document.querySelector('.modal')))return
+      if(background && (busy || revision!==start || document.querySelector('.modal,dialog[open]')))return
       for(const row of rows){
         if(ready && JSON.parse(localStorage.getItem(storageKey(row.kind)))?.dbVersion===row.version)continue
         localStorage.setItem(storageKey(row.kind),JSON.stringify({...row.shop,dbVersion:row.version}))
@@ -114,6 +114,6 @@ window.sharedShop=(()=>{
     refresh()
     window.addEventListener('online',refresh)
     window.addEventListener('focus',refresh)
-    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment','support','bargain'].includes(page)))refresh(true)},2500)
+    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment','support','bargain','chat'].includes(page)))refresh(true)},2500)
   }}
 })()

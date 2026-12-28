@@ -1,0 +1,76 @@
+/* Local chat uses the existing typeface and shop accent. */
+.lc-room{--ink:#153d35;--green:var(--accent,#006652);--rule:#dbe6e1;color:var(--ink);display:grid;grid-template-columns:minmax(230px,30%) minmax(0,1fr);height:clamp(490px,calc(100dvh - 222px),850px);background:white;border:1px solid var(--rule);border-radius:18px;overflow:hidden;text-align:left;line-height:1.4;font-size:15px}
+.lc-room *{box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.lc-room svg{flex:none;vertical-align:middle}
+.lc-room button,.lc-room a{cursor:pointer;font:inherit;font-weight:700;color:var(--green);box-shadow:none;background:transparent;border:none;text-decoration:none;display:inline-flex;align-items:center;gap:7px;padding:6px;min-height:42px;line-height:1.3}
+.lc-room button:hover,.lc-room a:hover{background:#e8f3ef;color:#13433a}
+.lc-room :focus-visible{outline:3px solid #c57820;outline-offset:-3px}
+.lc-room small{display:block;font-size:13px;color:#50685f}
+.lc-list{overflow:auto;border-right:1px solid var(--rule)}
+.lc-list h2,.lc-head{padding:14px 16px;margin:0;min-height:66px;border-bottom:1px solid var(--rule)}
+.lc-list>p,.lc-empty{padding:16px}
+.lc-list .lc-row{width:100%;padding:15px 12px;display:flex;border-radius:0;border-bottom:1px solid var(--rule);text-align:left;gap:12px;justify-content:flex-start;white-space:normal;color:var(--ink)}
+.lc-row span{flex:1}
+.lc-row small{margin-top:5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-row[aria-current=true]{background:#edf6f2;box-shadow:inset 4px 0 var(--green)}
+.lc-row em{font-size:12px;font-style:normal;color:var(--green)}
+.lc-pane{display:flex;flex-direction:column;min-height:0}
+.lc-empty{margin:auto;text-align:center}
+.lc-empty svg{width:42px;height:42px}
+.lc-head{display:flex;gap:10px;align-items:center;padding:9px 12px}
+.lc-head strong{font-size:17px}
+.lc-head>div{flex:1}
+.lc-head .lc-avatar{background:#184e42;color:white;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-weight:700}
+.lc-head button,.lc-head a{font-size:14px}
+.lc-head details{position:relative}
+.lc-head summary{cursor:pointer;font-weight:700}
+.lc-head details div{position:absolute;z-index:5;right:0;width:172px;background:white;box-shadow:0 6px 20px #1233;border-radius:12px;padding:8px}
+.lc-card{display:flex;align-items:center;gap:12px;padding:10px 18px;border-bottom:1px solid var(--rule);background:#fbfcfb;max-height:30%;overflow:auto;flex:none}
+.lc-card img{width:54px;height:54px;object-fit:cover;border-radius:10px}
+.lc-links{display:flex;flex-wrap:wrap;gap:10px}
+.lc-links a,.lc-links button{font-size:14px;min-height:34px;padding:3px 0;text-decoration:underline;text-underline-offset:3px}
+.lc-stream{flex:1;position:relative;min-height:0;background:#f1f6f4}
+.lc-stream [role=log]{height:100%;overflow:auto;overscroll-behavior:contain;padding:15px;display:flex;flex-direction:column;gap:9px;overflow-anchor:none}
+.lc-stream [role=log]>*{flex:none}
+.lc-stream .lc-msg{border:1px solid var(--rule);border-radius:16px 16px 16px 4px;color:#183a32;background:white;align-self:flex-start;padding:10px 14px;max-width:83%;margin:0;white-space:pre-wrap}
+.lc-stream .lc-msg.mine{background:#d6f1e4;align-self:flex-end;border-radius:16px 16px 4px;border-color:#c3e5d4}
+.lc-msg small{display:flex;justify-content:flex-end;gap:4px;align-items:center;font-size:12px;margin-top:4px}
+.lc-msg svg{width:16px;height:16px}
+.lc-day,.lc-divider,.lc-typing{align-self:center;font-weight:700;font-size:13px}
+.lc-divider{color:#006652;border-radius:15px;background:white;padding:5px 12px}
+.lc-room .lc-jump{position:absolute;bottom:10px;right:14px;background:white;border-radius:24px;box-shadow:0 2px 12px #1133;padding:10px 14px}
+.lc-room [hidden]{display:none}
+.lc-pane .lc-compose{display:flex;align-items:center;padding:10px;gap:8px;margin:0;border-top:1px solid var(--rule);background:white}
+.lc-compose input{flex:1;width:0;min-height:46px;font-size:16px;border:1px solid #adc5bd;background:white;color:#153d35;border-radius:22px;padding:10px 15px}
+.lc-compose button{background:var(--green);color:white;border-radius:24px;padding:10px 16px;min-height:46px}
+.lc-tools{display:flex;gap:6px;padding:7px 10px;overflow-x:auto;flex:none}
+.lc-tools button,.lc-tools a{font-size:13px;border-radius:18px;padding:8px 12px;white-space:nowrap;flex:none;border:1px solid var(--rule);min-height:36px}
+.lc-pane [role=status]:not(:empty){padding:6px 12px;background:#fff3d6;font-size:14px;color:#70420d}
+.lc-share{margin-top:6px;padding:8px;border-radius:8px;background:#fff9}
+.lc-share a{display:flex;text-decoration:underline}
+@media(max-width:900px){
+ .lc-room{grid-template-columns:minmax(0,1fr);border:none;border-radius:0;height:calc(100dvh - 202px)}
+ .lc-room:not(.lc-active) .lc-pane,.lc-active .lc-list{display:none}
+ .lc-room.lc-active{position:fixed;inset:0;z-index:70;height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+ body:has(.lc-active){overflow:hidden}
+ .lc-head{gap:7px;padding:6px 10px}
+ .lc-pane .lc-compose{padding:8px}
+ .lc-compose button{font-size:14px;padding:9px 12px}
+ .lc-card{padding:8px 12px}
+ .lc-card img{width:42px;height:42px}
+ .lc-stream [role=log]{padding:12px}
+ .lc-stream .lc-msg{max-width:90%}
+ .lc-tools{padding-block:5px}
+}
+@media(max-height:520px){
+ .lc-head,.lc-card{min-height:0;padding:4px 9px}
+ .lc-head small,.lc-card small,.lc-card img{display:none}
+}
+
+.lc-dialog{width:min(94vw,550px);max-height:85dvh;overflow:auto;border:0;border-radius:18px;padding:20px;color:#153d35;--accent:#006652}
+.lc-dialog::backdrop{background:#092e2966}
+.lc-dialog>button:first-child{float:right;font-size:22px}
+.lc-dialog [data-share]{display:block;width:100%;margin:8px 0;text-align:left;min-height:48px}
+.lc-dialog .ordercards{grid-template-columns:1fr}
+.lc-dialog .ordercards .panel{overflow-wrap:anywhere}
+.lc-dialog select{max-width:100%}

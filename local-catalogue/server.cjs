@@ -60,6 +60,7 @@ async function run(test=false,clock){
     if(!found.rowCount)await pool.query('INSERT INTO market_shops(kind,shop) VALUES($1,$2) ON CONFLICT DO NOTHING',[kind,await assignIds(fresh(shops[kind]))])
   }
   const chat=await require('./chat.cjs')(pool,types)
+  const room={js:fs.readFileSync(path.join(__dirname,'room.js'),'utf8'),css:fs.readFileSync(path.join(__dirname,'room.css'),'utf8')}
   const checkout=await require('./checkout.cjs')(pool,test?clock:undefined)
   const rows=async()=> (await pool.query('SELECT kind,version,shop FROM market_shops ORDER BY kind')).rows
   async function merchant(req,send,res){
@@ -88,6 +89,8 @@ async function run(test=false,clock){
     if(req.method!=='GET')return send(405,{})
     if(url==='/')return send(200,'Open /business/ for the retail preview. The specialist workspace is separate.','text/plain')
     if(!/^\/(business|brand)\/([a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]*$/.test(url)||url.includes('..'))return send(404,{})
+    if(url==='/business/room.js')return send(200,room.js,mime['.js'])
+    if(url==='/business/room.css')return send(200,room.css,mime['.css'])
     const file=url==='/business/connected.js'?path.join(__dirname,'merchant.js'):
       url==='/business/chat.js'?path.join(__dirname,'chat.js'):
       url==='/business/inbox.js'?path.join(__dirname,'inbox.js'):
@@ -96,7 +99,7 @@ async function run(test=false,clock){
     if(!content || !fs.existsSync(file))return send(404,{})
     res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'")
     const bytes=fs.readFileSync(file)
-    send(200,content.startsWith('text/html')?bytes.toString().replace('<script defer','<script defer src="/business/connected.js"></script><script defer src="/business/inbox.js"></script><script defer src="/business/chat.js"></script><script defer'):bytes,content)
+    send(200,content.startsWith('text/html')?bytes.toString().replace('<script defer','<link rel="stylesheet" href="/business/room.css"><script defer src="/business/room.js"></script><script defer src="/business/connected.js"></script><script defer src="/business/inbox.js"></script><script defer src="/business/chat.js"></script><script defer'):bytes,content)
   }
   // Only allow-listed public product fields cross the customer API boundary.
   async function publicCatalogue(){
@@ -111,7 +114,7 @@ async function run(test=false,clock){
     }))
   }
   const admin=await serve(test?4792:4782,merchant)
-  const client=await serve(test?4791:4781,customer(publicCatalogue,checkout.post,checkout.bargains,chat))
+  const client=await serve(test?4791:4781,customer(publicCatalogue,checkout.post,checkout.bargains,chat,room))
   if(!test)console.log('Ready: http://127.0.0.1:4781/ and http://127.0.0.1:4782/business/#choose')
   return async()=>{
     admin.close()
