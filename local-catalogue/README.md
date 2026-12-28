@@ -1,6 +1,6 @@
 # LocalMarket paired catalogue
 
-Use this branch with LocalMarket-for-clients branch feature/customer-shared-bargains.
+Use this branch with LocalMarket-for-clients branch feature/customer-local-chat.
 This opt-in synthetic practice pair runs on one trusted computer. Do not expose it through a proxy or port forwarding.
 The merchant API has no account authentication and stores full synthetic preview snapshots. Use fictional data only.
 
@@ -34,7 +34,7 @@ Shop SKU numbers are scoped to each shop. PostgreSQL allocates distinct customer
 
 POST /api/checkout on 4781 accepts hold, pay, release and status for a random per-checkout token.
 Amounts and fees use integer cents. PostgreSQL stores the 15-minute holds, paid order IDs
-and shop snapshots. The connected payment is fictional. General chat and courier operations remain separate simulations.
+and shop snapshots. The connected payment is fictional. Courier operations remain simulated.
 
 Open Online orders in each shop and use Accept order. POST /api/orders on 4782 checks
 the expected previous status. Repeating an old transition cannot advance a second time.
@@ -97,6 +97,21 @@ Requests last 24 hours, quotes up to two hours and unpaid holds 60 minutes.
 Checkout, cancellation and expiry share the PostgreSQL inventory ledger.
 The practice pair polls while open. Buyer access is stored in that tab's session,
 so reload in the same tab. This is a trusted loopback demo without real accounts,
-cross-device recovery, shared general chat, external notifications or payments.
+cross-device recovery, external notifications or payments.
 Run node local-catalogue/test-bargains.cjs from the merchant repository for
 isolated browser and database tests with the customer repository at ../LocalMarket.
+
+## Local messages
+
+In the same buyer tab, sign in to the demo and use Ask the shop on a product,
+Ask shop on a specific offer or Message shop on a connected order. Choose
+Messages in that shop’s dashboard. Replies appear automatically. Each offer
+revision has a separate history. Messages do not change quotes, stock or payments.
+
+Use fictional text only. POST /api/chat stays on loopback. The database keeps
+messages and blocks. Buyer access and drafts use the current tab session.
+Reload that tab to recover. Retry reuses the original message key. General
+chat is separate from formal after-sales cases. This trusted practice server
+has no real account authentication or production moderation. Do not expose it.
+Run node local-catalogue/test-chat.cjs from the merchant repository with the
+customer repository at ../LocalMarket and ports 4791 and 4792 free.

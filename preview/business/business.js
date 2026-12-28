@@ -71,6 +71,7 @@ function go(p){page=p;query='';render();window.scrollTo({top:0})}
 function available(p){return p.qty-p.reserved}
 // One labelled icon set for shop selection, navigation and common actions.
 const symbols={
+  messages:'M21 10a9 7 0 0 1-11 7l-6 3 1-5a9 7 0 1 1 16-5M8 9h8M8 12h5',
   furniture:'M5 10V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M6 14v-2a2 2 0 0 0-4 0v5q0 2 2 2h16q2 0 2-2v-5a2 2 0 0 0-4 0v2zM5 19v2m14-2v2',
   electronics:'M2 4h20v13H2zM12 17v3m-5 0h10',
   fashion:'M8 3l-6 3 2 6 3-2v11h10V10l3 2 2-6-6-3a4 4 0 0 1-8 0z',
@@ -103,7 +104,7 @@ function navItem([k,label]){
 }
 function brand(){return '<div class="brand"><img src="/brand/localmarket-mark.svg" alt=""><div>LocalMarket <small>Business Dashboard</small></div></div>'}
 function choose(){closeEditor();state=null;type=null;shop=null;location.hash='choose';document.title='LocalMarket Dashboard · Choose business';app.innerHTML='<section class="picker">'+brand()+'<div class="hero"><h1>What kind of business do you run?</h1><p>Choose a shop to open its dashboard. You can switch at any time.</p></div><div class="choices">'+Object.entries(shops).map(([k,s])=>'<button class="choice" data-type="'+k+'" style="--a:'+s.color+';--soft:'+s.soft+'"><span class="choiceicon">'+glyph(k)+'</span><h2>'+s.title+'</h2><p>'+s.intro+'</p>'+shopSummary(k)+'<b>Open shop '+glyph('next')+'</b></button>').join('')+'<a class="choice" href="/" style="--a:#00634e;--soft:#e5f3ec"><span class="choiceicon">'+glyph('pawn')+'</span><h2>Pawn & second-hand specialist</h2><p>Open the existing POS and pawn workspace with collateral, identity, vault and register tools.</p><b>Open specialist dashboard ↗</b></a></div><div class="note"><strong>One business platform, different workspaces.</strong> Business type controls presentation and eligible modules, not the verification of a licence or authority. Pawn, restricted goods and finance require separate checks. No real registration occurs here.</div></section>'}
-function header(){let label=tabs.find(x=>x[0]===page)?.[1]||shop.special;return '<div class="mast"><div><span class="eyebrow">'+esc(shop.title)+'</span><h1>'+esc(label)+'</h1><p>'+esc(displayName(state,shop))+'</p></div><div class="actions"><button data-act="choose">Change business</button><a class="btn" href="/">Specialist workspace ↗</a></div></div>'}
+function header(){let label=page==='chat'?'Messages':tabs.find(x=>x[0]===page)?.[1]||shop.special;return '<div class="mast"><div><span class="eyebrow">'+esc(shop.title)+'</span><h1>'+esc(label)+'</h1><p>'+esc(displayName(state,shop))+'</p></div><div class="actions">'+(window.shopChat?.button()||'')+'<button data-act="choose">Change business</button><a class="btn" href="/">Specialist workspace ↗</a></div></div>'}
 function render(){if(!shop)return choose();document.title='LocalMarket Dashboard · '+shop.title;if(!state){
   app.innerHTML=panel(esc(shop.title),'<p>Cannot open this fictional shop. Check your browser storage or choose another business. Resetting removes only this shop’s saved demo data.</p><div class="actions"><button data-type="'+type+'">Try again</button><button data-act="choose">Change business</button>'+(snapshot!==undefined?'<button data-act="reset">Reset fictional shop</button>':'')+'</div>');
   return;
@@ -693,7 +694,7 @@ function settings(){return panel('Business profile','<p><strong>'+esc(displayNam
   panel('Pending work',tasks(state).map(([route,label,count])=>
     '<div class="row"><strong>'+label+'</strong><button data-page="'+route+'">'+count+' · Open</button></div>').join(''))
 }
-const views={overview,catalogue,stock,orders,bargain,fulfilment,special,support,reports,settings};
+const views={chat:()=>window.shopChat.view(),overview,catalogue,stock,orders,bargain,fulfilment,special,support,reports,settings};
 function modal(title,fields,fn){
   closeEditor();
   const owner=state;

@@ -128,3 +128,12 @@ a.choice{text-decoration:none}
   .workflow-actions>button,.ordercards .actions button,[data-case]>button,.support-form button{width:100%}
   .ordercards .panel{overflow-wrap:anywhere}
 }
+
+#chat-list{max-width:760px;overflow-wrap:anywhere}
+#chat-list .job{text-align:left;white-space:normal}
+#chat-list .job span{min-width:0;overflow-wrap:anywhere}
+#chat-list .chat-line{margin:12px 10% 12px 0;padding:12px;background:#f2f5f4;border-radius:14px}
+#chat-list .out{margin:12px 0 12px 10%;background:var(--soft)}
+#chat-list .chat-line p{margin:5px 0 0}
+#chat-list [role=status]:empty{display:none}
+#chat-list button,.mast [data-page=chat]{min-height:44px}
