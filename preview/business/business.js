@@ -115,7 +115,7 @@ function panel(title,body){return '<section class="panel"><h2>'+title+'</h2>'+bo
 function stats(){return [['Listed demo products',state.products.filter(p=>p.published).length,'Review catalogue'],[shop.stockLabel,state.products.reduce((n,p)=>n+available(p),0),'Excludes reservations'],['Online orders',state.orders.filter(o=>!['Delivered','Collected','Cancelled','Rejected'].includes(o.status)).length,'Synthetic only'],['Needs attention',state.products.filter(p=>available(p)<=2).length+state.orders.filter(o=>o.cancellation?.state==='Pending').length+state.cases.filter(c=>c.status==='Awaiting review').length,shop.attention]].map(x=>'<div class="metric"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b><span>'+esc(x[2])+'</span></div>').join('')}
 function overview(){
   const jobs=tasks(state).filter(row=>row[2]>0);
-  const next=jobs.map(([key,label,count,kind])=>{
+  const next=(window.bargainInbox?'<div id="bid-task"></div>':'')+jobs.map(([key,label,count,kind])=>{
     const focus=key==='orders'?state.orders.findIndex(o=>kind==='cancel'?o.cancellation?.state==='Pending':
       o.cancellation?.state!=='Pending'&&['Paid · demo','Accepted','Preparing'].includes(o.status)):-1;
     const context=key==='support'?state.cases.find(c=>c.order&&c.status==='Awaiting review')?.order:'';
@@ -286,7 +286,7 @@ const orderGoods=o=>o.connected?o.goods/100:o.bargain?o.price:o.price*o.qty;
 function orders(){
   return connectionNotice()+'<div class="ordercards">'+state.orders.map((o,i)=>{
     const p=state.products[o.item];
-    const summary=o.connected?o.lines.map(l=>'<h3>'+esc(l.name)+' × '+l.qty+'</h3><small>'+esc(l.sku)+' · '+esc(l.variant)+' · '+money(l.amount/100)+' each</small>').join(''):
+    const summary=o.connected?o.lines.map(l=>'<h3>'+esc(l.name)+' × '+l.qty+'</h3><small>'+esc(l.sku)+' · '+esc(l.variant)+' · '+money(l.amount/100)+(o.bargain?' line total':' each')+'</small>').join(''):
       '<h3>'+esc(p.name)+' × '+o.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small>';
     return panel(esc(o.id),'<div class="statusline"><span class="badge">'+esc(o.status)+'</span><span class="badge">'+esc(o.method)+'</span></div>'+summary+'<p>'+money(orderGoods(o))+' · demo merchandise</p><p class="muted">'+
       (o.status==='Pending payment'?'Await payment confirmation. Unpaid goods cannot be handed over.':'One merchant order. Payment state is synthetic.')+'</p>'+
@@ -439,7 +439,7 @@ function expireDue(){
   return changed;
 }
 function bargain(){
-  return connectionNotice()+'<div class="ordercards">'+state.bargains.map((b,i)=>{
+  return connectionNotice()+(window.bargainInbox?.mount()||'')+'<div class="ordercards">'+state.bargains.map((b,i)=>{
     const p=state.products[b.item],open=b.status==='Open',sent=b.status==='Counter sent';
     const button=(act,text,primary=false)=>'<button '+(primary?'class="primary" ':'')+
       'data-act="'+act+'" data-id="'+i+'" data-shop="'+type+'" data-request="'+esc(b.id)+

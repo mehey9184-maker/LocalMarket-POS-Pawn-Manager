@@ -116,7 +116,7 @@ async function setup(pool,clock=Date.now){
     if(row.state==='held' && (op==='pay'||op==='release')){
       const valid=row.groups.every(g=>g.lines.every(l=>{
         const p=shops.get(g.kind).products[l.item]
-        return p.published&&p.publicId===l.id&&Math.round(p.price*100)===l.amount&&p.reserved>=l.qty
+        return p.published&&p.publicId===l.id&&(g.bargain||Math.round(p.price*100)===l.amount)&&p.reserved>=l.qty
       }))
       if(op==='release'||!valid){
         release(row.groups)
@@ -127,7 +127,7 @@ async function setup(pool,clock=Date.now){
           g.id='LM'+randomUUID().replaceAll('-','').slice(0,16)
           const issue=input.partial===true && i===row.groups.length-1
           change(g.kind).orders.unshift({connected:true,id:g.id,item:g.lines[0].item,lines:g.lines,
-            qty:g.lines.reduce((n,l)=>n+l.qty,0),goods:g.goods,fee:g.fee,method:g.method,
+            ...(g.bargain?{bargain:g.bargain}:{}),qty:g.lines.reduce((n,l)=>n+l.qty,0),goods:g.goods,fee:g.fee,method:g.method,
             status:paid,issue,events:[{status:paid,at:now}]})
         }
       }
@@ -195,6 +195,7 @@ async function setup(pool,clock=Date.now){
     })
     send(...result)
   }
-  return {post,expire,compatible}
+  const bargains=await require('./bargains.cjs')(pool,transaction,merchants)
+  return {post,expire,compatible,bargains}
 }
 module.exports=setup

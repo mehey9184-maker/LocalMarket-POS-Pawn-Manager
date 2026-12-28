@@ -114,6 +114,6 @@ window.sharedShop=(()=>{
     refresh()
     window.addEventListener('online',refresh)
     window.addEventListener('focus',refresh)
-    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment','support'].includes(page)))refresh(true)},2500)
+    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment','support','bargain'].includes(page)))refresh(true)},2500)
   }}
 })()

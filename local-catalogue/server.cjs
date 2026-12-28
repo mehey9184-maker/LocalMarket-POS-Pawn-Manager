@@ -63,6 +63,7 @@ async function run(test=false,clock){
   const rows=async()=> (await pool.query('SELECT kind,version,shop FROM market_shops ORDER BY kind')).rows
   async function merchant(req,send,res){
     const url=req.url
+    if(req.method==='POST'&&url==='/api/bargains')return checkout.bargains(req,send,true)
     if(req.method==='POST'&&url==='/api/orders')return checkout.post(req,send,true)
     if(url.startsWith('/api/shops'))await checkout.expire()
     if(req.method==='GET' && url==='/api/shops')return send(200,await rows())
@@ -86,12 +87,13 @@ async function run(test=false,clock){
     if(url==='/')return send(200,'Open /business/ for the retail preview. The specialist workspace is separate.','text/plain')
     if(!/^\/(business|brand)\/([a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]*$/.test(url)||url.includes('..'))return send(404,{})
     const file=url==='/business/connected.js'?path.join(__dirname,'merchant.js'):
+      url==='/business/inbox.js'?path.join(__dirname,'inbox.js'):
       path.join(root,url.startsWith('/brand/')?'public':'preview',url,url==='/business/'?'index.html':'')
     const content=mime[path.extname(file)]
     if(!content || !fs.existsSync(file))return send(404,{})
     res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'")
     const bytes=fs.readFileSync(file)
-    send(200,content.startsWith('text/html')?bytes.toString().replace('<script defer','<script defer src="/business/connected.js"></script><script defer'):bytes,content)
+    send(200,content.startsWith('text/html')?bytes.toString().replace('<script defer','<script defer src="/business/connected.js"></script><script defer src="/business/inbox.js"></script><script defer'):bytes,content)
   }
   // Only allow-listed public product fields cross the customer API boundary.
   async function publicCatalogue(){
@@ -106,7 +108,7 @@ async function run(test=false,clock){
     }))
   }
   const admin=await serve(test?4792:4782,merchant)
-  const client=await serve(test?4791:4781,customer(publicCatalogue,checkout.post))
+  const client=await serve(test?4791:4781,customer(publicCatalogue,checkout.post,checkout.bargains))
   if(!test)console.log('Ready: http://127.0.0.1:4781/ and http://127.0.0.1:4782/business/#choose')
   return async()=>{
     admin.close()
