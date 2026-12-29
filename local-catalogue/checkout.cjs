@@ -69,6 +69,7 @@ async function setup(pool,clock=Date.now){
         const shop=shops.get(g?.kind)
         if(!shop || seen.has(g.kind)||!Array.isArray(g.lines)||!g.lines.length ||
            typeof g.ride!=='boolean'||g.m!==merchants[g.kind])return [422,{}]
+        if(!require('./hours.cjs')(shop,now).open)return [409,{state:'closed'}]
         seen.add(g.kind)
         let goods=0,large=false
         const lines=[]

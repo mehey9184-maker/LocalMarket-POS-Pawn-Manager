@@ -1,7 +1,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
-const run=require('./server.cjs')
+const run=require('./fixture-server.cjs')
 async function main(){
   const close=await run(true)
   let browser
@@ -38,6 +38,9 @@ async function main(){
       await p.locator('.sales [data-page=reports]').click()
       await p.locator('.work .panel').getByText('Completed sales by method').waitFor()
       await fit('.metrics')
+      await fit('.report-grid')
+      assert.equal(await p.locator('[data-sales]').textContent(),await p.evaluate(()=>money(0)))
+      assert.equal(await p.locator('#report-cost').count(),0)
       await p.locator('nav [data-page=overview]').click()
       assert.equal(await p.locator('nav button .glyph').count(),10)
       await fit('.side nav')
@@ -65,6 +68,22 @@ async function main(){
       await p.locator('#cancel').click()
       console.log('PASS',width,'labelled navigation, tasks, stock fit, one-tap receiving, error focus and retained inputs')
     }
+    const figures=await p.evaluate(()=>{
+      const now=Date.parse('2026-12-27T22:05:00Z')
+      const product={name:'Sample',variant:'A',sku:'01',qty:2}
+      const sale=(id,goods,at,status='Collected')=>({id,connected:true,status,goods,fee:6900,
+        lines:[product],events:[{status,at}]})
+      const data={products:[],orders:[sale('a',64900,now),sale('b',12345,now-600000,'Delivered'),
+        sale('c',2599,now,'Cancelled'),sale('d',10000,now,'Pending payment')],
+        cases:[{connected:true,order:'a',approval:{amount:5000}},{connected:true,order:'a',approval:{amount:25}},
+          {connected:true,order:'b',approval:{amount:12345}}]}
+      const all=reportTotals(data,[])
+      const week=reportTotals(data,reportRange('week','','',now))
+      const yesterday=reportTotals(data,reportRange('yesterday','','',now))
+      return [all.gross,all.units,all.sold[0].qty,all.approved,all.commission,all.net,week.gross,yesterday.net]
+    })
+    assert.deepEqual(figures,[77245,4,4,17370,2994,56881,64900,0])
+    console.log('PASS South African week boundary, cumulative and full refunds, net fees, units, cancelled and unpaid exclusions')
     const totals=await p.evaluate(()=>salesSummary([
       {status:'Collected',price:24.50,qty:2},
       {status:'Delivered',connected:true,goods:5001,fee:6900},

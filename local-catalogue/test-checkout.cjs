@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 const {randomUUID}=require('node:crypto')
 const {chromium}=require('playwright')
-const run=require('./server.cjs')
+const run=require('./fixture-server.cjs')
 const admin='http://127.0.0.1:4792', client='http://127.0.0.1:4791'
 async function send(origin,path,input,method='POST'){
   const r=await fetch(origin+path,{method,headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(input)})

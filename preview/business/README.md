@@ -14,7 +14,7 @@ All retail views share the same brand and cross-merchant business rules. Sample 
 
 ## Reviewing business profiles
 
-Choose a fictional business and open **Shop settings**. Edit its display name or open a pending task. Counts include paid orders awaiting preparation or being prepared, open Bargains and support cases awaiting review. The picker shows a summary for shops with saved activity. Names change only the local display. The business type, permissions and specialist workspace remain separate.
+Choose a fictional business and open **Shop settings**. Edit its name, tagline, initials and theme, set weekly display hours, or open a pending task. Counts include paid orders awaiting preparation or being prepared, open Bargains and support cases awaiting review. The picker shows a summary for shops with saved activity. Names change only the local display. The business type, permissions and specialist workspace remain separate.
 
 Changing business closes the current editor. If a different tab has already saved the same shop, the preview reloads the newer state and asks you to review it. This browser storage check cannot guarantee atomic updates across concurrent writers. If storage fails, retry before considering a reset. Reset discards the selected fictional shop's saved data.
 
@@ -58,3 +58,13 @@ Use **Messages and history** to add a merchant response or simulate a buyer foll
 Use fictional details only. The evidence checkbox records a marker without uploading a file. Drafts use session storage in the current tab. Submitted cases use this shop's browser storage. A disconnected browser can keep drafting. Reconnect and submit manually. If another tab updated the shop, review the latest case before retrying. There is no live customer integration, external messaging, automatic moderation or payment processing.
 
 Run `node preview/test-support.cjs` using the Playwright and Chromium setup above. The suite tests all five shops at four widths with synthetic orders and local browser storage.
+
+### Standalone preview settings
+
+- Opening hours support one same-day interval per weekday, in South African time. Hours do not gate checkout.
+- Staff presets are editable planning examples only. The standalone preview runs as owner and has no staff authentication or role enforcement.
+- Hide screen is a privacy cover. Anyone can resume. An optional confirmation asks the merchant to check the incremental amount before a simulated refund.
+- Profile changes apply to the merchant view. Customer listings, payment data and live shop details are outside this demo.
+- Run `node local-catalogue/test-settings.cjs ../LocalMarket` from the repository root separately from other connected tests. It uses temporary PostgreSQL data.
+
+The connected launcher now uses local owner and staff accounts, shop-scoped permissions and opening hours. See [local setup](../../local-catalogue/README.md).

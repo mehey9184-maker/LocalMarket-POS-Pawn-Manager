@@ -5,11 +5,13 @@ window.shopChat=(()=>{
   const cache=(id,field)=>'lm-chat:'+type+':'+id+':'+field
   const read=(id,field)=>sessionStorage.getItem(cache(id,field))
   const newest=t=>t.messages.at(-1)
-  const unread=t=>t.messages.some(m=>m.from==='buyer'&&!m.read)
+  const unread=t=>t.messages.filter(m=>m.from==='buyer'&&!m.read).length
+  const time=new Intl.DateTimeFormat('en-ZA',{timeZone:'Africa/Johannesburg',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+  const date=new Intl.DateTimeFormat('en-ZA',{timeZone:'Africa/Johannesburg',day:'numeric',month:'short',year:'numeric'})
   const sort=()=>[...rows].sort((a,b)=>newest(b).at-newest(a).at)
   const icon=()=>glyph('messages')
   async function post(body){
-    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+    const res=await (window.localAccessRequest||fetch)('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({...body,kind:type}),signal:AbortSignal.timeout(5000)})
     if(!res.ok)throw Error(String(res.status))
     return res.json()
@@ -39,16 +41,37 @@ window.shopChat=(()=>{
     const t=rows.find(t=>t.id===selected)
     const notice='<div role="status">'+(offline?'Connection interrupted. Drafts are saved on this tab.':'')+'</div>'
     const sorted=sort()
-    const list=sorted.map(row=>'<button class="lc-row" data-open-chat="'+row.id+'" aria-current="'+(row===t)+'">'+room.icon(room.kind(row))+
-      '<span>'+esc(row.label)+'<small>'+esc(newest(row).text)+'</small>'+(read(row.id,'draft')?'<small>Draft · '+esc(read(row.id,'draft'))+'</small>':'')+'</span>'+
-      (unread(row)?'<em>New</em>':'')+'</button>').join('')||'<p>Buyer questions will appear here.</p>'
+    const list=sorted.map(row=>{
+      const m=newest(row),count=unread(row),draft=read(row.id,'draft')
+      const stamp=date.format(m.at)===date.format(Date.now())?time.format(m.at):date.format(m.at)
+      const preview=(m.from==='shop'?'You · ':'')+m.text
+      const extra=draft?'Draft · '+draft:row.typing&&!offline&&!row.blocked?'Typing…':''
+      const offer=row.offer&&row.card
+      const title=offer?'Bargain · '+money((offer.goods+offer.fee)/100):row.label
+      const detail=offer?'<small class="lc-reference">Offer #'+esc(row.offer.slice(0,8))+' · '+esc(offer.status)+'</small>':''
+      const image=row.card?.image
+      return '<button class="lc-row" data-open-chat="'+row.id+'" aria-current="'+(row===t)+'" title="'+esc(row.label)+'">'+
+        (image!=null?'<img alt="" src="/business/images/p'+Number(image)+'.webp">':room.icon(room.kind(row)))+
+        '<span><b>'+esc(title)+'</b>'+detail+'<small>'+esc(preview)+'</small>'+(extra?'<small>'+esc(extra)+'</small>':'')+'</span>'+
+        '<span class="lc-meta"><time>'+stamp+'</time>'+(count?'<em aria-label="'+count+' unread">'+count+'</em>':'')+'</span></button>'
+    }).join('')||'<div class="lc-empty">'+icon()+'<p>Buyer questions will appear here.</p></div>'
     function mount(content){
       const searching=document.activeElement?.matches('.lc-filter input')
       root.innerHTML=room.layout((t?'':notice)+list,content)
       root.querySelectorAll('[data-open-chat]').forEach(b=>b.onclick=()=>{selected=b.dataset.openChat;paint()})
       badge()
+      const card=root.querySelector('.lc-negotiation')
+      if(card){
+        const c=t.card
+        const hold=c.status==='pending'?'No stock held':c.status==='accepted'&&c.request==='reserved'?'Stock held':''
+        card.querySelector('.lc-amount').insertAdjacentHTML('beforebegin','<div class="lc-offer-label">'+room.icon('tag')+' Bargain · #'+esc(t.offer.slice(0,8))+(hold?' · '+hold:'')+'</div>')
+        card.dataset.status=c.status
+      }
       room.bind()
       room.search(type,sorted)
+      const filter=root.querySelector('.lc-filter')
+      filter.insertAdjacentHTML('afterbegin',room.icon('search'))
+      filter.querySelector('button').innerHTML=room.icon('unread')+' Unread'
       if(searching)root.querySelector('.lc-filter input').focus()
       if(t)room.extras({
         id:t.id,thread:t.id,messages:t.messages,fetchFile:post,
@@ -68,21 +91,24 @@ window.shopChat=(()=>{
     const [topic,target]=t.context.split('/')
     const order=state.orders.findIndex(o=>o.id===target)
     let actions=''
-    if(topic==='order'&&order>=0)actions='<button data-page="orders" data-focus="'+order+'">View order</button><button data-page="support" data-context="'+esc(target)+'">Order help</button>'
-    if(topic==='request'&&t.card?.request==='open')actions='<button id="lc-quote">Review counteroffer</button>'
+    if(topic==='order'&&order>=0)actions='<button data-page="orders" data-focus="'+order+'">'+room.icon('box')+' View order</button><button data-page="support" data-context="'+esc(target)+'">'+glyph('support')+' Order help</button>'
+    if(topic==='request'&&t.card?.request==='open')actions='<button id="lc-quote">'+glyph('negotiate')+' Review counteroffer</button>'
     const preview=t.card?.image!=null?'<img alt="" src="/business/images/p'+Number(t.card.image)+'.webp">':''
-    const suggestions=['Let me check.','Please wait for the ready notice.']
-    if(t.card?.available>0)suggestions.unshift('Yes, it’s available.')
-    if(t.card?.status==='Ready'&&t.card.method==='Collection')suggestions.unshift('Ready for collection.')
-    const tools='<div class="lc-tools"><button id="lc-share">'+room.icon('bag')+' Share product</button>'+
-      suggestions.map(s=>'<button data-quick>'+s+'</button>').join('')+'</div>'
+    const suggestions=['Let me check.']
+    if(topic==='request')suggestions.unshift('I’ll review your offer.')
+    else if(topic==='order')suggestions.unshift(t.card?.status==='Ready'&&t.card.method==='Collection'?'Ready for collection.':'I’ll check your order.')
+    else if(t.card?.available>0)suggestions.unshift('Yes, it’s available.')
+    else suggestions.push('Which variant?')
+    const quick='<div class="lc-quick" role="group" aria-label="Insert a quick reply">'+
+      suggestions.map(s=>'<button type="button" data-quick>'+room.icon('bolt')+s+'</button>').join('')+'</div>'
+    const tools='<div class="lc-tools"><button id="lc-share" title="Share product" aria-label="Share product">'+room.icon('bag')+'</button></div>'
     const sendLabel=()=>sending.has(t.id)?'Sending…':pending?'Retry reply':'Send reply'
-    const formHtml='<form class="lc-compose" id="chat-reply"><input name="message" aria-label="Reply to buyer" placeholder="Reply to buyer…" required maxlength="300" autocomplete="off" value="'+esc(sessionStorage.getItem(key)||'')+'">'+
+    const formHtml='<form class="lc-compose" id="chat-reply"><input name="message" aria-label="Reply to buyer" placeholder="Reply…" required maxlength="300" autocomplete="off" value="'+esc(sessionStorage.getItem(key)||'')+'">'+
       '<button '+(sending.has(t.id)?'disabled':'')+'>'+room.icon('send')+' '+sendLabel()+'</button></form>'
     mount('<div class="lc-head"><button id="chat-back" aria-label="All messages">'+room.icon('back')+'</button><span class="lc-avatar">N</span><div><strong>Naledi · Demo buyer</strong><small>'+esc(shop.name)+'</small></div></div>'+
       room.card(t,actions,preview)+notice+
       room.log(t.id,t.messages,m=>room.bubble(m,m.from==='shop'),m=>m.from==='buyer'&&!m.read,!offline&&!t.blocked&&t.typing)+
-      (t.blocked?'<p>Messaging unavailable.</p>':tools+formHtml))
+      (t.blocked?'<p>Messaging unavailable.</p>':quick+'<div class="lc-dock">'+tools+formHtml+'</div>'))
     root.querySelector('#chat-back').onclick=()=>{selected=null;paint()}
     const quote=root.querySelector('#lc-quote')
     if(quote)quote.onclick=()=>{
@@ -90,19 +116,25 @@ window.shopChat=(()=>{
       window.bargainInbox.refresh()
       d.onclose=()=>{d.remove();sync()}
     }
-    const form=root.querySelector('form')
+    const form=root.querySelector('#chat-reply')
     if(!form)return
     const field=form.elements.message
     field.readOnly=sending.has(t.id)
+    form.querySelector('button').classList.toggle('retry',!!pending&&!field.readOnly)
     if(focus){field.focus({preventScroll:true});field.setSelectionRange(input.selectionStart,input.selectionEnd)}
     field.oninput=()=>{
       sessionStorage.setItem(key,field.value)
       room.typing(post,t.id,type)
+      form.querySelector('button').classList.toggle('retry',pending?.text===field.value.trim())
       form.querySelector('button').innerHTML=room.icon('send')+' '+(pending?.text===field.value.trim()?'Retry reply':'Send reply')
     }
     root.querySelectorAll('[data-quick]').forEach(b=>b.onclick=()=>{
       if(field.readOnly)return
-      field.value=(field.value.trim()+' '+b.textContent).trim().slice(0,300)
+      const text=(field.value.trim()+' '+b.textContent).trim()
+      if(text.length>field.maxLength)return toast('Shorten the draft to add this reply.')
+      field.classList.add('lc-inserted')
+      field.onanimationend=()=>field.classList.remove('lc-inserted')
+      field.value=text
       field.oninput()
       field.focus()
     })

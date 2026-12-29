@@ -97,6 +97,7 @@ async function apply(ctx,r,input,merchants){
       r.passed.push(kind)
       return
     }
+    if(input.exact&&!require('./hours.cjs')(ctx.shops.get(kind),ctx.now).open)return conflict
     const terms=build(r,ctx,input,merchants)
     if(!terms)return conflict
     if(last?.status==='pending')last.status='superseded'
@@ -107,6 +108,7 @@ async function apply(ctx,r,input,merchants){
     const o=r.offers.find(q=>q.id===offer&&q.status==='pending')
     if(!o)return conflict
     if(op==='decline'){o.status='declined';return}
+    if(!require('./hours.cjs')(ctx.shops.get(o.kind),ctx.now).open)return conflict
     const fresh=build(r,ctx,{...o,ids:o.lines.map(l=>l.id)},merchants)
     if(!fresh||!isDeepStrictEqual(fresh.lines,o.lines)||fresh.fee!==o.fee)return conflict
     await reserve(ctx,r,o)

@@ -12,7 +12,7 @@ function pg(bin,args){
   return execFileSync(exe,args,{cwd:root,stdio:bin==='pg_ctl'?'ignore':['ignore','pipe','pipe'],windowsHide:true,timeout:60000})
 }
 function start(schema='public'){
-  if(!/^(public|market_test_[a-f0-9]{16})$/.test(schema))throw Error('Invalid schema')
+  if(!/^(public|market_practice|market_test_[a-f0-9]{16})$/.test(schema))throw Error('Invalid schema')
   fs.mkdirSync(root,{recursive:true,mode:0o700})
   if(!fs.existsSync(key)){
     if(fs.existsSync(data))throw Error('Existing cluster missing its key')

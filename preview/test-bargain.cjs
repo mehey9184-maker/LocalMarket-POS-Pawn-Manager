@@ -159,7 +159,7 @@ async function run() {
           assert.equal((await read()).orders[2].status,status,await page.locator('#toast').textContent())
         }
         await page.locator('nav [data-page=reports]').click()
-        assert.equal(await page.locator('.work .panel strong').first().innerText(),await page.evaluate(()=>money(199.95)))
+        await page.waitForFunction(()=>document.querySelector('[data-sales]')?.textContent===money(199.95))
         assert.equal((await read()).products[2].qty,startingQty-2)
         assert.equal((await read()).products[2].reserved,0)
         console.log('PASS',width,type,'races both ways, stale quotes, expiry, release, offline, stock, payment replay')

@@ -65,6 +65,7 @@ function save(){
   }
 }
 function select(t){
+  if(typeof localAccess!=='undefined'&&t!==localAccess.kind)return;
   if(!Object.hasOwn(shops,t))return choose();
   closeEditor();
   type=t;shop=shops[t];inventoryView='all';page='overview';query='';supportOrder='';
@@ -108,10 +109,16 @@ const symbols={
   catalogue:'M3 4h18v16H3zM9 4v16m4-11h4m-4 5h3',
   stock:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10M8 4.5l9 5',
   orders:'M8 5H5v16h14V5h-3M9 3h6v4H9zM9 12h6m-6 4h4',
+  clip:'M20 11l-8 8a6 6 0 0 1-9-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l8-8',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  negotiate:'M3 8h17l-5-5M21 16H4l5 5',
+  send:'M3 3l19 9-19 9 3-9zM6 12h16',
   bargain:'M3 3h9l10 10-9 9L3 12zM8 8h.1M11 15l4-4',
   fulfilment:'M3 17V5h12v12H9m6-9h4l3 5v4h-2m-5 0h1M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0m11 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
   support:'M9 4L3 10l6 6M3 10h12a6 6 0 0 1 0 12h-4',
   reports:'M3 3v18h18M8 16v-5m5 5V5m5 11V9',
+  team:'M15 21v-2a6 6 0 0 0-12 0v2M9 11a4 4 0 1 1 0-8 4 4 0 1 1 0 8M16 4a4 4 0 0 1 0 7M17 14q5 1 5 7',
+  shield:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',
   settings:'M3 7h5m5 0h8M3 17h10m5 0h3M8 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
   check:'M4 12l5 5L20 6',
   card:'M2 5h20v14H2zM2 10h20M6 15h4',
@@ -149,7 +156,8 @@ function render(){if(!shop)return choose();document.title='LocalMarket Dashboard
   app.innerHTML=panel(esc(shop.title),'<p>Cannot open this fictional shop. Check your browser storage or choose another business. Resetting removes only this shop’s saved demo data.</p><div class="actions"><button data-type="'+type+'">Try again</button><button data-act="choose">Change business</button>'+(snapshot!==undefined?'<button data-act="reset">Reset fictional shop</button>':'')+'</div>');
   return;
 }
-app.innerHTML='<div class="shell '+type+'" style="--accent:'+shop.color+';--soft:'+shop.soft+';--bg:'+shop.bg+'"><aside class="side">'+brand()+'<div class="shopbadge"><b>'+esc(displayName(state,shop))+'</b><small>'+esc(shop.title)+' · Owner demo</small></div><nav aria-label="Business navigation">'+[...tabs.slice(0,6),['special',shop.special],...tabs.slice(6)].map(navItem).join('')+'</nav><div class="sub">Review only · no live account</div></aside><section class="work">'+header()+views[page]()+'</section></div>'}
+const theme=shopTheme();
+app.innerHTML='<div class="shell '+type+'" style="--accent:'+theme.color+';--soft:'+theme.soft+';--bg:'+theme.bg+'"><aside class="side">'+brand()+'<div class="shopbadge">'+(state.profile?.mark||state.profile?.tagline?shopIdentity(displayName(state,shop),state.profile):'<b>'+esc(displayName(state,shop))+'</b>')+'<small>'+esc(shop.title)+' · Owner demo</small></div><nav aria-label="Business navigation">'+[...tabs.slice(0,6),['special',shop.special],...tabs.slice(6)].map(navItem).join('')+'</nav><div class="sub">Review only · no live account</div></aside><section class="work">'+header()+views[page]()+'</section></div>'}
 function card(p,i){return '<article class="product"><img src="/business/images/p'+p.image+'.webp" alt="Illustrative demo product"><div class="pbody"><span class="badge '+(p.published?'listed':'draft')+'">'+(p.published?'Listed (demo)':'Draft')+'</span><h3>'+esc(p.name)+'</h3><p class="muted">'+esc(p.variant)+' · '+esc(p.id)+'</p><p><strong>'+money(p.price)+'</strong> · '+available(p)+' available</p><button data-act="toggle" data-id="'+i+'">'+(p.published?'Unlist demo':'List demo')+'</button>'+
   '</div></article>'}
 function panel(title,body){return '<section class="panel"><h2>'+title+'</h2>'+body+'</section>'}
@@ -677,19 +685,47 @@ function expireDue(){
   if(changed && !save())return false;
   return changed;
 }
+function bidProduct(name,qty,detail,p){
+  return '<div class="bid-product">'+(p?'<img alt="" src="/business/images/p'+p.image+'.webp">':glyph('stock'))+
+    '<div><strong>'+esc(name)+' × '+qty+'</strong><small>'+esc(detail)+'</small></div></div>';
+}
+function bidComparison(budget,offer,all=false,fee=0){
+  const total=offer+(all?fee:0),scale=Math.max(budget,total),delta=total-budget;
+  const row=(label,value)=>'<div class="bid-value"><span>'+label+'</span><b>'+money(value/100)+'</b></div>'+
+    '<div class="bid-track"><i style="width:'+100*value/scale+'%"></i></div>';
+  return '<div class="bid-compare">'+row(all?'All-in budget':'Goods budget',budget)+
+    row(all?'Your offer incl. ride':'Your goods offer',total)+
+    '<strong class="'+(delta>0?'over':'')+'">'+(delta?money(Math.abs(delta)/100)+(delta>0?' above budget':' below budget'):'On budget')+'</strong>'+
+    (fee?'<small>Goods '+money(offer/100)+' · Ride '+money(fee/100)+' · Buyer pays '+money((offer+fee)/100)+'</small>':'')+'</div>';
+}
+function previewBid(output,budget,cents,all=false,fee=0){
+  const previous=Number(output.dataset.cents)||budget;
+  const end=cents+(all?fee:0);
+  output.innerHTML=bidComparison(budget,cents,all,fee);
+  output.dataset.cents=end;
+  if(previous===end||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const price=output.querySelectorAll('b')[1],start=performance.now();
+  price.setAttribute('aria-label',price.textContent);
+  function tick(now){
+    if(!price.isConnected)return;
+    const left=Math.max(0,1-(now-start)/250);
+    price.textContent=money(Math.round(end+(previous-end)*left**3)/100);
+    if(left)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
 function bargain(){
   return connectionNotice()+(window.bargainInbox?.mount()||'')+'<div class="ordercards">'+state.bargains.map((b,i)=>{
     const p=state.products[b.item],open=b.status==='Open',sent=b.status==='Counter sent';
     const button=(act,text,primary=false)=>'<button '+(primary?'class="primary" ':'')+
       'data-act="'+act+'" data-id="'+i+'" data-shop="'+type+'" data-request="'+esc(b.id)+
-      '" data-rev="'+(b.revision||0)+'" '+(navigator.onLine?'':'disabled')+'>'+glyph(act==='counter'?'bargain':act==='decline'?'close':act==='exact'?'check':'next')+' '+text+'</button>';
+      '" data-rev="'+(b.revision||0)+'" '+(navigator.onLine?'':'disabled')+'>'+glyph(act==='counter'?'negotiate':act==='decline'?'close':act==='exact'?'check':'next')+' '+text+'</button>';
     let actions='';
     if(open)actions='<div class="actions">'+button('exact','Accept exact match',true)+
       button('counter','Counteroffer')+button('decline','Decline')+'</div>';
     if(sent){
-      const delta=Math.round(b.offer*100)-Math.round(b.budget*100);
-      actions='<p>Counteroffer '+money(b.offer)+' · '+(delta?money(Math.abs(delta)/100)+(delta>0?' above budget':' below budget'):'On budget')+
-        '</p><small>'+(b.quoteUntil?'Valid until '+stamp(b.quoteUntil)+' · ':'')+'No stock held</small><div class="actions">'+
+      actions=bidComparison(Math.round(b.budget*100),Math.round(b.offer*100))+
+        '<small>'+(b.quoteUntil?'Valid until '+stamp(b.quoteUntil)+' · ':'')+'No stock held</small><div class="actions">'+
         button('buyeraccept','Simulate buyer accepting')+button('counter','Revise quote')+'</div>';
     }
     if(open || sent)actions+='<details><summary>Competing shop preview</summary>'+
@@ -700,8 +736,11 @@ function bargain(){
     if(b.status==='Expired' && i===state.bargains.length-1)actions=button('sampleRequest','New sample request');
     const log=b.log?.length?'<details><summary>Quote history</summary>'+b.log.map(e=>
       '<p>'+esc(e.label)+(e.total!=null?' · '+money(e.total):'')+'<br><small>'+esc(e.quote||b.id)+' · '+stamp(e.at)+'</small></p>').join('')+'</details>':'';
-    return panel(esc(b.id),'<span class="badge">'+esc(b.status)+'</span><h3>'+esc(p.name)+' × '+b.qty+'</h3><small>'+esc(p.id)+' · '+esc(p.variant)+'</small><p>Requested goods budget <strong>'+money(b.budget)+'</strong></p><p class="muted">One merchant · goods budget excludes delivery · '+available(p)+' available</p>'+
-      ((open||sent)&&b.requestUntil?'<p>Request closes '+stamp(b.requestUntil)+'</p>':'')+(actions||'<p>No further action.</p>')+log);
+    return '<section class="panel negotiation"><div class="bid-heading"><strong>'+glyph(b.status==='Reserved'?'stock':sent?'clock':'bargain')+' '+esc(b.status)+'</strong><small>'+esc(b.id)+'</small></div>'+
+      bidProduct(p.name,b.qty,p.variant+' · '+available(p)+' available',p)+
+      (!sent?'<div class="bid-budget">Goods budget '+money(b.budget)+'</div>':'')+
+      (open?'<small>Matching holds stock for 60 minutes.</small>':'')+
+      ((open||sent)&&b.requestUntil?'<small>Closes '+stamp(b.requestUntil)+'</small>':'')+(actions||'<small>No further action.</small>')+log+'</section>';
   }).join('')+'</div>';
 }
 function commitBargain(d,total){
@@ -762,14 +801,13 @@ function bargainAction(button){
   });
   const form=$('#demoform'),input=form.elements.offer;
   form.querySelector('[type=submit]').textContent='Send demo counteroffer';
-  const summary=document.createElement('p');
+  const summary=document.createElement('div');
   summary.setAttribute('role','status');
   form.prepend(summary);
+  form.insertAdjacentHTML('afterbegin',bidProduct(p.name,b.qty,p.variant,p));
   const preview=()=>{
-    const delta=Math.round(Number(input.value)*100)-Math.round(b.budget*100);
-    summary.textContent=p.name+' × '+b.qty+' · Goods budget '+money(b.budget)+' · '+
-      (!input.validity.valid||Number(input.value)<1?'Enter a valid goods total':
-        delta?money(Math.abs(delta)/100)+(delta>0?' above budget':' below budget'):'On budget');
+    if(!input.validity.valid||Number(input.value)<1)summary.textContent='Enter a valid goods total';
+    else previewBid(summary,Math.round(b.budget*100),Math.round(Number(input.value)*100));
   };
   input.addEventListener('input',preview);
   preview();
@@ -814,43 +852,54 @@ const linkedReasons=['Request a return','Dispute','Request a refund'];
 function approvedGoods(o){
   return state.cases.filter(c=>c.connected && c.order===o.id).reduce((sum,c)=>sum+(c.approval?.amount||0),0);
 }
+function refundBar(total,approved){
+  return '<div class="refund-track" aria-hidden="true"><i style="width:'+100*approved/total+'%"></i></div>';
+}
 function refundSummary(o){
   const approved=approvedGoods(o);
   if(!approved)return '';
   const net=o.goods-approved;
-  return '<p>Simulated refunds approved: '+money(approved/100)+' · Remaining goods: '+money(net/100)+
-    ' · Projected commission: '+money(Math.round(net*5/100)/100)+'</p><small>Delivery unchanged. No money moved.</small>';
+  return '<div class="refund-box"><div class="refund-pair"><b>Simulated refunds approved</b><strong>'+money(approved/100)+'</strong></div>'+
+    refundBar(o.goods,approved)+'<div class="refund-pair">Remaining goods <b>'+money(net/100)+'</b></div>'+
+    '<small>Projected commission '+money(Math.round(net*5/100)/100)+' · Delivery unchanged. No money moved.</small></div>';
 }
 function caseRow(c){
-  const o=state.orders.find(x=>x.id===c.order);
-  const log=(c.entries||[]).map(e=>'<li><strong>'+esc(e.sender)+'</strong> · '+stamp(e.at)+
-    '<p>'+esc(e.message)+'</p>'+(e.evidence?'<small>Sample evidence recorded</small>':'')+'</li>').join('');
-  return '<div class="row" data-case="'+esc(c.id)+'"><div><strong>'+esc(c.id)+' · '+esc(c.title)+'</strong>'+
-    (o?'<small>'+esc(o.id)+' · '+esc(c.stage)+' at submission</small>':'')+'<p>'+esc(c.status)+'</p></div>'+
-    (c.status==='Awaiting review'?'<button data-act="reviewcase" data-case-id="'+esc(c.id)+'" data-shop="'+type+'" '+
-      (navigator.onLine?'':'disabled')+'>'+glyph('check')+' Mark reviewed</button>':'<span class="badge">Review recorded</span>')+
-    (c.connected && o && !c.approval && c.status==='Awaiting review' && approvedGoods(o)<o.goods?
-      '<button data-act="refund" data-case-id="'+esc(c.id)+'" '+(navigator.onLine?'':'disabled')+'>'+glyph('card')+' Approve simulated refund</button>':'')+
-    (o?'<details class="case-thread" '+(drafts()['reply:'+c.id]?'open':'')+'><summary>Messages and history ('+
-      (c.entries||[]).length+')</summary><ol>'+log+'</ol>'+supportForm('reply:'+c.id,true,c.connected)+'</details>':'')+'</div>';
+  const o=state.orders.find(x=>x.id===c.order),pending=c.status==='Awaiting review';
+  const entries=c.entries||[],last=entries.at(-1),proof=entries.filter(e=>e.evidence);
+  const log=entries.map(e=>'<li><div class="refund-pair"><b>'+esc(e.sender)+'</b><small>'+stamp(e.at)+'</small></div>'+
+    '<p>'+esc(e.message)+'</p>'+(e.evidence?'<small class="case-proof">'+glyph('clip')+' Sample evidence · no file uploaded</small>':'')+'</li>').join('');
+  const icon=c.title==='Dispute'?'alert':c.title==='Request a refund'?'card':'support';
+  const canRefund=c.connected&&o&&!c.approval&&pending&&approvedGoods(o)<o.goods;
+  const disabled=navigator.onLine?'':'disabled';
+  return '<article class="case-card" data-case="'+esc(c.id)+'">'+
+    '<div class="refund-pair"><strong>'+glyph(icon)+' '+esc(c.title)+'</strong><span class="case-state '+(pending?'waiting':'')+'">'+esc(c.status)+'</span></div>'+
+    '<small>'+esc(c.id)+(o?' · '+esc(c.stage)+' at submission':'')+'</small>'+
+    (c.approval?'<div class="refund-pair">Approved on this case <b>'+money(c.approval.amount/100)+'</b></div>':'')+
+    (last?'<div class="case-latest"><small>'+esc(last.sender)+' · '+stamp(last.at)+'</small><div>“'+esc(last.message)+'”</div>'+
+      '</div>':'')+
+    (proof.length?'<button class="case-proof" data-act="evidence" data-case-id="'+esc(c.id)+'">'+glyph('clip')+' Preview evidence notes ('+proof.length+')'+glyph('next')+'</button>':'')+
+    (o?'<details class="case-thread" '+(drafts()['reply:'+c.id]?'open':'')+'><summary>'+glyph('clock')+' Timeline & reply ('+entries.length+')</summary>'+
+      '<ol class="case-log">'+log+'</ol>'+supportForm('reply:'+c.id,true,c.connected)+'</details>':'')+
+    (pending?'<div class="case-actions">'+(canRefund?'<button class="primary" data-act="refund" data-case-id="'+esc(c.id)+'" '+disabled+'>'+glyph('card')+' Review refund</button>':'')+
+      '<button data-act="reviewcase" data-case-id="'+esc(c.id)+'" data-shop="'+type+'" '+disabled+'>'+glyph('check')+
+      (canRefund?' Review without refund':' Mark reviewed')+'</button></div>':'<small class="reviewed">Review recorded</small>')+'</article>';
 }
 function support(){
   const o=state.orders.find(x=>x.id===supportOrder)||state.orders[0];
-  const intro='<p class="muted">Record and review a request. No automatic refund or promise of legal coverage.</p>';
   const legacy=state.cases.filter(c=>!c.order).map(caseRow).join('');
   const notice=navigator.onLine?'':'<p class="note">Offline · Drafts stay in this tab. Reconnect to submit or review.</p>';
-  if(!o)return panel('Returns and after-sales',intro+legacy);
-  const p=state.products[o.item];
+  if(!o)return panel('Returns and after-sales',notice+legacy);
   const list=state.orders.map(x=>'<option value="'+esc(x.id)+'" '+(x===o?'selected':'')+'>'+
     esc(x.id)+' · '+esc(state.products[x.item].name)+' ('+state.cases.filter(c=>c.order===x.id&&c.status==='Awaiting review').length+' pending)</option>').join('');
   const key='new:'+o.id;
-  return panel('Returns and after-sales',intro+notice+legacy+
-    '<label>Order<select id="support-order">'+list+'</select></label>'+
-    '<p>'+(o.connected?o.lines.map(l=>esc(l.sku)+' · '+esc(l.variant)+' × '+l.qty).join('<br>'):esc(p.id)+' · '+esc(p.variant)+' × '+o.qty)+' · '+esc(o.status)+' · '+money(orderGoods(o))+'</p>'+
-    (o.connected?refundSummary(o):'')+
-    '<p class="muted">'+supportTips[type]+' Use fictional details only. No messages leave this device.</p>'+
-    '<details '+(drafts()[key]?'open':'')+'><summary>New demo request</summary>'+supportForm(key,false)+'</details>'+
-    state.cases.filter(c=>c.order===o.id).map(caseRow).join(''));
+  const cases=state.cases.filter(c=>c.order===o.id).sort((a,b)=>Number(b.status==='Awaiting review')-Number(a.status==='Awaiting review'));
+  return '<section class="case-board">'+notice+'<div class="panel case-order">'+
+    '<label for="support-order">Order</label><select id="support-order">'+list+'</select>'+orderItems(o)+
+    '<div class="refund-pair"><small>'+esc(o.status)+' · Goods</small><strong>'+money(orderGoods(o))+'</strong></div>'+
+    (o.connected?refundSummary(o):'')+'</div>'+cases.map(caseRow).join('')+
+    '<div class="panel case-new"><details '+(drafts()[key]?'open':'')+'><summary>New demo request</summary>'+
+    '<p>'+supportTips[type]+' Use fictional details only. No messages leave this device.</p>'+supportForm(key,false)+'</details></div>'+
+    (legacy?'<h3>Other sample cases</h3>'+legacy:'')+'</section>';
 }
 app.addEventListener('change',e=>{
   if(e.target.id==='support-order'){
@@ -926,20 +975,148 @@ async function submitSupport(el,action){
   if(navigator.locks)await navigator.locks.request(storageKey(type)+':orders',run);
   else run();
 }
-function reports(){
-  const sales=salesSummary(state.orders);
-  const methods=['Collection','LocalRide'].map(method=>{
-    const part=salesSummary(state.orders.filter(o=>o.method===method));
-    return '<div class="row"><span>'+glyph(method==='Collection'?'general':'fulfilment')+' '+method+' · '+part.counts[0]+' completed</span><strong>'+money(part.total)+'</strong></div>';
-  }).join('');
-  return salesOverview(sales)+panel('Completed sales by method',methods+
-    '<p>Illustrative 5% marketplace commission: '+money(sales.total*.05)+'</p>'+
-    '<p class="muted">Gross merchandise only. Delivery, tax, refunds and settlement are excluded.</p>')+
-    '<div class="metrics">'+stats()+'</div>';
+// Report by completed sale in South African time. Refunds follow the original sale.
+const reportingDay=ms=>new Date(ms+7200000).toISOString().slice(0,10);
+function reportRange(key,from,to,now=Date.now()){
+  const today=reportingDay(now),day=86400000;
+  switch(key){
+    case 'today':return [today,today];
+    case 'yesterday':return [reportingDay(now-day),reportingDay(now-day)];
+    case 'week':return [reportingDay(now-(new Date(today).getUTCDay()+6)%7*day),today];
+    case 'month':return [today.slice(0,8)+'01',today];
+    case 'custom':return [from,to];
+    default:return [];
+  }
 }
-function settings(){return panel('Business profile','<p><strong>'+esc(displayName(state,shop))+'</strong></p><p>Business type: '+esc(shop.title)+'</p><p class="muted">Owner preview. No real staff permissions, merchant records, registration, licence or provider connection are changed.</p><div class="actions"><button data-act="profile">Edit demo name</button><button data-act="choose">Compare business types</button><button data-act="reset">Reset fictional shop</button></div>')+
-  panel('Pending work',tasks(state).map(([route,label,count])=>
-    '<div class="row"><strong>'+label+'</strong><button data-page="'+route+'">'+count+' · Open</button></div>').join(''))
+function reportTotals(data,[from,to]){
+  const refunds=new Map(),sold=new Map(),sales=[];
+  let gross=0,approved=0,commission=0,units=0,undated=0;
+  for(const c of data.cases){
+    if(c.connected&&c.approval)refunds.set(c.order,(refunds.get(c.order)||0)+c.approval.amount);
+  }
+  for(const o of data.orders){
+    if(!['Delivered','Collected'].includes(o.status))continue;
+    const at=o.events?.findLast(e=>e.status===o.status)?.at;
+    const day=Number.isFinite(at)?reportingDay(at):'';
+    if(!day)undated++;
+    if(from&&(!day||day<from||day>to))continue;
+    const goods=Math.round(orderGoods(o)*100),refund=o.connected?refunds.get(o.id)||0:0;
+    const fee=Math.round((goods-refund)*5/100);
+    gross+=goods;approved+=refund;commission+=fee;
+    sales.push({id:o.id,method:o.method,goods,refund,fee,day,at});
+    const p=data.products[o.item];
+    for(const l of o.connected?o.lines:[{sku:p.id,name:p.name,variant:p.variant,qty:o.qty}]){
+      const item=sold.get(l.sku)||{name:l.name,variant:l.variant,sku:l.sku,qty:0};
+      item.qty+=l.qty;units+=l.qty;sold.set(l.sku,item);
+    }
+  }
+  return {gross,approved,commission,units,undated,net:gross-approved-commission,
+    sales:sales.sort((a,b)=>(b.at||0)-(a.at||0)),sold:[...sold.values()].sort((a,b)=>b.qty-a.qty)};
+}
+function reportMoney(n){return money(n/100)}
+function reportLine(title,value,kind=''){
+  return '<div class="report-line '+kind+'"><span>'+title+'</span><b>'+value+'</b></div>';
+}
+function reportTrack(value,max){
+  return '<div class="report-track" aria-hidden="true"><i style="width:'+(max?100*value/max:0)+'%"></i></div>';
+}
+function reportStock(){
+  const stock=state.products,low=stock.filter(lowStock).sort((a,b)=>available(a)-available(b));
+  const held=stock.reduce((n,p)=>n+p.reserved,0),left=stock.reduce((n,p)=>n+available(p),0);
+  return '<section class="panel report-stock"><h2>'+glyph('stock')+' Stock now</h2>'+
+    reportLine('Available',left+(left===1?' unit':' units'))+reportTrack(left,left+held)+
+    reportLine('Reserved',held+(held===1?' unit':' units'))+
+    (low.length?'<h3>Running low · '+low.length+'</h3>'+low.slice(0,3).map(p=>
+      '<div class="report-item"><img alt="" src="/business/images/p'+p.image+'.webp"><span>'+esc(p.name)+
+      '<small>'+esc(p.variant)+'</small></span><b>'+(available(p)?available(p)+' left':'Out')+'</b></div>').join(''):
+      '<small>All variants have more than two available.</small>')+
+    '<button data-page="stock" data-view="'+(low.length?'low':'all')+'">'+(low.length?'Review low stock':'View stock')+glyph('next')+'</button></section>';
+}
+function reportContent(r){
+  const {gross,approved,commission,net,sales,sold,units}=r;
+  const minus=n=>(n?'− ':'')+reportMoney(n);
+  const methods=['Collection','LocalRide'].map(method=>{
+    const part=sales.filter(o=>o.method===method);
+    return reportLine(glyph(method==='Collection'?'general':'fulfilment')+' '+method+' · '+part.length,
+      reportMoney(part.reduce((n,o)=>n+o.goods,0)));
+  }).join('');
+  const items=sold.map(l=>reportLine(esc(l.name)+'<small>'+esc(l.variant)+' · '+esc(l.sku)+'</small>','× '+l.qty)).join('');
+  const transactions=sales.map(o=>'<div class="report-sale">'+reportLine(esc(o.id),reportMoney(o.goods))+
+    '<small>'+esc(o.day||'Date unknown')+' · '+esc(o.method)+' · Refund '+reportMoney(o.refund)+' · Fee '+reportMoney(o.fee)+'</small></div>').join('');
+  return '<div class="report-main"><section class="panel report-hero"><span>'+glyph('reports')+' Completed sales</span>'+
+    '<strong data-sales="'+gross+'">'+reportMoney(gross)+'</strong>'+
+    '<div><span>Orders<b>'+sales.length+'</b></span><span>Items sold<b>'+units+'</b></span><span>Average sale<b>'+
+    (sales.length?reportMoney(Math.round(gross/sales.length)):'—')+'</b></span></div></section>'+
+    (!sales.length?'<p class="report-empty">No completed sales in this period.</p>':'')+
+    '<section class="panel report-breakdown"><h2>Sales breakdown</h2>'+
+    '<div class="report-split" aria-hidden="true">'+[net,approved,commission].map(n=>'<i style="flex:'+n+'"></i>').join('')+'</div>'+
+    reportLine('Approved refunds',minus(approved),'deduct')+
+    reportLine('Commission · 5%',minus(commission),'fee')+
+    reportLine('After deductions',reportMoney(net),'net')+
+    '<small>Estimated fee on each sale after refunds. Excludes delivery, tax and costs.</small>'+
+    (sales.length?'<details class="profit"><summary>'+glyph('reports')+' Estimate profit</summary>'+
+    '<label>Total cost of items sold (R)<input inputmode="decimal" id="report-cost" autocomplete="off" placeholder="Enter cost for these sales"></label>'+
+    '<small>Practice estimate only. Costs aren’t recorded. Excludes overhead and tax.</small><output aria-live="polite"></output></details>':'')+
+    '</section></div><div class="report-side"><section class="panel"><h2>Completed sales by method</h2>'+methods+
+    (sales.length?'<details><summary>'+glyph('catalogue')+' Items sold · '+units+'</summary>'+items+'</details>'+
+    '<details><summary>'+glyph('orders')+' Transactions · '+sales.length+'</summary>'+transactions+'</details>':'')+
+    '</section>'+reportStock()+'</div>';
+}
+function reportProfit(input,net){
+  const value=input.value.trim().replace(',','.'),out=input.closest('details').querySelector('output');
+  if(!/^\d{1,10}(\.\d{1,2})?$/.test(value)){
+    out.textContent=value?'Use a positive amount or zero, with up to two decimal places.':'';
+    return;
+  }
+  const cost=Math.round(Number(value)*100),profit=net-cost,max=Math.max(net,cost);
+  out.innerHTML=reportLine('After deductions',reportMoney(net))+reportTrack(net,max)+
+    reportLine('Cost of goods',reportMoney(cost))+reportTrack(cost,max)+
+    reportLine(profit<0?'Estimated loss':'Estimated profit',reportMoney(Math.abs(profit)),profit<0?'loss':'net');
+}
+const reportPeriods=new Map();
+function reports(){
+  const today=reportingDay(Date.now());
+  const periods={all:'All time',today:'Today',yesterday:'Yesterday',week:'This week',month:'This month',custom:'Custom dates'};
+  queueMicrotask(()=>{
+    const root=$('.report-board');
+    if(!root||root.dataset.ready)return;
+    root.dataset.ready='1';
+    const period=$('#report-period'),custom=$('.report-custom'),from=$('#report-from'),to=$('#report-to'),body=$('.report-grid');
+    const saved=reportPeriods.get(type);
+    if(saved){period.value=saved.key;from.value=saved.from;to.value=saved.to}
+    function update(){
+      reportPeriods.set(type,{key:period.value,from:from.value,to:to.value});
+      custom.hidden=period.value!=='custom';
+      if(!custom.hidden&&(!from.value||!to.value||from.value>to.value)){
+        $('.report-note').textContent='';
+        body.innerHTML='<p role="status">Choose a start date on or before the end date.</p>';return;
+      }
+      const range=reportRange(period.value,from.value,to.value),r=reportTotals(state,range);
+      body.innerHTML=reportContent(r);
+      $('.report-note').textContent='Demo · Completed goods sales · SA time. Refunds follow the sale date.'+
+        (range.length&&r.undated?' Undated sales excluded: '+r.undated+'.':'');
+      const cost=$('#report-cost');
+      if(cost)cost.oninput=()=>reportProfit(cost,r.net);
+      const total=root.querySelector('[data-sales]');
+      if(!r.gross||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      const start=performance.now();
+      total.setAttribute('aria-label',reportMoney(r.gross));
+      function tick(now){
+        if(!total.isConnected)return;
+        const left=Math.max(0,Math.min(1,1-(now-start)/450));
+        total.textContent=reportMoney(Math.round(r.gross*(1-left**3)));
+        if(left)requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    period.onchange=from.onchange=to.onchange=update;update();
+  });
+  return '<div class="report-board"><div class="report-filter"><label for="report-period">'+glyph('history')+' Sales period</label>'+
+    '<select id="report-period">'+Object.entries(periods).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select></div>'+
+    '<div class="report-custom" hidden><label>From<input type="date" id="report-from" value="'+today+'"></label>'+
+    '<label>To<input type="date" id="report-to" value="'+today+'"></label></div>'+
+    '<div class="report-grid"></div><small class="report-note"></small>'+
+    '<h2>Shop now</h2><div class="metrics">'+stats()+'</div></div>';
 }
 const views={chat:()=>window.shopChat.view(),overview,catalogue,stock,orders,bargain,fulfilment,special,support,reports,settings};
 function modal(title,fields,fn){
@@ -963,7 +1140,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
      if(card){card.tabIndex=-1;card.focus();card.scrollIntoView({block:'center'})}
    }
    return;
- }if(a==='choose')return choose();
+ }if(a==='choose')return typeof localAccess==='undefined'?choose():localAccess.signOut();
+ if(a==='accounts')return localAccess.team();
  if(!shop || location.hash!=='#'+type)return;
  if(a==='reset'){
    if(snapshot!==undefined && confirm('Reset this fictional shop only?')){state=fresh(shop);if(save()){try{sessionStorage.removeItem(supportKey())}catch{} supportOrder='';render();toast('Fictional shop reset')}}
@@ -971,11 +1149,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  }
  if(!state)return;
  if(expireDue() || !state)return render();
- if(a==='profile')return modal('Edit fictional shop name',[{name:'displayName',label:'Demo display name',value:displayName(state,shop)}],d=>{
-   const name=d.displayName.trim();
-   if(!name || name.length>48){toast('Use 1 to 48 characters.');return false}
-   state.displayName=name;
- });
+ if(['profile','hours','roles','privacy'].includes(a))return profileEditor(a);
+ if(a==='screen')return hideShopScreen();
  if(a==='toggle'){state.products[i].published=!state.products[i].published;return update('Demo listing updated')}
  if(a==='receive')return receiveStock(state.products[i]);
  if(a==='price')return editPrice(state.products[i]);
@@ -1000,34 +1175,84 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  }
  if(['payorder','advance','bargainpay'].includes(a))return submitOrder(b);
  if(['exact','counter','decline','buyeraccept','expire','rival','sampleRequest'].includes(a))return bargainAction(b);
+ if(a==='evidence'){
+   const c=state.cases.find(x=>x.id===b.dataset.caseId);
+   if(!c)return;
+   const dialog=document.createElement('dialog');
+   dialog.className='case-evidence';
+   dialog.setAttribute('aria-label','Evidence notes');
+   dialog.innerHTML='<h2>Evidence notes</h2><small>'+esc(c.id)+' · '+esc(c.order)+'</small>'+
+     '<p>Sample notes only. No photos or documents were uploaded.</p>'+
+     c.entries.filter(e=>e.evidence).map(e=>'<article><strong>'+esc(e.sender)+'</strong><small>'+stamp(e.at)+'</small><p>'+esc(e.message)+'</p></article>').join('')+
+     '<form method="dialog"><button class="primary">Close preview</button></form>';
+   app.append(dialog);
+   dialog.onclose=()=>dialog.remove();
+   dialog.showModal();
+   return;
+ }
  if(a==='refund'){
    const c=state.cases.find(x=>x.connected&&x.id===b.dataset.caseId);
    const o=state.orders.find(x=>x.connected&&x.id===c?.order);
    if(!o||!window.sharedShop||c.approval||!navigator.onLine)return;
    const previous=approvedGoods(o);
-   modal('Approve simulated refund · '+esc(c.id),[
+   modal('Review simulated refund',[
      {name:'target',label:'New total approved for this order (R)',type:'number',min:(previous+1)/100,step:'0.01'}
    ],d=>{
      const target=Math.round(Number(d.target)*100);
      if(!/^\d+(?:\.\d{1,2})?$/.test(d.target)||!Number.isSafeInteger(target)||target<=previous||target>o.goods){
        toast('Enter a higher total within the original goods amount.');return false;
      }
+     if(state.profile?.confirmRefund&&!confirm('Approve an additional '+money((target-previous)/100)+' for '+o.id+'? Simulation only.'))return false;
      closeEditor();
      window.sharedShop.review(o,{task:'approve',caseId:c.id,revision:c.entries.length,target,previous});
      return false;
    });
-   const form=$('#demoform'),input=form.elements.target;
-   form.querySelector('[type=submit]').textContent='Approve simulated refund';
+   const form=$('#demoform'),input=form.elements.target,submit=form.querySelector('[type=submit]');
+   form.classList.add('refund-editor');
    input.max=o.goods/100;
-   const note=document.createElement('p');
-   form.prepend(note);
+   input.inputMode='decimal';
+   const remaining=o.goods-previous;
+   form.insertAdjacentHTML('afterbegin','<small>'+esc(c.id)+' · '+esc(o.id)+'</small>'+
+     '<div class="refund-pair">Original goods <b>'+money(o.goods/100)+'</b></div>'+
+     '<div class="refund-pair">Already approved <b>'+money(previous/100)+'</b></div>');
+   const choices=document.createElement('div');
+   choices.className='refund-choices';
+   choices.innerHTML=(remaining>1?'<button type="button" data-add="'+Math.round(remaining/2)+'">Half remaining</button>':'')+
+     '<button type="button" data-add="'+remaining+'">All remaining</button>';
+   const note=document.createElement('div');
+   note.className='refund-box';
+   note.innerHTML='<div class="refund-pair">Additional approval <strong></strong></div>'+refundBar(o.goods,previous)+
+     '<div class="refund-pair">Remaining goods <b></b></div><small>Delivery excluded. No money will move.</small>';
+   input.closest('.formgrid').after(choices,note);
+   submit.setAttribute('aria-live','polite');
+   const amount=note.querySelector('strong'),track=note.querySelector('i');
+   let current=0,frame;
    const update=()=>{
-     note.textContent='Goods '+money(o.goods/100)+' · Already approved '+money(previous/100)+
-       ' · Additional approval '+money(Math.max(0,Number(input.value)-previous/100))+
-       '. Delivery excluded. No money will move.';
+     const cents=Math.round(input.valueAsNumber*100);
+     const valid=input.validity.valid&&/^\d+(?:\.\d{1,2})?$/.test(input.value)&&cents>previous&&cents<=o.goods;
+     const target=valid?cents:previous,extra=target-previous;
+     submit.disabled=!valid;
+     submit.textContent='Approve simulated refund'+(valid?' · '+money(extra/100):'');
+     track.style.width=100*target/o.goods+'%';
+     note.querySelector('b').textContent=money((o.goods-target)/100);
+     note.querySelector('small').textContent=!valid&&input.value?'Enter '+money((previous+1)/100)+' to '+money(o.goods/100)+'.':'Delivery excluded. No money will move.';
+     cancelAnimationFrame(frame);
+     const start=performance.now(),from=current;
+     function draw(t){
+       if(!amount.isConnected)return;
+       const left=Math.min(1,Math.max(0,1-(t-start)/240));
+       current=Math.round(extra+(from-extra)*left**3);
+       amount.textContent=money(current/100);
+       if(left)frame=requestAnimationFrame(draw);
+     }
+     draw(start+(matchMedia('(prefers-reduced-motion: reduce)').matches||from===extra?240:0));
+   };
+   choices.onclick=e=>{
+     const add=Number(e.target.dataset.add);
+     if(!add)return;
+     input.value=((previous+add)/100).toFixed(2);update();
    };
    input.addEventListener('input',update);update();
-   form.querySelector('[type=submit]').textContent='Approve simulated refund';
    return;
  }
  if(a==='reviewcase')return submitSupport(b,'review');
@@ -1044,7 +1269,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 const initial=location.hash.slice(1);
 if(window.sharedShop){
   document.querySelector('.review a')?.remove();
-  document.querySelector('.review').insertAdjacentHTML('beforeend','<b>LocalMarket Business</b>');
+  if(typeof localAccess==='undefined')document.querySelector('.review').insertAdjacentHTML('beforeend','<b>LocalMarket Business</b>');
   window.sharedShop.start();
 }
 else select(initial);

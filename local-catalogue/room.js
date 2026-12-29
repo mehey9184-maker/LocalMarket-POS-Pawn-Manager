@@ -1,6 +1,9 @@
 // Shared by the two loopback pages. Only acknowledge messages actually fetched.
 window.ChatRoom=(()=>{
   const paths={
+    search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',
+    bolt:'M14 2 4 14h7l-1 8 10-12h-7z',
+    unread:'M19 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4M13 5H3v15h18v-9M3 7l9 7 5-4',
     photo:'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 8h.1',
     voice:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
     pdf:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6',

@@ -15,7 +15,7 @@ window.sharedShop=(()=>{
     if(background)polling=true
     else {revision++;lock(true)}
     try{
-      const response=await fetch('/api/shops',{signal:AbortSignal.timeout(4000)})
+      const response=await (window.localAccessRequest||fetch)('/api/shops',{signal:AbortSignal.timeout(4000)})
       if(!response.ok)throw Error()
       const rows=await response.json()
       if(!rows.length)throw Error()
@@ -58,7 +58,7 @@ window.sharedShop=(()=>{
     const body=JSON.stringify({version,shop:payload})
     revision++
     lock(true)
-    fetch('/api/shops/'+kind,{method:'PUT',headers:{'Content-Type':'application/json'},body,
+    ;(window.localAccessRequest||fetch)('/api/shops/'+kind,{method:'PUT',headers:{'Content-Type':'application/json'},body,
       signal:AbortSignal.timeout(6000)}).then(async response=>{
       if(!response.ok)throw Error(String(response.status))
       const result=await response.json()
@@ -84,7 +84,7 @@ window.sharedShop=(()=>{
     lock(true)
     let ok=false
     try{
-      const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+      const r=await (window.localAccessRequest||fetch)('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({kind,id:o.id,from:o.status,action,revision:o.events.length}),signal:AbortSignal.timeout(5000)})
       ok=r.ok
     }catch{}finally{lock(false)}
@@ -103,7 +103,7 @@ window.sharedShop=(()=>{
     lock(true)
     let saved
     try{
-      const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
+      const r=await (window.localAccessRequest||fetch)('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({kind,id:o.id,action:'support',...fields}),signal:AbortSignal.timeout(5000)})
       if(r.ok)saved=await r.json()
       if(saved&&draftKey&&kind===type)storeDraft(draftKey,null)

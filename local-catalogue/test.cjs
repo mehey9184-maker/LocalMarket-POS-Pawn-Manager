@@ -1,7 +1,7 @@
 'use strict'
 const assert=require('node:assert/strict')
 const {chromium}=require('playwright')
-const run=require('./server.cjs')
+const run=require('./fixture-server.cjs')
 const admin='http://127.0.0.1:4792', client='http://127.0.0.1:4791'
 const shops=()=>fetch(admin+'/api/shops').then(r=>r.json())
 const catalogue=()=>fetch(client+'/api/catalogue').then(r=>r.json())
@@ -15,7 +15,7 @@ async function test(){
     const ids=new Set()
     for(const {kind,shop} of all){
       const row=rows.find(r=>r.kind===kind)
-      assert.deepEqual(Object.keys(row).sort(),['kind','name','products'])
+      assert.deepEqual(Object.keys(row).sort(),['color','hours','kind','mark','name','open','products','status','tagline'])
       assert.deepEqual(row.products,shop.products.filter(p=>p.published).map(p=>({
         id:p.publicId,sku:p.id,name:p.name,image:p.image,variant:p.variant,
         available:p.qty-p.reserved,cents:Math.round(p.price*100)

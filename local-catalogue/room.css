@@ -159,3 +159,76 @@
  .lc-room :is(button,a){transition:background-color .15s,transform .15s}
  .lc-room :is(button,a):active{transform:scale(.97)}
 }
+
+/* Merchant inbox and composer */
+.work:has(#chat-list) [data-page=chat]{display:none}
+#chat-list .lc-room{border-radius:19px;border:1px solid var(--rule)}
+#chat-list .lc-room.lc-active{border-radius:0}
+#chat-list .lc-list h2{font-size:19px;padding:15px}
+#chat-list .lc-filter{position:relative;gap:8px}
+#chat-list .lc-filter>svg{position:absolute;left:22px;color:#527069;pointer-events:none}
+#chat-list .lc-filter input{padding-left:36px;background:#f6f9f8;min-height:44px}
+#chat-list .lc-filter button{padding:0 12px;font-size:13px;gap:5px;min-height:44px;border-radius:13px}
+#chat-list .lc-filter button:not([aria-pressed=true]){background:var(--soft);color:var(--accent)}
+#chat-list .lc-row{gap:11px;padding:15px 13px;align-items:flex-start}
+#chat-list .lc-row img,#chat-list .lc-row>svg{width:46px;height:46px;border-radius:15px;object-fit:cover;flex:none}
+#chat-list .lc-row>svg{background:#fff1d6;color:#90530b;padding:11px}
+#chat-list .lc-row:has(em){background:#fcfffd}
+#chat-list .lc-row[aria-current=true]{background:var(--soft)}
+#chat-list .lc-row b{font-weight:700;line-height:1.4}
+#chat-list .lc-row small{font-size:14px;color:#51665f}
+#chat-list .lc-row .lc-reference{font-size:12px;color:#725019;text-transform:capitalize}
+#chat-list .lc-row .lc-meta{flex:none;display:grid;justify-items:end;gap:7px;font-size:12px;color:#57716a;font-weight:500}
+#chat-list .lc-meta em{background:#00654f;color:white;min-width:24px;text-align:center;line-height:16px}
+#chat-list .lc-head{background:white}
+#chat-list .lc-head .lc-avatar{background:var(--accent)}
+#chat-list .lc-head button{width:42px;justify-content:center;border-radius:50%;background:var(--soft)}
+#chat-list .lc-card{padding:10px 14px}
+#chat-list .lc-card img{width:52px;height:52px;border-radius:14px}
+#chat-list .lc-offer-label{display:flex;align-items:center;gap:6px;color:#51665f;font-size:12px;font-weight:650;margin-bottom:5px}
+#chat-list .lc-amount b{font-size:20px;font-variant-numeric:tabular-nums}
+#chat-list .lc-negotiation:not([data-status=pending]) .lc-amount span{background:#edf2f0;color:#40544c}
+#chat-list .lc-negotiation[data-status=accepted] .lc-amount span{background:#dbf6e8;color:#005744}
+#chat-list .lc-budget{height:8px}
+#chat-list .lc-links:empty{display:none}
+#chat-list #lc-quote{width:100%;justify-content:center;min-height:42px;margin-top:4px;background:var(--accent)}
+#chat-list .lc-stream{background:#f3f6f5}
+#chat-list .lc-msg.mine{background:var(--accent)}
+#chat-list .lc-msg.mine small,#chat-list .lc-msg.mine [data-reply]{color:white}
+#chat-list .lc-msg small{justify-content:flex-end}
+#chat-list .lc-msg [data-reply]{margin-right:auto}
+#chat-list .lc-quick,#chat-list .lc-dock{display:flex;align-items:center;gap:6px;padding:8px 10px;flex:none}
+#chat-list .lc-quick{border-top:1px solid var(--rule);padding-bottom:4px}
+#chat-list .lc-quick button{border:1px solid var(--rule);border-radius:14px;padding:6px 10px;font-size:13px;gap:5px;min-height:40px;line-height:1.2}
+#chat-list .lc-quick svg{width:16px}
+#chat-list .lc-dock .lc-tools{gap:4px;padding:0;overflow:visible}
+#chat-list .lc-tools button{width:42px;height:44px;padding:0;justify-content:center;border:0;border-radius:14px;background:var(--soft)}
+#chat-list .lc-dock .lc-compose{flex:1;border:0;padding:0;gap:6px}
+#chat-list .lc-compose input{padding:8px 12px;background:#f6f9f8;border-radius:16px}
+#chat-list .lc-compose button{padding:10px 12px;border-radius:16px}
+#chat-list .lc-tools button.lc-retry-file{width:auto;padding:4px 6px;background:#fff0ce;color:#783904}
+.lc-merchant-file h2{display:flex;align-items:center;gap:9px;font-size:20px;min-height:42px;margin:0 0 14px}
+.lc-merchant-file .lc-preview{grid-template-columns:1fr 1.5fr;gap:10px}
+.lc-merchant-file .lc-preview>:is(img,small,a,audio){grid-column:1/-1;justify-self:center}
+.lc-merchant-file .lc-preview img{background:#edf3f0;box-shadow:0 0 0 7px #edf3f0}
+.lc-merchant-file .lc-preview .lc-upload{grid-column:2;grid-row:3}
+.lc-merchant-file .lc-preview button:last-child{grid-column:1;grid-row:3;background:white}
+.lc-merchant-file .lc-preview small{padding:5px 12px;background:#edf3f0;border-radius:16px}
+.lc-merchant-file p{line-height:1.45;margin-bottom:0}
+@media(max-width:600px){
+ #chat-list .lc-compose button:not(.retry){font-size:0;gap:0;min-width:44px;min-height:46px}
+ #chat-list .lc-dock{padding:7px 8px}
+ #chat-list .lc-quick button{flex:1 1 auto;justify-content:center;padding-inline:6px}
+ #chat-list .lc-row .lc-meta time{max-width:54px}
+}
+@media(max-height:550px){
+ #chat-list .lc-negotiation{max-height:29dvh;overflow:auto;flex:none}
+ #chat-list .lc-quick{padding-block:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #chat-list .lc-open .lc-head,#chat-list .lc-open .lc-quick{animation:lc-in .21s ease-out}
+ #chat-list .lc-quick button{transition:transform .16s,background .16s}
+ #chat-list .lc-quick button:active{background:var(--soft);transform:scale(.96)}
+ #chat-list .lc-compose input.lc-inserted{animation:lc-insert .5s ease-out}
+ @keyframes lc-insert{from{background:var(--soft);box-shadow:0 0 0 2px var(--green)}}
+}

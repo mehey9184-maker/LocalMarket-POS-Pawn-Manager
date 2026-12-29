@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 const {randomUUID}=require('node:crypto')
 const {chromium}=require('playwright')
-const run=require('./server.cjs')
+const run=require('./fixture-server.cjs')
 const {api,client,merchant,kind,shops,drop}=require('./test-chat.cjs')
 const pdf=Buffer.from('%PDF-1.4\n% synthetic fixture\n%%EOF')
 async function races(){

@@ -354,3 +354,153 @@ a.choice{text-decoration:none}
  .merchant-order button{transition:transform .15s,background-color .18s}
  .merchant-order button:active{transform:scale(.97)}
 }
+
+/* Merchant negotiation cards */
+.ordercards .panel.negotiation,.negotiation .bid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;min-width:0;overflow-wrap:anywhere}
+.ordercards .panel.negotiation{padding:15px;border-radius:20px}
+.bid-heading,.bid-footer,.bid-value,.bid-product,.bid-heading strong,.bid-hold,.bid summary{display:flex;align-items:center;gap:8px}
+.bid-heading,.bid-footer,.bid-value{justify-content:space-between;flex-wrap:wrap}
+.bid-heading strong,.bid-hold{color:var(--accent);background:var(--soft);padding:7px 10px;border-radius:12px;font-size:14px}
+.bid-product img{width:54px;height:54px;object-fit:cover;border-radius:12px}
+.bid-product small,.bid-compare small{display:block;margin-top:4px}
+.negotiation small,.bid-product small,.bid-compare small{font-size:13px;color:#486058;line-height:1.4}
+.bid label select,.bid input{display:block;margin-top:8px;min-width:0;width:100%;min-height:46px;border-radius:12px}
+.bid-budget,.bid-compare{background:#eff7f3;color:#123e32;border-radius:14px;padding:12px;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.bid-compare{display:grid;gap:7px;font-size:14px;font-weight:400}
+.bid-value b{font-size:16px}
+.bid-track{background:#dbe7e0;height:6px;border-radius:10px;overflow:hidden}
+.bid-track i{height:100%;display:block;background:#72ae97;border-radius:10px;transform-origin:left}
+.bid-track:nth-of-type(4) i{background:#00634e}
+.bid-compare strong{color:#00634e}
+.bid-compare .over{color:#904310}
+.negotiation .bid details{margin:0;padding:0;border:0}
+.bid summary{min-height:46px;border:1px solid var(--accent);border-radius:12px;cursor:pointer;color:var(--accent);font-weight:700;justify-content:center;list-style:none}
+.bid summary::after{content:'+'}
+.bid details[open] summary::after{content:'−'}
+.bid details[open] summary{background:var(--soft);border-color:transparent;margin-bottom:10px}
+.bid:has(details[open]) [data-bid-action=match]{display:none}
+.bid:has(details[open]):has([data-bid-action=match]:enabled) .bid-hint{display:none}
+.bid:has(details[open]) > :is(.bid-budget,.bid-compare){display:none}
+.bid output{display:block;margin:10px 0;font-size:14px}
+.bid [type=submit]{background:var(--accent);color:white;width:100%}
+.bid-footer{border-top:1px solid #dbe7e0;padding-top:3px}
+.bid-footer button{width:auto;min-width:0;border:0;background:none;color:#843425}
+@media(prefers-reduced-motion:no-preference){
+ .bid-track i{animation:bid-fill .32s ease-out}
+ .bid details[open] label{animation:bid-reveal .2s ease-out}
+ @keyframes bid-fill{from{transform:scaleX(0)}}
+ @keyframes bid-reveal{from{opacity:0;transform:translateY(-5px)}}
+}
+
+/* Merchant case review */
+.case-board,.case-card,.case-order,.refund-editor,.refund-box{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere}
+.case-board{max-width:860px;margin:auto}
+.case-board .panel,.case-card{border:1px solid #dae5df;background:white;border-radius:18px;padding:16px;margin:0}
+.case-board h3,.case-board p,.case-board details,.case-board .support-form,.refund-editor .actions{margin:0}
+.case-order label,.case-new summary{font-weight:bold;color:var(--accent)}
+.case-order select{width:100%;padding:9px;border-radius:12px}
+.case-board small,.refund-editor small{font-size:13px;line-height:1.4;color:#53685f}
+.refund-pair,.case-actions,.refund-choices{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.refund-pair,.refund-box,.case-card{font-variant-numeric:tabular-nums}
+.refund-pair strong{font-size:18px}
+.case-card .case-state{font-size:13px;background:#e4f6ec;color:#095642;padding:6px 10px;border-radius:10px;font-weight:700}
+.case-card .waiting{background:#fff1d8;color:#814b03}
+.case-card .case-latest{display:grid;gap:6px;background:#f5f8f6;border-radius:12px;padding:12px;line-height:1.45}
+.case-card:has(.case-thread[open]) .case-latest{display:none}
+.case-proof{display:flex;align-items:center;gap:4px;color:var(--accent)!important;font-weight:650}
+.case-proof svg{flex:none}
+.case-card summary,.case-new summary{cursor:pointer;min-height:44px;padding:12px 0}
+.case-thread summary{border-block:1px solid #e0eae4}
+.case-log{padding:0 0 0 15px;margin:14px 0;list-style:none}
+.case-log li{position:relative;padding:0 0 18px 18px;border-left:2px solid #dfe9e4}
+.case-log li:last-child{border-color:transparent;padding-bottom:0}
+.case-log li:before{content:'';position:absolute;left:-7px;top:4px;background:var(--accent);width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 4px var(--soft)}
+.case-log p,.case-new p{margin:6px 0;line-height:1.45}
+.case-actions button,.refund-choices button{flex:1 1 125px;padding:8px;min-height:44px;line-height:1.25}
+.case-actions button:not(.primary){color:var(--accent);background:var(--soft);border:none}
+.refund-box{padding:13px;border-radius:13px;background:#eaf6f1;color:#104338;gap:9px}
+.refund-track{height:8px;border-radius:10px;background:#cbdfd7;overflow:hidden}
+.refund-track i{display:block;height:100%;border-radius:inherit;background:#006850;transform-origin:left}
+.refund-editor{--accent:#00654f}
+.refund-editor .formgrid{grid-template-columns:minmax(0,1fr)}
+.refund-editor input{width:100%;font-size:20px;font-weight:700;padding:10px}
+.refund-editor .actions button{width:100%;min-height:44px;white-space:normal}
+.refund-editor .actions{margin-top:0!important}
+.refund-editor .refund-choices button{font-size:14px}
+@media(max-width:500px){
+ .case-board .panel,.case-card{padding:12px;gap:8px}
+ .case-card .refund-pair strong{font-size:16px}
+ .refund-editor{gap:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .refund-track i{transition:width .24s ease-out;animation:refund-rise .28s ease-out}
+ .case-thread[open] .case-log,.refund-box{animation:shop-enter .2s ease-out}
+ @keyframes refund-rise{from{transform:scaleX(0)}}
+}
+
+.case-card button.case-proof{justify-content:space-between;border:none;background:var(--soft);border-radius:12px;padding:9px 12px}
+.case-evidence{border:0;border-radius:20px;padding:18px;width:min(92vw,460px);max-height:85dvh;overflow:auto;color:#153d35;overflow-wrap:anywhere}
+.case-evidence::backdrop{background:#102e2980}
+.case-evidence h2{font-size:20px;margin:0 0 7px}
+.case-evidence small{display:block;color:#51675d}
+.case-evidence article{border-left:4px solid var(--accent);border-radius:12px;padding:12px;background:var(--soft);margin-bottom:14px}
+.case-evidence article p{margin:8px 0 0}
+.case-evidence button{width:100%;min-height:44px}
+@media(prefers-reduced-motion:no-preference){.case-evidence[open]{animation:shop-enter .2s ease-out}}
+
+/* Owner demo reports */
+.report-board{max-width:1150px;margin:auto;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.report-grid,.report-main,.report-side,.report-board .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start;min-width:0}
+.report-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.report-board .panel{margin:0;border-radius:19px;padding:18px}
+.report-board h2,.report-board h3,.report-board p{margin:0}
+.report-board h2{font-size:18px}
+.report-board h3{font-size:15px}
+.report-board small{display:block;font-size:13px;color:#50665d;line-height:1.45}
+.report-board .report-note{padding:14px 3px}
+.report-filter,.report-line,.report-item,.report-hero>div,.report-custom:not([hidden]){display:flex;justify-content:space-between;align-items:center;gap:10px}
+.report-filter,.report-custom{margin-bottom:12px}
+.report-filter label,.report-hero>span,.report-board summary,.report-stock button{display:flex;align-items:center;gap:7px;font-weight:700}
+.report-custom label{flex:1;min-width:0}
+.report-board input,.report-board select{font:inherit;min-height:44px;background:white;color:#153d35;border:1px solid #bdd4ca;border-radius:12px;padding:8px 10px;min-width:0}
+.report-board input{display:block;width:100%;margin:6px 0}
+.report-board .report-hero{background:linear-gradient(115deg,#104b40,#083b33);color:white;border:0;gap:6px}
+.report-hero>span{color:#c5f2e2;font-size:14px}
+.report-hero strong{font-size:clamp(28px,4vw,40px);line-height:1.2;letter-spacing:-.03em}
+.report-hero>div{border-top:1px solid #ffffff40;margin-top:8px;padding-top:12px;align-items:start;flex-wrap:wrap}
+.report-hero>div span{color:#c5e4da;font-size:13px}
+.report-hero b{display:block;color:white;margin-top:3px;font-size:17px}
+.report-line{font-size:15px;flex-wrap:wrap}
+.report-line b{margin-left:auto}
+.report-line.net,.report-line.loss{background:#e8f6ef;color:#005c48;font-weight:700;padding:12px;border-radius:12px}
+.report-line.loss{background:#fff0ea;color:#963a17}
+.report-split,.report-track{display:flex;height:11px;border-radius:12px;background:#e3eee8;overflow:hidden;transform-origin:left}
+.report-split i,.report-track i,.report-line.net span:before{background:#00765b}
+.report-line:is(.deduct,.fee,.net) span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.report-split i:nth-child(2),.report-line.deduct span:before{background:#e28a40}
+.report-split i:last-child,.report-line.fee span:before{background:#8674ba}
+.report-track{height:7px}
+.report-board details{margin:0;border-top:1px solid #dbe7df;padding-top:6px}
+.report-board summary{min-height:44px;color:var(--accent);cursor:pointer;list-style:none}
+.report-board summary:after{content:'+';margin-left:auto;font-size:21px}
+.report-board details[open] summary:after{content:'−'}
+.report-sale,.report-board details>.report-line{padding:10px 0;border-top:1px solid #e6eee9}
+.report-board output:not(:empty){display:grid;gap:8px;margin-top:12px}
+.profit output .report-track:nth-child(4) i{background:#e28a40}
+.report-item img{width:44px;height:44px;border-radius:12px;object-fit:cover}
+.report-item span{flex:1;font-size:14px;font-weight:700}
+.report-item b{font-size:13px;background:#fff0dc;color:#8b450c;border-radius:12px;padding:6px 9px}
+.report-stock button{background:var(--soft);color:var(--accent);justify-content:center;min-height:44px;border:none}
+.report-empty{padding:10px}
+@media(max-width:760px){
+ .report-grid{grid-template-columns:minmax(0,1fr)}
+ .report-board .panel{padding:14px;gap:10px}
+ .report-filter{font-size:14px}
+ .report-board select{max-width:52%}
+ .report-custom:not([hidden]){flex-wrap:wrap}
+ .report-custom label{min-width:140px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .report-split,.report-track{animation:shop-fill .48s ease-out}
+ .report-board details[open] .report-sale,.report-board output:not(:empty){animation:shop-enter .2s ease-out}
+}

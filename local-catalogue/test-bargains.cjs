@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 const {randomUUID}=require('node:crypto')
 const {chromium}=require('playwright')
-const run=require('./server.cjs')
+const run=require('./fixture-server.cjs')
 const buyer='http://127.0.0.1:4791',shop='http://127.0.0.1:4792'
 async function api(origin,body,url='/api/bargains'){
   const res=await fetch(origin+url,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)})
@@ -133,7 +133,10 @@ async function ui(browser){
   const form=m.locator('form.bid')
   await form.waitFor()
   assert.equal(await form.count(),1)
+  await form.locator('summary').click()
   await form.locator('[name=goods]').fill('450,50')
+  assert.match(await form.locator('output').textContent(),/above budget/)
+  assert.equal(await form.locator('[data-bid-action=match]').isVisible(),false)
   const another=await post([line(product.name)])
   await m.waitForFunction(()=>document.querySelectorAll('.bid').length===2)
   assert.equal(await m.evaluate(()=>document.activeElement.name),'goods')

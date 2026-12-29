@@ -3,6 +3,7 @@ const http=require('node:http')
 const path=require('node:path')
 const fs=require('node:fs')
 const {shops,fresh}=require('../preview/business/fixtures.js')
+const {validProfile}=require('../preview/business/settings.js')
 const {start}=require('./database.cjs')
 const host='127.0.0.1'
 const root=path.resolve(__dirname,'..')
@@ -21,7 +22,7 @@ function serve(port,handler){
   return new Promise((resolve,reject)=>server.once('error',reject).listen(port,host,()=>resolve(server)))
 }
 function valid(data){
-  if(!data || !['orders','bargains','receipts','cases','history','products'].every(k=>Array.isArray(data[k])))return false
+  if(!data || !validProfile(data) || !['orders','bargains','receipts','cases','history','products'].every(k=>Array.isArray(data[k])))return false
   const normalize=value=>value.trim().replace(/\s+/g,' ').toLowerCase()
   const seen=new Set()
   function unique(p){
@@ -37,10 +38,13 @@ function valid(data){
     typeof p.price==='number' && p.price>=1 && Number.isSafeInteger(Math.round(p.price*100)) &&
     Math.round(p.price*100)/100===p.price)
 }
-async function run(test=false,clock){
-  const schema=test?'market_test_'+require('node:crypto').randomBytes(8).toString('hex'):'public'
+const availability=require('./hours.cjs')
+async function run(test=false,clock,authenticated=true){
+  // Only disposable legacy fixtures may use the original unauthenticated protocol.
+  if(!test&&!authenticated)throw Error('Authentication required')
+  const schema=test?'market_test_'+require('node:crypto').randomBytes(8).toString('hex'):'market_practice'
   const pool=start(schema)
-  if(test)await pool.query('CREATE SCHEMA '+schema)
+  await pool.query('CREATE SCHEMA IF NOT EXISTS '+schema)
   const customer=require(path.resolve(process.argv[2]||'../LocalMarket','local-catalogue/server.cjs'))
   // Dedicated cluster only. No migrations or credentials from either production project.
   await pool.query('CREATE TABLE IF NOT EXISTS market_shops (kind text PRIMARY KEY, version integer NOT NULL DEFAULT 1, shop jsonb NOT NULL)')
@@ -63,13 +67,21 @@ async function run(test=false,clock){
   const room={js:fs.readFileSync(path.join(__dirname,'room.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'extras.js'),'utf8'),css:fs.readFileSync(path.join(__dirname,'room.css'),'utf8')}
   const checkout=await require('./checkout.cjs')(pool,test?clock:undefined)
   const rows=async()=> (await pool.query('SELECT kind,version,shop FROM market_shops ORDER BY kind')).rows
+  const mail=require('./test-inbox.cjs')()
+  const authorize=authenticated?await require('./access.cjs')(pool,types,mail):null
   async function merchant(req,send,res){
+    let scope
+    if(authorize&&req.url.startsWith('/api/')){
+      scope=await authorize(req,send)
+      if(!scope)return
+      req=scope.req
+    }
     const url=req.url
     if(req.method==='POST'&&url==='/api/chat')return chat(req,send,true)
     if(req.method==='POST'&&url==='/api/bargains')return checkout.bargains(req,send,true)
     if(req.method==='POST'&&url==='/api/orders')return checkout.post(req,send,true)
     if(url.startsWith('/api/shops'))await checkout.expire()
-    if(req.method==='GET' && url==='/api/shops')return send(200,await rows())
+    if(req.method==='GET' && url==='/api/shops')return send(200,(await rows()).filter(r=>!scope||scope.kind===r.kind))
     const kind=url.split('/').pop()
     if(req.method==='PUT' && types.includes(kind) && url==='/api/shops/'+kind){
       if(!req.headers.origin || req.headers['content-type']!=='application/json')return send(403,{})
@@ -91,6 +103,9 @@ async function run(test=false,clock){
     if(!/^\/(business|brand)\/([a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]*$/.test(url)||url.includes('..'))return send(404,{})
     if(url==='/business/room.js')return send(200,room.js,mime['.js'])
     if(url==='/business/room.css')return send(200,room.css,mime['.css'])
+    if(authenticated&&['/business/access.js','/business/access.css'].includes(url)){
+      return send(200,fs.readFileSync(path.join(__dirname,path.basename(url))),mime[path.extname(url)])
+    }
     const file=url==='/business/connected.js'?path.join(__dirname,'merchant.js'):
       url==='/business/chat.js'?path.join(__dirname,'chat.js'):
       url==='/business/inbox.js'?path.join(__dirname,'inbox.js'):
@@ -99,24 +114,32 @@ async function run(test=false,clock){
     if(!content || !fs.existsSync(file))return send(404,{})
     res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; media-src blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'")
     const bytes=fs.readFileSync(file)
+    if(authenticated&&content.startsWith('text/html')){
+      const shell=bytes.toString().replace(/<script defer[^>]*><\/script>/g,'').replace('</head>',
+        '<link rel="stylesheet" href="/business/room.css"><link rel="stylesheet" href="/business/access.css"><script defer src="/business/fixtures.js"></script><script defer src="/business/access.js"></script></head>')
+      return send(200,shell,content)
+    }
     send(200,content.startsWith('text/html')?bytes.toString().replace('<script defer','<link rel="stylesheet" href="/business/room.css"><script defer src="/business/room.js"></script><script defer src="/business/connected.js"></script><script defer src="/business/inbox.js"></script><script defer src="/business/chat.js"></script><script defer'):bytes,content)
   }
   // Only allow-listed public product fields cross the customer API boundary.
   async function publicCatalogue(){
     await checkout.expire()
-    const result=await pool.query("SELECT kind,shop->'products' AS products FROM market_shops ORDER BY kind")
-    return result.rows.map(({kind,products})=>({
-      kind,name:shops[kind].name,
+    const result=await pool.query("SELECT kind,shop->'products' AS products, shop->'profile' AS profile, shop->>'displayName' AS display FROM market_shops ORDER BY kind")
+    return result.rows.map(({kind,products,profile,display})=>({
+      kind,name:(display||shops[kind].name).replaceAll('<','‹').replaceAll('>','›').replaceAll('\"','”'),mark:profile?.mark||'',tagline:profile?.tagline||'',
+      color:shops[profile?.theme||kind].color,...availability({profile},clock?.()),
       products:products.flatMap(p=>p.published?[{
         sku:p.id,id:p.publicId,name:p.name,variant:p.variant,image:p.image,
         cents:Math.round(p.price*100),available:p.qty-p.reserved
       }]:[])
     }))
   }
-  const admin=await serve(test?4792:4782,merchant)
-  const client=await serve(test?4791:4781,customer(publicCatalogue,checkout.post,checkout.bargains,chat,room))
-  if(!test)console.log('Ready: http://127.0.0.1:4781/ and http://127.0.0.1:4782/business/#choose')
+  const admin=await serve(test?4792:4802,merchant)
+  const client=await serve(test?4791:4801,customer(publicCatalogue,checkout.post,checkout.bargains,chat,room))
+  const inbox=authenticated?await serve(test?4793:4803,mail.serve):null
+  if(!test)console.log('Ready: http://127.0.0.1:4801/ and http://127.0.0.1:4802/business/#choose')
   return async()=>{
+    inbox?.close()
     admin.close()
     client.close()
     if(test)await pool.query('DROP SCHEMA '+schema+' CASCADE')

@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict')
 const {randomUUID}=require('node:crypto')
 const {chromium}=require('playwright')
-const run=require('./server.cjs')
+const run=require('./fixture-server.cjs')
 const admin='http://127.0.0.1:4792', client='http://127.0.0.1:4791'
 async function send(origin,path,input,method='POST'){
   const r=await fetch(origin+path,{method,headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(input)})
@@ -91,6 +91,11 @@ async function ui(browser){
   await c.waitForFunction(()=>completed(S.orders[0]))
   await c.getByText('Get order help',{exact:true}).click()
   await m.goto(admin+'/business/#fashion')
+  await m.locator('nav [data-page=settings]').click()
+  await m.locator('[data-act=privacy]').click()
+  await m.locator('[name=confirmRefund]').check()
+  await m.locator('#demoform [type=submit]').click()
+  await m.waitForFunction(()=>!app.inert&&state.profile?.confirmRefund)
   await m.locator('nav [data-page=support]').first().click()
   await m.locator('#support-order').selectOption(id)
   const form=c.locator('[data-form=case]')
@@ -123,6 +128,12 @@ async function ui(browser){
   await m.waitForFunction(ref=>state.cases.find(c=>c.id===ref)?.entries.length===3,ref)
   await card.locator('[data-act=refund]').click()
   await m.locator('#demoform [name=target]').fill('120.25')
+  let confirmation=''
+  m.once('dialog',async d=>{confirmation=d.message();await d.dismiss()})
+  await m.locator('#demoform [type=submit]').click()
+  assert.match(confirmation,/120,25/)
+  assert.equal((await read('fashion')).shop.cases.find(c=>c.id===ref).approval,undefined)
+  m.once('dialog',d=>d.accept())
   let lost=false
   await m.route('**/api/orders',async r=>{
     await new Promise(resolve=>setTimeout(resolve,400))
@@ -164,8 +175,18 @@ async function ui(browser){
       assert.equal(await input.evaluate(el=>el.validity.rangeUnderflow),true)
       await input.fill('649.01')
       assert.equal(await input.evaluate(el=>el.validity.rangeOverflow),true)
+      assert(await m.locator('#demoform [type=submit]').isDisabled())
+      await m.locator('[data-add]').first().click()
+      assert.equal(await input.inputValue(),'384.63')
+      await m.locator('[data-add]').last().click()
+      assert.equal(await input.inputValue(),'649.00')
       await input.fill('150.00')
+      assert.match(await m.locator('#demoform [type=submit]').textContent(),/29,75/)
+      assert.match(await m.locator('.refund-editor .refund-box b').textContent(),/499,00/)
+      m.once('dialog',async d=>{confirmation=d.message();await d.accept()})
       await m.locator('#demoform [type=submit]').click()
+      assert.match(confirmation,/29,75/)
+      console.log('PASS dismissed refund confirmation, accepted retry and additional amount')
       await c.waitForFunction(()=>S.orders[0].approved===15000)
       const shop=(await read('fashion')).shop
       assert.equal(shop.cases.find(c=>c.id===caseId).approval.amount,2975)

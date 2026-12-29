@@ -59,6 +59,7 @@
   function dialog(title){
     const d=document.createElement('dialog')
     d.className='lc-file'
+    if(document.querySelector('#chat-list'))d.classList.add('lc-merchant-file')
     d.innerHTML='<button aria-label="Close" type="button">Close</button><h2>'+title+'</h2><div></div><p role="status"></p>'
     document.body.append(d)
     d.querySelector('button').onclick=()=>d.close()
@@ -73,6 +74,11 @@
     d.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})
     box.innerHTML=blob.type==='application/pdf'?'<a download="document.pdf" href="'+url+'">'+room.icon('pdf')+' Download PDF</a>':
       blob.type==='audio/webm'?'<audio controls src="'+url+'"></audio>':'<img alt="Shared photo" src="'+url+'">'
+    if(d.classList.contains('lc-merchant-file')){
+      const type=blob.type==='application/pdf'?'pdf':blob.type==='audio/webm'?'voice':'photo'
+      d.querySelector('h2').innerHTML=room.icon(type)+' '+(box.querySelector('[download]')?'PDF document':type==='voice'?'Voice note':'Photo preview')
+      box.classList.add('lc-preview')
+    }
     const photo=box.querySelector('img')
     if(photo){
       photo.onload=()=>{photo.style.width=Math.min(360,photo.naturalWidth*2)+'px'}
@@ -88,7 +94,7 @@
     const input=form.querySelector('input')
     const strip=document.createElement('div')
     strip.className='lc-replying'
-    form.before(strip)
+    ;(form.closest('.lc-dock')||form).before(strip)
     function showQuote(m){
       strip.innerHTML=m?'<span>Replying to · '+esc(m.text)+'</span><button type="button">Cancel</button>':''
       if(m)strip.querySelector('button').onclick=()=>{quotes.delete(id);showQuote();input.focus()}
@@ -134,7 +140,11 @@
     function refresh(){
       const button=[...document.querySelectorAll('.lc-attach')].find(b=>b.dataset.owner===id)||attach
       button.disabled=transfers.has(id)
-      button.innerHTML=room.icon('clip')+(sessionStorage.getItem(cache)?' Retry file':' Attach')
+      const label=sessionStorage.getItem(cache)?'Retry file':'Attach'
+      button.title=label
+      button.setAttribute('aria-label',label)
+      button.innerHTML=room.icon('clip')+(button.closest('.lc-dock')&&label==='Attach'?'':' '+label)
+      button.classList.toggle('lc-retry-file',label==='Retry file')
     }
     refresh()
     attach.onclick=()=>{
