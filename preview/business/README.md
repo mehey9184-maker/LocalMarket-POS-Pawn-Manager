@@ -22,11 +22,11 @@ Run `node preview/test-workspace.cjs` from the repository root with Playwright a
 
 ## Reviewing products and receiving
 
-Under **Catalogue**, choose **Add variant** to create a separate unpublished SKU with its own price and stock. Use **Edit price** for that SKU. Existing orders, offered Bargain amounts and reservations retain their original terms. The preview keeps the R1 minimum and allows cents. Each business has its own specification prompt. Serial, warranty, handling and barcode notes are descriptive demo fields.
+Under **Products**, choose **Add variant** to create a separate unpublished SKU with its own price and stock. Use **Edit price** for that SKU. Existing orders, offered Bargain amounts and reservations retain their original terms. The preview keeps the R1 minimum and allows cents. Each business has its own specification prompt. Serial, warranty, handling and barcode notes are descriptive demo fields.
 
-Under **Stock & suppliers**, select the SKU and enter a fictional supplier. A delivery note reference is optional. When provided, the same supplier and reference can cover several SKUs, with one entry per SKU per shop. Combine quantities for repeated lines before saving. Without a reference the preview cannot distinguish two separate deliveries from repeated entry. The supplier summary counts receipt entries and distinct identified SKUs. Older receipts without SKU information remain in history.
+Under **Stock & suppliers**, search by name, SKU or variant. **Low** shows variants with two or fewer available units after reservations. Select **Receive stock** to preview the change. Choose a recent supplier or type a sample name. **Suppliers** groups receipts by supplier within the current shop. A delivery note reference is optional. When provided, the same supplier and reference can cover several SKUs, with one entry per SKU per shop. Combine quantities for repeated lines before saving. Without a reference the preview cannot distinguish two separate deliveries from repeated entry. The supplier summary counts receipt entries and distinct identified SKUs. Older receipts without SKU information remain in history.
 
-Run `node preview/test-retail.cjs` with the same Playwright and Chromium setup as the workspace tests. The tests use disposable local browser state. No supplier orders, price tiers, customer catalogue sync or external inventory writes are implemented.
+Run `node preview/test-retail.cjs` with the same Playwright and Chromium setup as the workspace tests. The tests use disposable local browser state. This standalone test uses browser storage. The paired local PostgreSQL preview also synchronizes published variants, prices and availability with the customer app. The supplier directory uses receiving history. It does not place orders with suppliers.
 
 ## Reviewing merchant orders
 

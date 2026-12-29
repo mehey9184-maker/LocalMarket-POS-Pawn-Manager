@@ -48,7 +48,7 @@ async function test(){
       await m.locator('[data-act="'+action+'"][data-id="'+index+'"]').first().click()
       if(fields){
         for(const [key,value] of Object.entries(fields))await m.locator('#demoform [name='+key+']').fill(value)
-        await m.getByRole('button',{name:'Save demo',exact:true}).click()
+        await m.locator('#demoform [type=submit]').click()
       }
       assert.equal((await response).status(),200)
       await m.waitForFunction(()=>!app.inert)

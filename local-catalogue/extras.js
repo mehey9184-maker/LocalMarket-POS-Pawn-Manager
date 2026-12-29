@@ -71,8 +71,13 @@
     const box=d.querySelector('div')
     const url=URL.createObjectURL(blob)
     d.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})
-    box.innerHTML=blob.type==='application/pdf'?'<a download="document.pdf" href="'+url+'">Download PDF</a>':
+    box.innerHTML=blob.type==='application/pdf'?'<a download="document.pdf" href="'+url+'">'+room.icon('pdf')+' Download PDF</a>':
       blob.type==='audio/webm'?'<audio controls src="'+url+'"></audio>':'<img alt="Shared photo" src="'+url+'">'
+    const photo=box.querySelector('img')
+    if(photo){
+      photo.onload=()=>{photo.style.width=Math.min(360,photo.naturalWidth*2)+'px'}
+      photo.onerror=()=>photo.replaceWith(document.createTextNode('Photo unavailable.'))
+    }
     box.insertAdjacentHTML('beforeend','<small>'+label(blob.type)+' · '+Math.ceil(blob.size/1024)+' KB</small>')
   }
   const transfers=new Set()

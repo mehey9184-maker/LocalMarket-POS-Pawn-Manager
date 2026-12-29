@@ -29,10 +29,16 @@ window.sharedShop=(()=>{
       if(!background)lock(false)
       if(first)select(location.hash.slice(1))
       else if(type && localStorage.getItem(storageKey(type))!==snapshot){
-        const view=page,selected=supportOrder || (view==='support'?document.querySelector('#support-order')?.value:'')
+        const view=page,stockTab=inventoryView,search=query
+        const field=document.activeElement?.id==='filter'?document.activeElement:null
+        const selected=supportOrder || (view==='support'?document.querySelector('#support-order')?.value:'')
         select(type)
         if(view==='support')supportOrder=selected
-        if(state && view!==page)go(view)
+        if(state && view!==page)go(view,stockTab,search)
+        if(field&&$('#filter')){
+          $('#filter').focus({preventScroll:true})
+          $('#filter').setSelectionRange(field.selectionStart,field.selectionEnd)
+        }
       }
     }catch{
       if(background)return
@@ -114,6 +120,6 @@ window.sharedShop=(()=>{
     refresh()
     window.addEventListener('online',refresh)
     window.addEventListener('focus',refresh)
-    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment','support','bargain','chat'].includes(page)))refresh(true)},2500)
+    setInterval(()=>{if(!ready || (navigator.onLine && ['orders','stock','catalogue','overview','fulfilment','support','bargain','chat','reports'].includes(page)))refresh(true)},2500)
   }}
 })()

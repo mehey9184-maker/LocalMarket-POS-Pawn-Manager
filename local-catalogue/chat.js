@@ -81,7 +81,7 @@ window.shopChat=(()=>{
       '<button '+(sending.has(t.id)?'disabled':'')+'>'+room.icon('send')+' '+sendLabel()+'</button></form>'
     mount('<div class="lc-head"><button id="chat-back" aria-label="All messages">'+room.icon('back')+'</button><span class="lc-avatar">N</span><div><strong>Naledi · Demo buyer</strong><small>'+esc(shop.name)+'</small></div></div>'+
       room.card(t,actions,preview)+notice+
-      room.log(t.id,t.messages,m=>room.bubble(m,m.from==='shop'),m=>m.from==='buyer'&&!m.read,t.typing)+
+      room.log(t.id,t.messages,m=>room.bubble(m,m.from==='shop'),m=>m.from==='buyer'&&!m.read,!offline&&!t.blocked&&t.typing)+
       (t.blocked?'<p>Messaging unavailable.</p>':tools+formHtml))
     root.querySelector('#chat-back').onclick=()=>{selected=null;paint()}
     const quote=root.querySelector('#lc-quote')

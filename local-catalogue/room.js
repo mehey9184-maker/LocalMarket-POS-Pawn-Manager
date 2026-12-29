@@ -1,6 +1,10 @@
 // Shared by the two loopback pages. Only acknowledge messages actually fetched.
 window.ChatRoom=(()=>{
   const paths={
+    photo:'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M16 8h.1',
+    voice:'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
+    pdf:'M5 3h9l5 5v13H5zM14 3v6h5M8 13h8m-8 4h6',
+    reply:'M10 5l-7 6 7 6v-4c5 0 8 1 11 6 0-8-4-10-11-10z',
     send:'M3 4l18 8-18 8 3-8zM6 12h15',back:'M20 12H4m7-7-7 7 7 7',
     next:'M12 4v16m-6-6 6 6 6-6',chat:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',
     bag:'M4 7h16l1 14H3zM9 10V6a3 3 0 0 1 6 0v4',
@@ -21,9 +25,13 @@ window.ChatRoom=(()=>{
     const shared=m.product?'<div class="lc-share">'+icon('bag')+esc(m.product.name+' · '+m.product.variant)+
       (buyer?' <a href="#product/'+m.product.id+'">View product</a>':'')+'</div>':''
     const quote=m.reply?'<blockquote>'+esc(m.reply.text)+'</blockquote>':''
-    const attachment=m.file?'<button type="button" data-file>'+icon('clip')+' Open · '+Math.ceil(m.file.size/1024)+' KB</button>':''
-    const reply=['Sending','Failed'].includes(state)?'':'<button type="button" data-reply>Reply</button>'
-    return '<div class="bubble lc-msg '+(mine?'mine':'')+'">'+quote+'<span>'+esc(m.text)+'</span>'+shared+attachment+
+    const type=m.file?.mime==='application/pdf'?'pdf':m.file?.mime==='audio/webm'?'voice':'photo'
+    const label={pdf:'PDF document',voice:'Voice note',photo:'Photo'}[type]
+    const attachment=m.file?'<button type="button" data-file>'+icon(type)+'<span><b>'+label+'</b><span>'+
+      (type==='pdf'?'Open':type==='voice'?'Listen':'Preview')+' · '+Math.ceil(m.file.size/1024)+' KB</span></span></button>':''
+    const reply=['Sending','Failed'].includes(state)?'':'<button type="button" data-reply>'+icon('reply')+'Reply</button>'
+    return '<div class="bubble lc-msg '+(mine?'mine':'')+'" data-message="'+esc(m.key||m.id)+'">'+quote+
+      (m.file&&m.text===label?'':'<span>'+esc(m.text)+'</span>')+shared+attachment+
       '<small>'+reply+clock.format(m.at)+(mine?' '+(check?icon(check):'')+esc(state==='Failed'?'Unconfirmed':state):'')+
       '</small>'+retry+'</div>'
   }
@@ -39,17 +47,29 @@ window.ChatRoom=(()=>{
     }).join('')
     return '<div class="lc-stream"><div role="log" tabindex="0" aria-label="Conversation" data-last="'+esc(incoming?.key||incoming?.id)+'" data-log="'+esc(id)+'">'+
       (content||'<p>Ask about stock, condition or collection.</p>')+
-      (typing?'<small class="lc-typing">Typing…</small>':'')+
+      (typing?'<small class="lc-typing"><i></i><i></i><i></i>Typing…</small>':'')+
       '</div><button type="button" class="lc-jump" hidden>'+icon('next')+' Latest</button></div>'
   }
   const positions=new Map()
   const near=el=>el.scrollHeight-el.clientHeight-el.scrollTop<24
-  let observer
+  let observer,previousThread,previousMessage,previousFill
   function bind(){
     const el=document.querySelector('.lc-stream [role=log]')
-    if(!el||el.dataset.bound)return
+    if(!el){previousThread=null;return}
+    if(el.dataset.bound)return
     el.dataset.bound='1'
     const jump=el.nextElementSibling,key=el.dataset.log
+    // Polling rebuilds the log. Animate only a new thread or a new message.
+    const last=el.querySelector('.lc-msg:last-of-type')
+    const message=last?.dataset.message
+    if(previousThread!==key)el.closest('.lc-pane').classList.add('lc-open')
+    else if(message&&message!==previousMessage)last.classList.add('lc-arrive')
+    const meter=el.closest('.lc-pane').querySelector('.lc-budget i')
+    if(meter&&(previousThread!==key||previousFill!==meter.style.width))
+      meter.classList.add('lc-grow')
+    previousFill=meter?.style.width
+    previousThread=key
+    previousMessage=message
     const save=()=>{
       if(!el.isConnected)return
       jump.hidden=near(el)
@@ -91,15 +111,24 @@ window.ChatRoom=(()=>{
     let title=t.label,detail=''
     if(t.context.startsWith('product/'))detail=c?money(c.price)+' · '+c.available+' available':'Listing unavailable'
     if(t.context.startsWith('request/')&&c){
-      title='Offer '+money(c.goods+c.fee)+' · '+c.status
-      detail=(c.all?'All-in':'Goods')+' budget '+money(c.limit)+' · '+(c.fee?money(c.fee)+' delivery':'Collection')
+      const total=c.goods+c.fee
+      const used=c.all?total:c.goods
+      const gap=c.limit-used
+      const share=c.limit>0?Math.min(100,used*100/c.limit):100
+      const comparison=gap===0?'At budget':money(Math.abs(gap))+(gap<0?' over':' under')
+      return '<div class="lc-card lc-negotiation'+(gap<0?' lc-over':'')+'"><div>'+
+        '<div class="lc-amount"><b>Offer '+money(total)+'</b><span>'+esc(c.status)+'</span></div>'+
+        '<small>'+(c.fee?money(c.goods)+' goods + '+money(c.fee)+' delivery':'Collection')+'</small>'+
+        '<div class="lc-budget" aria-hidden="true"><i style="width:'+share+'%"></i></div>'+
+        '<div class="lc-balance"><span>'+(c.all?'All-in':'Goods')+' budget '+money(c.limit)+'</span><b>'+comparison+'</b></div>'+
+        '<div class="lc-links">'+links+'</div></div></div>'
     }
     if(t.context.startsWith('order/')&&c){title=c.status+' · '+c.method;detail=t.label}
     return '<div class="lc-card">'+(thumb||icon(kind(t)))+'<div><b>'+esc(title)+'</b><small>'+esc(detail)+'</small>'+
       '<div class="lc-links">'+links+'</div></div></div>'
   }
   function layout(list,pane){
-    return '<div class="lc-room '+(pane?'lc-active':'')+'"><aside class="lc-list"><h2>Messages</h2>'+list+
+    return '<div class="lc-room '+(pane?'lc-active':'')+'"><aside class="lc-list"><h2>Inbox</h2>'+list+
       '</aside><section class="lc-pane">'+(pane||'<div class="lc-empty">'+icon('chat')+'<h2>Choose a conversation</h2><p>Questions and replies stay with each item, offer or order.</p></div>')+'</section></div>'
   }
   return {icon,kind,status,log,bubble,bind,visible,typing,ack,card,layout}

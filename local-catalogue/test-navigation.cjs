@@ -32,6 +32,13 @@ async function main(){
       await p.waitForFunction(()=>page==='orders'||page==='auth')
       await p.goto(admin+'#choose')
       await p.locator('[data-type=fashion]').click()
+      await fit('.sales')
+      assert.equal(await p.locator('.sales strong').innerText(),await p.evaluate(()=>money(0)))
+      assert.deepEqual(await p.locator('.sales-counts span').allTextContents(),['0 completed','1 in progress','1 unpaid'])
+      await p.locator('.sales [data-page=reports]').click()
+      await p.locator('.work .panel').getByText('Completed sales by method').waitFor()
+      await fit('.metrics')
+      await p.locator('nav [data-page=overview]').click()
       assert.equal(await p.locator('nav button .glyph').count(),10)
       await fit('.side nav')
       assert(await p.locator('nav button').evaluateAll(els=>els.every(el=>el.offsetHeight>=44&&el.scrollWidth<=el.clientWidth)))
@@ -51,11 +58,42 @@ async function main(){
       assert.deepEqual(await p.evaluate(()=>[document.activeElement.name,document.querySelector('#demoform [name=qty]').value]),['supplier','4'])
       await p.locator('#cancel').click()
       await p.locator('nav [data-page=overview]').click()
+      const lowest=await p.evaluate(()=>state.products.slice().sort((a,b)=>available(a)-available(b))[0].id)
       await p.locator('.inventory-line [data-act=receive]').first().click()
+      assert((await p.locator('.modal .sku-name').innerText()).includes(lowest))
       await p.locator('#demoform').waitFor()
       await p.locator('#cancel').click()
       console.log('PASS',width,'labelled navigation, tasks, stock fit, one-tap receiving, error focus and retained inputs')
     }
+    const totals=await p.evaluate(()=>salesSummary([
+      {status:'Collected',price:24.50,qty:2},
+      {status:'Delivered',connected:true,goods:5001,fee:6900},
+      {status:'Collected',bargain:true,price:10,qty:3},
+      ...['Cancelled','Rejected','Pending payment','Accepted','Ready'].map(status=>({status,price:500,qty:5}))
+    ]))
+    assert.deepEqual(totals,{counts:[3,2,1],total:109.01})
+    for(const kind of ['general','electronics','fashion','furniture','hardware']){
+      await p.locator('.mast [data-act=choose]').click()
+      await p.locator('[data-type="'+kind+'"]').click()
+      await p.locator('.sales').waitFor()
+      const checks=await p.evaluate(()=>{
+        const demo={...state.orders[0],id:'CHECK-STATUS'}
+        const original=state.orders
+        const result=[]
+        try{
+          for(const status of ['Paid · demo','Ready','Handed to LocalRide','Preparing']){
+            state.orders=[original[1],{...demo,connected:true,status,cancellation:status==='Preparing'?{state:'Pending'}:null}]
+            const el=document.createElement('div')
+            el.innerHTML=overview()
+            const job=el.querySelector('.job[data-page=orders]')
+            result.push([job.querySelector('span').textContent,job.dataset.focus])
+          }
+        }finally{state.orders=original}
+        return result
+      })
+      assert.deepEqual(checks,['Orders to accept','Ready for handover','Track deliveries','Cancellation requests'].map(label=>[label,'1']))
+    }
+    console.log('PASS five shops, action targets, sorted SKU, merchandise totals and payment exclusions')
     assert.deepEqual(errors,[])
   }finally{await browser?.close();await close()}
 }

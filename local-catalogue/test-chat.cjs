@@ -90,6 +90,11 @@ async function ui(browser){
   assert((await reply.inputValue()).includes('available'))
   await reply.fill('')
   await c.locator('.lc-typing').waitFor()
+  assert.equal(await c.locator('.lc-typing i').count(),3)
+  await c.context().setOffline(true)
+  await c.locator('.lc-typing').waitFor({state:'detached'})
+  await c.context().setOffline(false)
+  await c.waitForFunction(()=>navigator.onLine)
   console.log('PASS delivered before opening, read on open, quick reply and typing')
   lost()
   await msg.fill('Keep this draft')
@@ -161,6 +166,18 @@ async function ui(browser){
   await click('chat:')
   await send('First offer question')
   await open('First offer question')
+  for(const p of [m,c]){
+    await p.locator('.lc-negotiation').waitFor()
+    assert.equal(await p.locator('.lc-amount b').innerText(),'Offer R 450.00')
+    assert.equal(await p.locator('.lc-balance b').innerText(),'R 349.00 under')
+  }
+  const budgets=await c.evaluate(()=>[false,true].map(all=>{
+    const el=document.createElement('div')
+    el.innerHTML=ChatRoom.card({context:'request/demo',card:{goods:45000,fee:7000,limit:50000,all,status:'pending'}},'')
+    return [el.querySelector('.lc-balance b').textContent,el.querySelector('.lc-budget i').style.width]
+  }))
+  assert.deepEqual(budgets,[['R 50.00 under','90%'],['R 20.00 over','100%']])
+  console.log('PASS offer cards on both sides, goods-only and all-in budget comparison')
   await m.locator('#lc-quote').click()
   await m.locator('dialog [name=goods]').fill('460')
   await m.locator('dialog [type=submit]').click()

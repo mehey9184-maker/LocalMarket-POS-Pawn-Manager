@@ -95,3 +95,67 @@
 .lc-file img,.lc-file audio,.lc-file input{display:block;max-width:100%;max-height:40dvh;margin:8px auto}
 .lc-file button,.lc-file label,.lc-file a{border:1px solid #bdd7ce;background:#edf6f2;color:#095644;padding:10px;border-radius:12px;cursor:pointer;font:inherit;font-weight:bold;min-height:42px}
 .lc-file p,.lc-file small{font-size:14px;color:#50685f}
+
+/* Shared inbox and conversation */
+.lc-list h2{min-height:0;font-size:21px;padding:12px 14px;border:0}
+.lc-list .lc-filter{padding:0 12px 12px}
+.lc-filter button,.lc-row em{background:#e4f5ee;border-radius:18px}
+.lc-row em{padding:4px 8px;font-weight:700}
+.lc-row>svg,.lc-card>svg{background:#e4f5ee;color:#00654f;border-radius:14px;width:40px;height:40px;padding:9px}
+.lc-row:has(em){background:#f4fbf8}
+.lc-row:has(em) small:last-child{color:#143e34;font-weight:650}
+.lc-row small{margin-top:3px}
+.lc-room .lc-card{background:#fff;box-shadow:0 4px 12px #0c443008;z-index:1}
+.lc-card>div{flex:1}
+.lc-room .lc-links{gap:6px;margin-top:5px}
+.lc-room .lc-links :is(a,button){font-size:13px;min-height:36px;background:#e8f5f0;border-radius:12px;text-decoration:none;padding:5px 10px}
+.lc-room .lc-links :is(.lc-review,#lc-quote){background:#00654f;color:white;order:-1}
+.lc-room .lc-links [data-do^="decline:"]{background:transparent;color:#993c2c}
+.lc-amount,.lc-balance{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}
+.lc-amount b{font-size:19px}
+.lc-amount span{background:#fef0ce;border-radius:15px;padding:4px 10px;text-transform:capitalize;font-size:12px;font-weight:bold;color:#734300}
+.lc-negotiation{--meter:#00705a}
+.lc-negotiation.lc-over{--meter:#a34a12}
+.lc-budget{margin:7px 0 3px;border-radius:12px;overflow:hidden;background:#dcebe5;height:6px}
+.lc-budget i{display:block;height:100%;border-radius:inherit;background:var(--meter);transform-origin:left}
+.lc-balance{font-size:13px}
+.lc-balance b{color:var(--meter)}
+.lc-stream{background:#f3f7f5}
+.lc-stream .lc-msg{padding:10px 13px 5px;box-shadow:0 2px 4px #193e3209;font-size:15px;border-radius:18px 18px 18px 5px}
+.lc-stream .lc-msg.mine{background:#075d4c;color:white;border-color:transparent;border-radius:18px 18px 5px}
+.lc-room .lc-msg small{display:flex;gap:5px;font-size:12px;margin-top:0;flex-wrap:wrap}
+.lc-room .mine small,.lc-room .mine button{color:#ddfff4}
+.lc-room .mine button:hover{color:white;background:#ffffff20}
+.lc-room .lc-msg.mine .lc-share{background:#edfff9;color:#14382d}
+.lc-room .lc-msg [data-reply]{gap:3px;min-height:32px}
+.lc-room .lc-msg [data-file]{display:flex;gap:12px;align-items:center;background:#e9f6f1;color:#074b3c;border-radius:13px;text-align:left;padding:10px 14px;min-width:min(166px,100%)}
+.lc-room [data-file]>svg{width:27px;height:27px}
+.lc-room [data-file] span span{display:block;font-weight:500;font-size:13px;margin-top:2px}
+.lc-file img{width:auto;height:auto;object-fit:contain;background:#eff6f3;border-radius:16px}
+.lc-file [download]{display:flex;align-items:center;justify-content:center;gap:10px}
+.lc-file audio{width:100%}
+.lc-room .lc-typing{display:flex;align-self:flex-start;gap:4px;align-items:center;padding:9px 12px;background:white;border-radius:16px 16px 16px 4px;color:#00654f}
+.lc-typing i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.lc-typing i:last-child{margin-right:4px}
+.lc-room .lc-compose button{background:#00654f;color:white;min-width:50px;justify-content:center}
+.lc-room .lc-tools button{background:#f3f8f6}
+.lc-room .lc-tools .lc-attach{background:#dff3eb}
+.lc-room .lc-day{font-size:12px}
+@media(max-width:365px){
+ .lc-room .lc-links{gap:4px}
+ .lc-room .lc-links :is(a,button){padding:5px 6px;font-size:12px}
+ .lc-balance{font-size:12px}
+ .lc-card>svg{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes lc-in{from{transform:translateY(9px) scale(.975);opacity:.25}}
+ @keyframes lc-dots{0%,65%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+ @keyframes lc-fill{from{transform:scaleX(0)}}
+ .lc-open .lc-card,.lc-arrive,.lc-file[open],.lc-file img,.lc-replying:not(:empty){animation:lc-in .22s ease-out}
+ .lc-budget i.lc-grow{animation:lc-fill .48s ease-out}
+ .lc-typing i{animation:lc-dots 1.1s infinite}
+ .lc-typing i:nth-child(2){animation-delay:.13s}
+ .lc-typing i:nth-child(3){animation-delay:.26s}
+ .lc-room :is(button,a){transition:background-color .15s,transform .15s}
+ .lc-room :is(button,a):active{transform:scale(.97)}
+}
