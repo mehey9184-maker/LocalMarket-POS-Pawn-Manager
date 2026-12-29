@@ -20,8 +20,11 @@ window.ChatRoom=(()=>{
     const check=state==='Sent'?'sent':['Delivered','Read'].includes(state)?'seen':null
     const shared=m.product?'<div class="lc-share">'+icon('bag')+esc(m.product.name+' · '+m.product.variant)+
       (buyer?' <a href="#product/'+m.product.id+'">View product</a>':'')+'</div>':''
-    return '<div class="bubble lc-msg '+(mine?'mine':'')+'"><span>'+esc(m.text)+'</span>'+shared+
-      '<small>'+clock.format(m.at)+(mine?' '+(check?icon(check):'')+esc(state==='Failed'?'Unconfirmed':state):'')+
+    const quote=m.reply?'<blockquote>'+esc(m.reply.text)+'</blockquote>':''
+    const attachment=m.file?'<button type="button" data-file>'+icon('clip')+' Open · '+Math.ceil(m.file.size/1024)+' KB</button>':''
+    const reply=['Sending','Failed'].includes(state)?'':'<button type="button" data-reply>Reply</button>'
+    return '<div class="bubble lc-msg '+(mine?'mine':'')+'">'+quote+'<span>'+esc(m.text)+'</span>'+shared+attachment+
+      '<small>'+reply+clock.format(m.at)+(mine?' '+(check?icon(check):'')+esc(state==='Failed'?'Unconfirmed':state):'')+
       '</small>'+retry+'</div>'
   }
   function log(id,messages,render,unread,typing){

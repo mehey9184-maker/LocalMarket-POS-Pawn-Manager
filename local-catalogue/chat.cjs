@@ -30,7 +30,12 @@ async function topic(db,{kind,context,offer,proof}){
 module.exports=async function chats(pool,types){
   await pool.query('CREATE TABLE IF NOT EXISTS market_chats (buyer uuid, kind text, blocked boolean NOT NULL DEFAULT false, threads jsonb NOT NULL DEFAULT \'[]\', PRIMARY KEY(buyer,kind))')
   // Typing is short-lived. Keep text and draft contents out of presence events.
+  await pool.query('CREATE TABLE IF NOT EXISTS market_chat_files (id uuid PRIMARY KEY, body bytea NOT NULL)')
   const activity=new Map()
+  const signatures=new Map([
+    ['image/jpeg','ffd8ff'],['image/png','89504e470d0a1a0a'],
+    ['application/pdf','255044462d'],['audio/webm','1a45dfa3']
+  ])
   async function enrich(db,t,kind,merchant){
     const [type,id]=t.context.split('/')
     const result={...t,kind,typing:!t.blocked&&activity.get(t.id+(merchant?'buyer':'shop'))>Date.now()}
@@ -66,7 +71,7 @@ module.exports=async function chats(pool,types){
       await db.query('INSERT INTO market_chats(buyer,kind,blocked) VALUES($1,$2,$3) ON CONFLICT(buyer,kind) DO UPDATE SET blocked=excluded.blocked',[buyer,kind,x.blocked])
       return [200,{blocked:x.blocked}]
     }
-    if(!['send','ack','typing'].includes(op))return invalid
+    if(!['send','ack','typing','file'].includes(op))return invalid
     if(op==='send'&&(!uuid(key)||!safe(text)))return invalid
     if(op!=='send'&&!uuid(thread))return invalid
     let owner=buyer
@@ -87,6 +92,12 @@ module.exports=async function chats(pool,types){
     const from=merchant?'shop':'buyer'
     if(op!=='send'){
       if(!t)return missing
+      if(op==='file'){
+        const file=t.messages.find(m=>m.file?.id===x.id)?.file
+        if(!file)return missing
+        const data=(await db.query('SELECT body FROM market_chat_files WHERE id=$1',[file.id])).rows[0]
+        return data?[200,{data:data.body.toString('base64')}]:missing
+      }
       if(op==='typing'){
         activity.set(t.id+from,Date.now()+4200)
         if(activity.size>100)for(const [id,until] of activity)if(until<Date.now())activity.delete(id)
@@ -103,9 +114,26 @@ module.exports=async function chats(pool,types){
       if(changed)await db.query('UPDATE market_chats SET threads=$1 WHERE buyer=$2 AND kind=$3',[JSON.stringify(threads),owner,kind])
       return [200,{}]
     }
+    let bytes
+    if(x.reply!==undefined&&(!uuid(x.reply?.key)||!['buyer','shop'].includes(x.reply.from)))return invalid
+    if(x.file!==undefined){
+      const {mime,data}=x.file||{}
+      if(!signatures.has(mime)||typeof data!=='string'||x.product!==undefined)return invalid
+      bytes=Buffer.from(data,'base64')
+      if(bytes.length>1048576||bytes.toString('base64')!==data||
+        !bytes.subarray(0,8).toString('hex').startsWith(signatures.get(mime)))return invalid
+    }
     for(const existing of threads){
       const prior=existing.messages.find(msg=>msg.key===key&&msg.from===from)
-      if(prior)return existing===t&&prior.text===text.trim()&&prior.product?.id===x.product?[200,t]:conflict
+      if(!prior)continue
+      if(existing!==t||prior.text!==text.trim()||prior.product?.id!==x.product||
+        prior.reply?.key!==x.reply?.key||prior.reply?.from!==x.reply?.from||
+        prior.file?.mime!==x.file?.mime)return conflict
+      if(bytes){
+        const saved=await db.query('SELECT body FROM market_chat_files WHERE id=$1',[prior.file.id])
+        if(!saved.rows[0]?.body.equals(bytes))return conflict
+      }
+      return [200,t]
     }
     if(!t){
       if(merchant)return missing
@@ -115,6 +143,15 @@ module.exports=async function chats(pool,types){
       threads.push(t)
     }
     const message={key,from,text:text.trim(),at:Date.now()}
+    if(x.reply){
+      const target=t.messages.find(m=>m.key===x.reply.key&&m.from===x.reply.from)
+      if(!target)return missing
+      message.reply={key:target.key,from:target.from,text:target.text}
+    }
+    if(bytes){
+      message.file={id:randomUUID(),mime:x.file.mime,size:bytes.length}
+      await db.query('INSERT INTO market_chat_files VALUES($1,$2)',[message.file.id,bytes])
+    }
     if(x.product!==undefined){
       const shop=(await db.query('SELECT shop FROM market_shops WHERE kind=$1',[kind])).rows[0].shop
       const p=shop.products.find(p=>p.published&&p.publicId===x.product)
@@ -130,8 +167,9 @@ module.exports=async function chats(pool,types){
     if(!req.headers.origin||req.headers['content-type']!=='application/json')return send(403,{})
     let raw='',input
     req.setEncoding('utf8')
-    for await(const part of req){raw+=part;if(raw.length>8192)return send(413,{})}
+    for await(const part of req){raw+=part;if(raw.length>1408000)return send(413,{})}
     try{input=JSON.parse(raw)}catch{return send(422,{})}
+    if(raw.length>8192&&!input?.file)return send(413,{})
     if(!input)return send(422,{})
     const db=await pool.connect()
     try{

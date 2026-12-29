@@ -232,4 +232,5 @@ async function main(){
     await races()
   }finally{await browser?.close();await close()}
 }
-main().catch(e=>{console.error(e);process.exitCode=1})
+module.exports={api,client,merchant,kind,shops,drop}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1})

@@ -74,3 +74,24 @@
 .lc-dialog .ordercards{grid-template-columns:1fr}
 .lc-dialog .ordercards .panel{overflow-wrap:anywhere}
 .lc-dialog select{max-width:100%}
+.lc-room [hidden]{display:none!important}
+.lc-filter{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px;border-bottom:1px solid var(--rule)}
+.lc-filter input{flex:1;width:100%;padding:10px;border:1px solid #adc9be;background:white;color:#173731;font:inherit;border-radius:12px}
+.lc-filter button{font-size:14px;border-radius:12px;padding-inline:10px}
+.lc-filter button[aria-pressed=true],.lc-file .lc-upload{color:white;background:#006652}
+.lc-filter small:not(:empty){flex-basis:100%}
+.lc-match{font-weight:700!important;color:#006652!important}
+.lc-room .lc-hit{outline:2px solid #c57820;outline-offset:-2px}
+.lc-room [data-reply]{font-size:12px;min-height:30px;margin-right:auto;padding:4px 8px 4px 0}
+.lc-room blockquote,.lc-replying:not(:empty){background:#edf6f2;border-left:3px solid var(--green);margin:0 0 5px;padding:6px 10px;font-size:14px;color:#304b43}
+.lc-replying:not(:empty){display:flex;align-items:center;gap:6px;justify-content:space-between;flex:none}
+.lc-replying span,.lc-room blockquote{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}
+.lc-room [data-file]{display:flex;font-size:14px}
+.lc-file{position:fixed;inset:0;margin:auto;width:min(400px,94vw);height:fit-content;max-height:90dvh;overflow:auto;background:white;color:#153d35;border:0;padding:20px;border-radius:18px;box-shadow:0 16px 52px #102c3140;font:inherit}
+.lc-file::backdrop{background:#0c302c80}
+.lc-file>button{float:right}
+.lc-file h2{margin:6px 0 22px}
+.lc-file div{display:grid;gap:12px;clear:both}
+.lc-file img,.lc-file audio,.lc-file input{display:block;max-width:100%;max-height:40dvh;margin:8px auto}
+.lc-file button,.lc-file label,.lc-file a{border:1px solid #bdd7ce;background:#edf6f2;color:#095644;padding:10px;border-radius:12px;cursor:pointer;font:inherit;font-weight:bold;min-height:42px}
+.lc-file p,.lc-file small{font-size:14px;color:#50685f}

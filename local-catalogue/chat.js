@@ -38,14 +38,27 @@ window.shopChat=(()=>{
     if(!root)return badge()
     const t=rows.find(t=>t.id===selected)
     const notice='<div role="status">'+(offline?'Connection interrupted. Drafts are saved on this tab.':'')+'</div>'
-    const list=sort().map(row=>'<button class="lc-row" data-open-chat="'+row.id+'" aria-current="'+(row===t)+'">'+room.icon(room.kind(row))+
+    const sorted=sort()
+    const list=sorted.map(row=>'<button class="lc-row" data-open-chat="'+row.id+'" aria-current="'+(row===t)+'">'+room.icon(room.kind(row))+
       '<span>'+esc(row.label)+'<small>'+esc(newest(row).text)+'</small>'+(read(row.id,'draft')?'<small>Draft · '+esc(read(row.id,'draft'))+'</small>':'')+'</span>'+
       (unread(row)?'<em>New</em>':'')+'</button>').join('')||'<p>Buyer questions will appear here.</p>'
     function mount(content){
+      const searching=document.activeElement?.matches('.lc-filter input')
       root.innerHTML=room.layout((t?'':notice)+list,content)
       root.querySelectorAll('[data-open-chat]').forEach(b=>b.onclick=()=>{selected=b.dataset.openChat;paint()})
       badge()
       room.bind()
+      room.search(type,sorted)
+      if(searching)root.querySelector('.lc-filter input').focus()
+      if(t)room.extras({
+        id:t.id,thread:t.id,messages:t.messages,fetchFile:post,
+        async sendFile(message){
+          if(!root.isConnected||type!==owner||selected!==t.id||t.blocked)throw Error()
+          revision++
+          try{await post({op:'send',thread:t.id,...message})}
+          finally{revision++;sync()}
+        }
+      })
     }
     if(!t)return mount('')
     const input=root.querySelector('#chat-reply input')
@@ -61,7 +74,7 @@ window.shopChat=(()=>{
     const suggestions=['Let me check.','Please wait for the ready notice.']
     if(t.card?.available>0)suggestions.unshift('Yes, it’s available.')
     if(t.card?.status==='Ready'&&t.card.method==='Collection')suggestions.unshift('Ready for collection.')
-    const tools='<div class="lc-tools"><button id="lc-share">'+room.icon('clip')+' Share product</button>'+
+    const tools='<div class="lc-tools"><button id="lc-share">'+room.icon('bag')+' Share product</button>'+
       suggestions.map(s=>'<button data-quick>'+s+'</button>').join('')+'</div>'
     const sendLabel=()=>sending.has(t.id)?'Sending…':pending?'Retry reply':'Send reply'
     const formHtml='<form class="lc-compose" id="chat-reply"><input name="message" aria-label="Reply to buyer" placeholder="Reply to buyer…" required maxlength="300" autocomplete="off" value="'+esc(sessionStorage.getItem(key)||'')+'">'+
@@ -117,7 +130,9 @@ window.shopChat=(()=>{
     async function send(text,product){
       if(type!==owner||!root.isConnected||sending.has(t.id))return
       const shop=type
-      const message=pending?.text===text?pending:{key:crypto.randomUUID(),text,product}
+      const reply=room.takeReply(t.id)
+      const message=pending?.text===text&&pending.product===product&&(!reply||reply.key===pending.reply?.key&&reply.from===pending.reply?.from)
+        ?pending:{key:crypto.randomUUID(),text,product,reply}
       sessionStorage.setItem(key,text)
       sessionStorage.setItem(pendingKey,JSON.stringify(message))
       sending.add(t.id)

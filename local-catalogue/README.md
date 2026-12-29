@@ -1,6 +1,6 @@
 # LocalMarket paired catalogue
 
-Use this branch with LocalMarket-for-clients branch feature/customer-chat-workspace.
+Use this branch with LocalMarket-for-clients branch feature/customer-chat-search-media.
 This opt-in synthetic practice pair runs on one trusted computer. Do not expose it through a proxy or port forwarding.
 The merchant API has no account authentication and stores full synthetic preview snapshots. Use fictional data only.
 
@@ -129,4 +129,21 @@ Sent means the server saved the message. Delivered requires a receiving app
 acknowledgement. Read means the thread was visible at the latest message,
 without an open dialog. It cannot prove human attention. Typing expires in
 a few seconds and does not transmit draft text. These practice apps poll full
-conversations. Use synthetic data only. No files or external notifications.
+conversations. Use synthetic data only. No external notifications.
+
+### Search and attachments
+
+Use Search messages or Unread in the inbox. Select Reply to quote a message.
+Attach previews one JPG, PNG or PDF up to 1 MiB or a voice recording of up
+to 30 seconds on browsers supporting WebM recording. Send explicitly after
+review. Reopen Retry file in the same tab after a lost connection. Discard
+removes the pending copy only and cannot retract a committed message.
+
+Both branches are required. PostgreSQL stores file bytes separately from
+chat history. Open fetches the file on demand. Retry uses the original key.
+The local demo uses synthetic identities, file size and signature checks only.
+It does not scan contents, remove metadata, enforce contact rules inside
+files or expire saved files. Never use real documents or personal information.
+
+Run node local-catalogue/test-media.cjs from the merchant project with
+the same environment as test-chat.cjs to exercise both apps in Chromium.

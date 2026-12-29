@@ -60,7 +60,7 @@ async function run(test=false,clock){
     if(!found.rowCount)await pool.query('INSERT INTO market_shops(kind,shop) VALUES($1,$2) ON CONFLICT DO NOTHING',[kind,await assignIds(fresh(shops[kind]))])
   }
   const chat=await require('./chat.cjs')(pool,types)
-  const room={js:fs.readFileSync(path.join(__dirname,'room.js'),'utf8'),css:fs.readFileSync(path.join(__dirname,'room.css'),'utf8')}
+  const room={js:fs.readFileSync(path.join(__dirname,'room.js'),'utf8')+'\n'+fs.readFileSync(path.join(__dirname,'extras.js'),'utf8'),css:fs.readFileSync(path.join(__dirname,'room.css'),'utf8')}
   const checkout=await require('./checkout.cjs')(pool,test?clock:undefined)
   const rows=async()=> (await pool.query('SELECT kind,version,shop FROM market_shops ORDER BY kind')).rows
   async function merchant(req,send,res){
@@ -97,7 +97,7 @@ async function run(test=false,clock){
       path.join(root,url.startsWith('/brand/')?'public':'preview',url,url==='/business/'?'index.html':'')
     const content=mime[path.extname(file)]
     if(!content || !fs.existsSync(file))return send(404,{})
-    res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'")
+    res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob:; media-src blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'")
     const bytes=fs.readFileSync(file)
     send(200,content.startsWith('text/html')?bytes.toString().replace('<script defer','<link rel="stylesheet" href="/business/room.css"><script defer src="/business/room.js"></script><script defer src="/business/connected.js"></script><script defer src="/business/inbox.js"></script><script defer src="/business/chat.js"></script><script defer'):bytes,content)
   }
